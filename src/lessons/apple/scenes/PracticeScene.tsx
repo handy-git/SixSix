@@ -1,6 +1,6 @@
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph } from '@/art/icons'
+import { CheckGlyph, SpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -10,9 +10,11 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
   const practiceStage = asStage<PracticeState>(stage)
   const options = useStageValue(practiceStage, (s) => s.options)
   const round = useStageValue(practiceStage, (s) => s.round)
+  const totalRounds = useStageValue(practiceStage, (s) => s.totalRounds)
   const phase = useStageValue(practiceStage, (s) => s.phase)
   const wrongIndex = useStageValue(practiceStage, (s) => s.wrongIndex)
   const word = lesson.content.learn.words[0]?.text ?? lesson.content.char
+  const completed = phase === 'done' ? totalRounds : round + (phase === 'correct' ? 1 : 0)
 
   return (
     <>
@@ -21,6 +23,14 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
       </div>
 
       <div className="ss-card ss-practice-card">
+        <div className="ss-practice-progress" aria-label={`已完成 ${completed} 题，共 ${totalRounds} 题`}>
+          {Array.from({ length: totalRounds }, (_, i) => (
+            <span key={i} className="ss-practice-slot" data-filled={i < completed ? 'true' : 'false'}>
+              <Apple detailed={false} />
+            </span>
+          ))}
+        </div>
+
         <button
           type="button"
           className="ss-practice-pic"
@@ -31,11 +41,15 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
           }}
         >
           <Apple />
+          <span className="ss-practice-pic-tip" aria-hidden>
+            <SpeakerIcon size={22} />
+          </span>
         </button>
         <div className="ss-practice-options" role="group" aria-label={`第 ${round + 1} 题，选择汉字`}>
           {options.map((charName, i) => {
             const isTarget = charName === lesson.content.char
-            const state = phase === 'correct' && isTarget ? 'correct' : wrongIndex === i ? 'wrong' : 'idle'
+            const state =
+              phase === 'correct' && isTarget ? 'correct' : phase === 'asking' && wrongIndex === i ? 'wrong' : 'idle'
             return (
               <button
                 key={`${round}-${i}-${charName}`}
@@ -43,10 +57,16 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
                 className="ss-option-btn"
                 data-state={state}
                 disabled={phase !== 'asking'}
+                aria-label={`选项：${charName}${state === 'correct' ? '，答对了' : ''}`}
                 onClick={() => driver.dispatch({ type: 'choose', index: i })}
               >
                 <span className="ss-option-char">{charName}</span>
-                {state === 'correct' && <CheckGlyph size={44} className="ss-option-check" />}
+                {state === 'correct' && (
+                  <span className="ss-option-stamp" aria-hidden>
+                    <CheckGlyph size={30} />
+                    <b>对啦</b>
+                  </span>
+                )}
               </button>
             )
           })}
