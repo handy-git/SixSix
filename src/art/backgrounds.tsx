@@ -67,10 +67,12 @@ export function SceneDefs({ id }: { id: (name: string) => string }) {
 export function Cloud({ x, y, s = 1, opacity = 0.9, fill = '#ffffff' }: { x: number; y: number; s?: number; opacity?: number; fill?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={opacity}>
-      <ellipse cx="0" cy="0" rx="72" ry="34" fill={fill} />
-      <ellipse cx="-44" cy="10" rx="46" ry="24" fill={fill} />
-      <ellipse cx="46" cy="12" rx="52" ry="26" fill={fill} />
-      <ellipse cx="8" cy="-22" rx="44" ry="28" fill={fill} />
+      <g className="ss-cloud-drift" style={{ animationDelay: `-${Math.abs(Math.round(x / 31)) % 18}s` }}>
+        <ellipse cx="0" cy="0" rx="72" ry="34" fill={fill} />
+        <ellipse cx="-44" cy="10" rx="46" ry="24" fill={fill} />
+        <ellipse cx="46" cy="12" rx="52" ry="26" fill={fill} />
+        <ellipse cx="8" cy="-22" rx="44" ry="28" fill={fill} />
+      </g>
     </g>
   )
 }
@@ -262,14 +264,17 @@ export function HomeBackdrop() {
         <rect x="-10" y="-118" width="20" height="24" rx="8" fill="#8a5a34" />
         {/* 风车叶片 */}
         <g transform="translate(0 -142)">
-          {[0, 90, 180, 270].map((deg) => (
-            <g key={deg} transform={`rotate(${deg})`}>
-              <rect x="-6" y="-98" width="12" height="94" rx="5" fill="#8a5a34" />
-              <path d="M6 -96 L 40 -96 L 40 -42 L 6 -42 Z" fill="#fff6e2" stroke="#b98a58" strokeWidth="4" />
-              <path d="M6 -80 H 40 M 6 -62 H 40" stroke="#d9b98c" strokeWidth="3" />
-            </g>
-          ))}
-          <circle cx="0" cy="0" r="10" fill="#b97a42" stroke="#7a4a28" strokeWidth="3" />
+          <g className="ss-windmill-blades">
+            <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="26s" repeatCount="indefinite" />
+            {[0, 90, 180, 270].map((deg) => (
+              <g key={deg} transform={`rotate(${deg})`}>
+                <rect x="-6" y="-98" width="12" height="94" rx="5" fill="#8a5a34" />
+                <path d="M6 -96 L 40 -96 L 40 -42 L 6 -42 Z" fill="#fff6e2" stroke="#b98a58" strokeWidth="4" />
+                <path d="M6 -80 H 40 M 6 -62 H 40" stroke="#d9b98c" strokeWidth="3" />
+              </g>
+            ))}
+            <circle cx="0" cy="0" r="10" fill="#b97a42" stroke="#7a4a28" strokeWidth="3" />
+          </g>
         </g>
       </g>
       {/* 右侧红顶小屋 + 小塔 */}
@@ -290,9 +295,11 @@ export function HomeBackdrop() {
       <path d="M0 470 C 220 432, 420 450, 640 468 C 860 438, 1080 452, 1280 462 L 1280 720 L 0 720 Z" fill="#6fc441" opacity="0.55" />
       {/* 小溪 */}
       <path d="M 836 470 C 920 486, 1010 520, 1080 566 C 1140 606, 1210 650, 1290 676 L 1290 720 L 1020 720 C 1010 668, 960 620, 896 574 C 858 544, 828 506, 812 482 Z" fill={`url(#${id('water')})`} />
-      <path d="M 856 492 C 926 510, 1000 544, 1060 588 C 1108 624, 1168 658, 1240 690" stroke="#e9fbff" strokeWidth="7" strokeLinecap="round" fill="none" opacity="0.6" />
-      <path d="M 900 566 C 940 584, 980 610, 1012 640" stroke="#e9fbff" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.5" />
-      <path d="M 1110 640 C 1150 660, 1190 680, 1230 700" stroke="#d3f5ff" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.5" />
+      <g className="ss-water-shimmer">
+        <path d="M 856 492 C 926 510, 1000 544, 1060 588 C 1108 624, 1168 658, 1240 690" stroke="#e9fbff" strokeWidth="7" strokeLinecap="round" fill="none" opacity="0.6" />
+        <path d="M 900 566 C 940 584, 980 610, 1012 640" stroke="#e9fbff" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.5" />
+        <path d="M 1110 640 C 1150 660, 1190 680, 1230 700" stroke="#d3f5ff" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.5" />
+      </g>
       {/* 小路 */}
       <path d="M 318 720 C 360 654, 470 590, 590 540 C 660 512, 720 486, 770 452 L 822 466 C 772 506, 720 536, 660 566 C 560 614, 478 668, 448 720 Z" fill={`url(#${id('pathEdge')})`} />
       <path d="M 340 720 C 384 662, 486 600, 600 552 C 664 526, 716 502, 760 472 L 796 480 C 752 512, 700 538, 640 566 C 548 608, 462 666, 424 720 Z" fill={`url(#${id('path')})`} />
@@ -429,12 +436,19 @@ export function LessonBackdrop() {
         <PineTree x={1010} y={466} s={1.35} />
         <Castle x={210} y={340} s={0.7} />
       </g>
+      {/* 近景柔焦树冠，压住画面两侧 */}
+      <g filter={`url(#${id('soft')})`} opacity="0.82">
+        <RoundTree x={-10} y={666} s={1.9} tone="dark" />
+        <RoundTree x={1288} y={670} s={1.8} tone="dark" />
+        <PineTree x={1190} y={668} s={1.35} />
+      </g>
       {/* 草地 */}
       <path d="M0 430 C 220 396, 440 408, 660 430 C 880 400, 1100 408, 1280 424 L 1280 720 L 0 720 Z" fill={`url(#${id('meadow')})`} />
       <path d="M0 520 C 260 486, 520 498, 780 520 C 980 496, 1160 504, 1280 514 L 1280 720 L 0 720 Z" fill="#6dc242" opacity="0.5" />
       {/* 底部小路 */}
       <path d="M 420 720 C 500 668, 640 642, 800 634 C 920 628, 1040 636, 1140 660 L 1160 720 Z" fill={`url(#${id('pathEdge')})`} />
       <path d="M 470 720 C 540 678, 668 654, 808 646 C 920 640, 1024 648, 1112 668 L 1136 720 Z" fill={`url(#${id('path')})`} />
+      <circle cx="640" cy="350" r="300" fill={`url(#${id('sunGlow')})`} opacity="0.38" />
       {/* 右侧栅栏与花丛 */}
       <g opacity="0.95">
         <path d="M 1060 590 C 1120 580, 1190 582, 1250 592" stroke="#a86a3a" strokeWidth="11" strokeLinecap="round" fill="none" />

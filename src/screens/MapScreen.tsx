@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { narrator, sfx } from '@/audio'
 import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
+import { ForestAmbient } from '@/art/ForestAmbient'
 import { BackArrow, LockGlyph, SpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
 import { StageShell } from '@/ui/StageShell'
@@ -102,7 +103,7 @@ export function MapScreen() {
   }
 
   return (
-    <StageShell scene="map" className="ss-map" backdrop={<MapBackdrop />}>
+    <StageShell scene="map" className="ss-map" backdrop={<MapBackdrop />} ambient={<ForestAmbient variant="map" />}>
       <div className="ss-map-ui">
         <button type="button" className="ss-round-btn ss-map-back" aria-label="返回首页" onClick={goHome}>
           <BackArrow size={40} />

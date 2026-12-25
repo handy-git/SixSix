@@ -141,6 +141,206 @@
   }
 }
 
+@keyframes ss-stage-sweep {
+  from {
+    opacity: 0;
+    transform: translateX(-62%);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(62%);
+  }
+}
+
+/* 森林氛围层 */
+.ss-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ss-ambient::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255, 250, 206, 0.58) 0%, rgba(255, 246, 184, 0.18) 40%, transparent 68%),
+    radial-gradient(ellipse at 50% 108%, rgba(30, 74, 26, 0.3) 0%, transparent 60%);
+  content: '';
+}
+
+.ss-ambient-sun {
+  position: absolute;
+  top: -28%;
+  right: 6%;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 249, 194, 0.72) 0%, rgba(255, 235, 128, 0.22) 44%, transparent 70%);
+  filter: blur(8px);
+}
+
+.ss-ambient--home .ss-ambient-sun {
+  top: -34%;
+  right: auto;
+  left: -14%;
+}
+
+.ss-ambient--map .ss-ambient-sun {
+  top: -34%;
+  right: 12%;
+}
+
+.ss-ambient--lesson .ss-ambient-sun {
+  top: -32%;
+  right: 24%;
+}
+
+.ss-ambient--result .ss-ambient-sun {
+  top: -20%;
+  right: auto;
+  left: 50%;
+  width: 72%;
+  background: radial-gradient(circle, rgba(255, 251, 211, 0.8) 0%, rgba(255, 227, 94, 0.26) 42%, transparent 70%);
+  translate: -50% 0;
+}
+
+.ss-ambient-beam {
+  position: absolute;
+  top: -34%;
+  width: 22%;
+  height: 170%;
+  background: linear-gradient(180deg, rgba(255, 251, 210, 0.34) 0%, rgba(255, 249, 198, 0.1) 55%, transparent 100%);
+  filter: blur(9px);
+  transform: rotate(19deg);
+  animation: ss-ambient-beam 9s var(--ss-ease-soft) infinite alternate;
+}
+
+.ss-ambient-beam--left {
+  left: 18%;
+  animation-delay: -3s;
+}
+
+.ss-ambient-beam--right {
+  right: 10%;
+  width: 16%;
+  opacity: 0.72;
+  transform: rotate(-16deg);
+  animation-delay: -6s;
+}
+
+.ss-ambient-speck {
+  position: absolute;
+  width: calc(var(--speck-size) * var(--k, 0.55) * 1px);
+  height: calc(var(--speck-size) * var(--k, 0.55) * 1px);
+  border-radius: 50%;
+  background: #fff9c9;
+  box-shadow:
+    0 0 calc(8 * var(--k, 0.55) * 1px) calc(2 * var(--k, 0.55) * 1px) rgba(255, 239, 131, 0.7),
+    0 0 calc(16 * var(--k, 0.55) * 1px) rgba(255, 239, 131, 0.3);
+  opacity: 0.82;
+  animation: ss-ambient-speck var(--speck-duration, 8s) var(--ss-ease-soft) infinite;
+  animation-delay: var(--speck-delay, 0s);
+}
+
+.ss-ambient-leaf {
+  position: absolute;
+  width: calc(26 * var(--k, 0.55) * 1px);
+  height: calc(13 * var(--k, 0.55) * 1px);
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #b9ec73 0%, #72c246 52%, #4d9a34 100%);
+  opacity: 0.62;
+  rotate: var(--leaf-rotate, 0deg);
+  animation: ss-ambient-leaf 14s var(--ss-ease-soft) infinite;
+  animation-delay: var(--leaf-delay, 0s);
+}
+
+.ss-ambient-foreground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes ss-ambient-beam {
+  from {
+    opacity: 0.42;
+    translate: -2% 0;
+  }
+  to {
+    opacity: 0.78;
+    translate: 3% 0;
+  }
+}
+
+@keyframes ss-ambient-speck {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 calc(8 * var(--k, 0.55) * 1px);
+    scale: 0.55;
+  }
+  28%,
+  72% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+    translate: 0 calc(-18 * var(--k, 0.55) * 1px);
+    scale: 1.08;
+  }
+}
+
+@keyframes ss-ambient-leaf {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 calc(-6 * var(--k, 0.55) * 1px);
+    rotate: var(--leaf-rotate, 0deg);
+  }
+  20% {
+    opacity: 0.5;
+  }
+  50% {
+    translate: calc(14 * var(--k, 0.55) * 1px) calc(12 * var(--k, 0.55) * 1px);
+    rotate: calc(var(--leaf-rotate, 0deg) + 22deg);
+  }
+  80% {
+    opacity: 0.38;
+  }
+}
+
+.ss-cloud-drift {
+  animation: ss-cloud-drift 18s var(--ss-ease-soft) infinite alternate;
+}
+
+.ss-water-shimmer {
+  animation: ss-water-shimmer 4.2s var(--ss-ease-soft) infinite;
+}
+
+@keyframes ss-cloud-drift {
+  from {
+    translate: -10px 0;
+  }
+  to {
+    translate: 14px 0;
+  }
+}
+
+@keyframes ss-water-shimmer {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
 /* 星点/彩纸爆发：给收集、答对、写完成、结算使用 */
 .ss-burst {
   position: absolute;

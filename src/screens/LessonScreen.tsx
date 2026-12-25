@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LessonBackdrop, ResultBackdrop } from '@/art/backgrounds'
+import { ForestAmbient } from '@/art/ForestAmbient'
 import { PauseGlyph } from '@/art/icons'
 import { useLessonRuntime, useLessonSnapshot } from '@/lesson/LessonRuntime'
 import { useAppStore } from '@/store/useAppStore'
@@ -20,6 +21,7 @@ export function LessonScreen() {
       scene={stage.type}
       className={`ss-lesson ss-lesson--${stage.type}`}
       backdrop={<Backdrop />}
+      ambient={<ForestAmbient variant={stage.type === 'result' ? 'result' : stage.type === 'play' ? 'home' : 'lesson'} />}
       hud={
         stage.type !== 'result' ? (
           <button type="button" className="ss-round-btn ss-pause-btn" aria-label="暂停并退出" onClick={() => setConfirmExit(true)}>

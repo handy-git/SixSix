@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { sfx } from '@/audio'
 import { HomeBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
+import { ForestAmbient } from '@/art/ForestAmbient'
 import { BookGlyph, ChartGlyph, FoxHeadGlyph, GearGlyph, PawGlyph, StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
 import { StageShell } from '@/ui/StageShell'
@@ -74,6 +75,7 @@ export function HomeScreen() {
       scene="home"
       className="ss-home"
       backdrop={<HomeBackdrop />}
+      ambient={<ForestAmbient variant="home" />}
       overlay={
         <>
           <SettingsModal open={modal === 'settings'} onClose={() => setModal(null)} />
