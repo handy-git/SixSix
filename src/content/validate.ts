@@ -1,0 +1,145 @@
+import type { Curriculum, HanziStrokeData, LessonContent, StrokePoint, WordItem } from './types'
+import { STAGE_TYPES } from './types'
+
+/** 内容文件写错时抛出这个错，信息里带上出错的字段路径 */
+export class ContentError extends Error {
+  constructor(message: string) {
+    super(`内容文件有误: ${message}`)
+    this.name = 'ContentError'
+  }
+}
+
+function obj(value: unknown, where: string): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new ContentError(`${where} 应该是对象`)
+  }
+  return value as Record<string, unknown>
+}
+
+function str(value: unknown, where: string): string {
+  if (typeof value !== 'string' || value.length === 0) throw new ContentError(`${where} 应该是非空字符串`)
+  return value
+}
+
+function num(value: unknown, where: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new ContentError(`${where} 应该是数字`)
+  return value
+}
+
+function int(value: unknown, where: string): number {
+  const n = num(value, where)
+  if (!Number.isInteger(n) || n <= 0) throw new ContentError(`${where} 应该是正整数`)
+  return n
+}
+
+function list(value: unknown, where: string): unknown[] {
+  if (!Array.isArray(value) || value.length === 0) throw new ContentError(`${where} 应该是非空数组`)
+  return value
+}
+
+export function assertHanzi(value: unknown, char: string): HanziStrokeData {
+  const data = obj(value, `hanzi/${char}`)
+  const strokes = list(data.strokes, `${char}.strokes`).map((s, i) => str(s, `${char}.strokes[${i}]`))
+  const medians = list(data.medians, `${char}.medians`).map((m, i) =>
+    list(m, `${char}.medians[${i}]`).map((p, j) => {
+      const pair = list(p, `${char}.medians[${i}][${j}]`)
+      const point: StrokePoint = [
+        num(pair[0], `${char}.medians[${i}][${j}][0]`),
+        num(pair[1], `${char}.medians[${i}][${j}][1]`),
+      ]
+      return point
+    }),
+  )
+  if (strokes.length !== medians.length) {
+    throw new ContentError(`${char} 有 ${strokes.length} 笔轮廓但有 ${medians.length} 条骨架线`)
+  }
+  return { strokes, medians }
+}
+
+function assertWords(value: unknown, where: string): WordItem[] {
+  return list(value, where).map((w, i) => {
+    const word = obj(w, `${where}[${i}]`)
+    const icon = word.icon
+    return {
+      text: str(word.text, `${where}[${i}].text`),
+      icon: icon == null ? null : str(icon, `${where}[${i}].icon`),
+    }
+  })
+}
+
+export function assertLesson(value: unknown): LessonContent {
+  const lesson = obj(value, 'lesson')
+  const char = str(lesson.char, 'lesson.char')
+  if ([...char].length !== 1) throw new ContentError(`lesson.char 应该是单个汉字，收到 "${char}"`)
+
+  const intro = obj(lesson.intro, 'lesson.intro')
+  const trace = obj(lesson.trace, 'lesson.trace')
+  const choose = obj(lesson.choose, 'lesson.choose')
+  const result = obj(lesson.result, 'lesson.result')
+
+  const stages = list(lesson.stages, 'lesson.stages').map((s, i) => {
+    const type = str(s, `lesson.stages[${i}]`)
+    if (!(STAGE_TYPES as readonly string[]).includes(type)) {
+      throw new ContentError(`lesson.stages[${i}] 是未知环节 "${type}"，可用: ${STAGE_TYPES.join('/')}`)
+    }
+    return type as LessonContent['stages'][number]
+  })
+
+  const strokeNames = trace.strokeNames == null ? undefined : assertWordsLike(trace.strokeNames, 'lesson.trace.strokeNames')
+
+  return {
+    id: str(lesson.id, 'lesson.id'),
+    char,
+    pinyin: str(lesson.pinyin, 'lesson.pinyin'),
+    intro: {
+      line: str(intro.line, 'lesson.intro.line'),
+      speech: str(intro.speech, 'lesson.intro.speech'),
+      words: assertWords(intro.words, 'lesson.intro.words'),
+    },
+    trace: {
+      line: str(trace.line, 'lesson.trace.line'),
+      doneLine: trace.doneLine == null ? undefined : str(trace.doneLine, 'lesson.trace.doneLine'),
+      strokeNames,
+    },
+    choose: {
+      line: str(choose.line, 'lesson.choose.line'),
+      speech: str(choose.speech, 'lesson.choose.speech'),
+      rounds: int(choose.rounds, 'lesson.choose.rounds'),
+      perRound: int(choose.perRound, 'lesson.choose.perRound'),
+      distractors: (list(choose.distractors, 'lesson.choose.distractors') as unknown[]).map((d, i) => {
+        const c = str(d, `lesson.choose.distractors[${i}]`)
+        if (c === char) throw new ContentError(`lesson.choose.distractors[${i}] 不能是目标字本身`)
+        return c
+      }),
+    },
+    result: {
+      line: str(result.line, 'lesson.result.line'),
+      speech: str(result.speech, 'lesson.result.speech'),
+    },
+    stages,
+  }
+}
+
+function assertWordsLike(value: unknown, where: string): string[] {
+  return list(value, where).map((s, i) => str(s, `${where}[${i}]`))
+}
+
+export function assertCurriculum(value: unknown): Curriculum {
+  const data = obj(value, 'curriculum')
+  return { lessons: list(data.lessons, 'curriculum.lessons').map((id, i) => str(id, `curriculum.lessons[${i}]`)) }
+}
+
+/** 课时内容和笔画数据要能对上 */
+export function assertLessonMatchesHanzi(lesson: LessonContent, hanzi: HanziStrokeData): void {
+  const names = lesson.trace.strokeNames
+  if (names && names.length !== hanzi.strokes.length) {
+    throw new ContentError(
+      `lesson.trace.strokeNames 有 ${names.length} 项，但「${lesson.char}」有 ${hanzi.strokes.length} 笔`,
+    )
+  }
+  for (const word of lesson.intro.words) {
+    if (!word.text.includes(lesson.char)) {
+      throw new ContentError(`lesson.intro.words 里的 "${word.text}" 不包含目标字「${lesson.char}」`)
+    }
+  }
+}

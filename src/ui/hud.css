@@ -1,0 +1,184 @@
+/* HUD 里自定义元素的全部样式。颜色一律取 animal-island-ui 的 --animal-* 变量 */
+
+.ss-hud-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ss-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--animal-font-family);
+  color: var(--animal-text-color);
+}
+
+.ss-hud button {
+  pointer-events: auto;
+}
+
+/* 弹窗整棵子树都要能点 */
+.ss-hud--modal * {
+  pointer-events: auto;
+}
+
+.ss-top {
+  padding: calc(var(--ss-safe-top) + 4px) calc(var(--ss-safe-right) + 8px) 4px calc(var(--ss-safe-left) + 8px);
+}
+
+.ss-topbar {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-steps {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ss-step {
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--animal-text-color) 16%, transparent);
+  transition: background-color 250ms var(--ss-ease);
+}
+
+.ss-step[data-state='done'] {
+  background: color-mix(in srgb, var(--animal-text-color) 44%, transparent);
+}
+
+.ss-step[data-state='now'] {
+  background: var(--animal-primary-color);
+}
+
+.ss-pinyin {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--animal-text-color-secondary);
+}
+
+.ss-wordmark {
+  padding: calc(var(--ss-safe-top) + 16px) 0 0 calc(var(--ss-safe-left) + 16px);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.ss-dialog {
+  margin-top: auto;
+  padding: 8px calc(var(--ss-safe-right) + 16px) calc(var(--ss-safe-bottom) + 12px) calc(var(--ss-safe-left) + 16px);
+}
+
+.ss-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ss-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-who {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--animal-text-color-secondary);
+}
+
+.ss-line {
+  margin: 0;
+  min-height: 28px;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.ss-line em {
+  font-style: normal;
+  color: var(--animal-primary-color-active);
+}
+
+.ss-meta {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--animal-text-color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-actions > :last-child {
+  flex: 1;
+}
+
+/* 不撑开的按钮行，用于只有一个次要按钮的时候 */
+.ss-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ss-chip-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 4px;
+}
+
+.ss-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ss-dots {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.ss-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--animal-text-color) 18%, transparent);
+  transition: background-color 250ms var(--ss-ease);
+}
+
+.ss-dot[data-state='done'] {
+  background: color-mix(in srgb, var(--animal-text-color) 48%, transparent);
+}
+
+.ss-dot[data-state='now'] {
+  background: var(--animal-primary-color);
+}
+
+.ss-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: auto;
+}

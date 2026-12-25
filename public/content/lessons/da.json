@@ -1,0 +1,27 @@
+{
+  "id": "da",
+  "char": "大",
+  "pinyin": "dà",
+  "intro": {
+    "line": "这是「大」，大小的「大」",
+    "speech": "大！大小的大。",
+    "words": [{ "text": "大象", "icon": "elephant" }, { "text": "大人" }, { "text": "大小" }]
+  },
+  "trace": {
+    "line": "按住圆点，沿着浅色的笔画写",
+    "doneLine": "「大」写出来了",
+    "strokeNames": ["横", "撇", "捺"]
+  },
+  "choose": {
+    "line": "找出「大」",
+    "speech": "找出，大",
+    "rounds": 3,
+    "perRound": 3,
+    "distractors": ["太", "天", "人", "木"]
+  },
+  "result": {
+    "line": "「大」学会了",
+    "speech": "你学会了，大！"
+  },
+  "stages": ["intro", "trace", "choose", "result"]
+}
