@@ -4,6 +4,7 @@ import { HomeBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { BookGlyph, ChartGlyph, FoxHeadGlyph, GearGlyph, PawGlyph, StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
+import { StageShell } from '@/ui/StageShell'
 import { LearningReportModal, ParentCenterModal, SettingsModal } from './HomeModals'
 
 function WoodLogo() {
@@ -69,10 +70,19 @@ export function HomeScreen() {
   const [modal, setModal] = useState<'parent' | 'report' | 'settings' | null>(null)
 
   return (
-    <div className="ss-screen ss-home">
-      <div className="ss-stage">
-        <HomeBackdrop />
-        <div className="ss-home-ui">
+    <StageShell
+      scene="home"
+      className="ss-home"
+      backdrop={<HomeBackdrop />}
+      overlay={
+        <>
+          <SettingsModal open={modal === 'settings'} onClose={() => setModal(null)} />
+          <LearningReportModal open={modal === 'report'} onClose={() => setModal(null)} />
+          <ParentCenterModal open={modal === 'parent'} onClose={() => setModal(null)} />
+        </>
+      }
+    >
+      <div className="ss-home-ui">
           <WoodLogo />
 
           <nav className="ss-home-menu" aria-label="首页菜单">
@@ -124,12 +134,7 @@ export function HomeScreen() {
           >
             <StartButtonArt />
           </button>
-        </div>
       </div>
-
-      <SettingsModal open={modal === 'settings'} onClose={() => setModal(null)} />
-      <LearningReportModal open={modal === 'report'} onClose={() => setModal(null)} />
-      <ParentCenterModal open={modal === 'parent'} onClose={() => setModal(null)} />
-    </div>
+    </StageShell>
   )
 }

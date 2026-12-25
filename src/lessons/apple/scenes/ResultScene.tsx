@@ -5,6 +5,7 @@ import { GlowStar, PlayGlyph, SpeakerIcon } from '@/art/icons'
 import type { ResultState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
+import { SparkleBurst } from '@/ui/SparkleBurst'
 
 const RESULT_STARS = [
   { left: '21%', top: '28%', size: 74, delay: 0 },
@@ -52,6 +53,7 @@ export function ResultScene({ stage, lesson, driver }: StageSceneProps) {
   return (
     <>
       <ResultSunburst />
+      <SparkleBurst playKey={stars} count={14} className="ss-result-burst" />
 
       <div className="ss-result-ribbon" aria-label={`太棒了！${lesson.content.result.line}`}>
         <svg viewBox="0 0 660 226" aria-hidden focusable="false">

@@ -34,6 +34,22 @@
   }
 }
 
+.ss-stage-backdrop,
+.ss-stage-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-stage-backdrop {
+  z-index: 0;
+  animation: ss-stage-backdrop-in var(--ss-dur-slow) var(--ss-ease-out) both;
+}
+
+.ss-stage-scene {
+  z-index: 1;
+  animation: ss-stage-scene-in 460ms var(--ss-ease-out) both;
+}
+
 .ss-backdrop {
   position: absolute;
   inset: 0;
@@ -706,11 +722,6 @@
 }
 
 /* ---------- 学习环节通用 ---------- */
-
-.ss-lesson-ui {
-  position: absolute;
-  inset: 0;
-}
 
 .ss-pause-btn {
   top: 3.5%;
@@ -1700,14 +1711,5 @@
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ss-screen *,
-  .ss-screen *::before,
-  .ss-screen *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
   }
 }

@@ -4,6 +4,7 @@ import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { BackArrow, LockGlyph, SpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
+import { StageShell } from '@/ui/StageShell'
 
 /** 未开放关卡的带锁石台占位数量（不伪造其他开放汉字） */
 const LOCKED_PLACEHOLDERS = 3
@@ -101,10 +102,8 @@ export function MapScreen() {
   }
 
   return (
-    <div className="ss-screen ss-map">
-      <div className="ss-stage">
-        <MapBackdrop />
-        <div className="ss-map-ui">
+    <StageShell scene="map" className="ss-map" backdrop={<MapBackdrop />}>
+      <div className="ss-map-ui">
         <button type="button" className="ss-round-btn ss-map-back" aria-label="返回首页" onClick={goHome}>
           <BackArrow size={40} />
         </button>
@@ -194,8 +193,7 @@ export function MapScreen() {
             </button>
           </div>
         )}
-        </div>
       </div>
-    </div>
+    </StageShell>
   )
 }

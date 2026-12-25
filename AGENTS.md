@@ -11,6 +11,8 @@
 - 技术栈：React 19 + Vite + TypeScript + Zustand + `hanzi-writer` + `animal-island-ui` + ZCOOL KuaiLe。
 - 目录：页面 `src/screens/`；公共素材 `src/art/`；引擎 `src/engine/`；音频 `src/audio/`；公共样式 `src/ui/hud.css`；字包 `src/lessons/`。
 - 字包入口：`src/lessons/types.ts` 定义 `LessonPackage`，`src/lessons/registry.ts` 按课程 id 动态加载字包。
+- 公共舞台：`src/ui/StageShell.tsx`，固定“背景层 + 内容层 + 常驻 HUD + 覆盖层”；页面不要再各自写 `.ss-screen > .ss-stage`。
+- 动效底座：`src/ui/motion.css` 提供 `--ss-dur-*`、`--ss-ease-*`、`ss-fx-*`；粒子反馈用 `src/ui/SparkleBurst.tsx`。
 - 设计基准 1280×720。验收横屏 `844×390`、`667×375`、`1280×720`；竖屏 `390×844` 要显示旋转提示。
 
 ## 目标：一个字一个包
@@ -38,10 +40,12 @@ src/lessons/
 
 第 1 步已完成：`ping` 已迁成 `apple`，文案、笔画、专属素材、六个场景和样式都收在 `src/lessons/apple/`，行为保持不变。
 
+第 2 步已完成：首页、地图、学习页统一接入 `StageShell`；场景切换有统一入场，动效 token 与粒子反馈已收口。
+
 ## 10 步顺序
 
 1. `apple` 字包迁移（已完成）
-2. 通用 Stage 与动效底座
+2. 通用 Stage 与动效底座（已完成）
 3. 森林场景与转场
 4. 首页与弹窗
 5. 关卡地图
@@ -51,7 +55,7 @@ src/lessons/
 9. 写：纸面与笔顺反馈
 10. 说、结算与全项目收尾
 
-每步做完并验证后再进入下一步；当前下一步是第 2 步。
+每步做完并验证后再进入下一步；当前下一步是第 3 步。
 
 ## 本项目规则
 
@@ -71,7 +75,7 @@ src/lessons/
 ## 验证
 
 - 启动：`pnpm dev`，地址 `http://localhost:5173/`。端口被占用时先确认是否已有进程，不要重复启动。
-- 检查：`pnpm typecheck`、`pnpm test`、`pnpm build`。最近一次通过：3 个测试文件、17 条用例。
+- 检查：`pnpm typecheck`、`pnpm test`、`pnpm build`。最近一次通过：4 个测试文件、18 条用例。
 - 自动化：玩环节点 `.ss-play-apple:not([data-collected="true"])`；练环节点 `.ss-option-btn`；DEV 环境有 `window.__appStore`。
 - 页面不更新时，先检查 Vite 是否收到文件变更，再核对模块 URL。
 
