@@ -1,42 +1,78 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import type { PlayState } from '@/engine'
 import { Fox } from '@/art/Fox'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
+import { SparkleBurst } from '@/ui/SparkleBurst'
 import { Apple } from '../art/Apple'
 
 /** 三只苹果在树冠上的位置：第一只（右侧最大、带光环）优先高亮 */
 const PLAY_APPLES = [
   { left: '70%', top: '31%', big: true },
-  { left: '31.5%', top: '33%', big: false },
-  { left: '46.5%', top: '41.5%', big: false },
+  { left: '31.5%', top: '34.5%', big: false },
+  { left: '46.5%', top: '42.5%', big: false },
 ] as const
+
+interface PickFx {
+  id: number
+  x: number
+  y: number
+  dx: number
+  dy: number
+}
 
 export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
   const playStage = asStage<PlayState>(stage)
   const taps = useStageValue(playStage, (s) => s.taps)
   const total = useStageValue(playStage, (s) => s.total)
   const [collected, setCollected] = useState<number[]>([])
+  const [burst, setBurst] = useState<PickFx | null>(null)
+  const [flying, setFlying] = useState<PickFx | null>(null)
+  const counterRef = useRef<HTMLDivElement>(null)
+  const fxTimer = useRef<number | null>(null)
 
   const apples = PLAY_APPLES.slice(0, total)
   const nextIndex = apples.findIndex((_, i) => !collected.includes(i))
+  const done = taps >= total
 
-  const pick = (index: number): void => {
+  useEffect(
+    () => () => {
+      if (fxTimer.current) window.clearTimeout(fxTimer.current)
+    },
+    [],
+  )
+
+  const pick = (index: number, event: MouseEvent<HTMLButtonElement>): void => {
     if (collected.includes(index) || taps >= total) return
+    const appleRect = event.currentTarget.getBoundingClientRect()
+    const counterRect = counterRef.current?.getBoundingClientRect()
+    const x = appleRect.left + appleRect.width / 2
+    const y = appleRect.top + appleRect.height / 2
+    const fx: PickFx = {
+      id: Date.now() + index,
+      x,
+      y,
+      dx: counterRect ? counterRect.left + counterRect.width / 2 - x : 0,
+      dy: counterRect ? counterRect.top + counterRect.height / 2 - y : 0,
+    }
+    setBurst(fx)
+    setFlying(fx)
     setCollected((prev) => [...prev, index])
     driver.dispatch({ type: 'playTap' })
+    if (fxTimer.current) window.clearTimeout(fxTimer.current)
+    fxTimer.current = window.setTimeout(() => setFlying(null), 760)
   }
 
   return (
-    <>
+    <div className="ss-play-scene" data-complete={done ? 'true' : 'false'}>
       <div className="ss-wood-banner ss-play-banner">
         <span>{lesson.content.play.line}</span>
       </div>
-      <div className="ss-play-counter" aria-live="polite">
+      <div className="ss-play-counter" aria-live="polite" data-done={done ? 'true' : 'false'} ref={counterRef}>
         <span className="ss-play-counter-icon">
           <Apple detailed={false} />
         </span>
-        <strong>
+        <strong key={taps} className="ss-play-counter-num">
           {Math.min(taps, total)}/{total}
         </strong>
       </div>
@@ -51,9 +87,9 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
             data-big={apple.big ? 'true' : 'false'}
             data-collected={isCollected ? 'true' : 'false'}
             data-next={nextIndex === i ? 'true' : 'false'}
-            style={{ left: apple.left, top: apple.top }}
+            style={{ left: apple.left, top: apple.top, '--float-delay': `${i * -0.8}s` } as CSSProperties}
             aria-label={`苹果 ${i + 1}`}
-            onClick={() => pick(i)}
+            onClick={(e) => pick(i, e)}
           >
             {nextIndex === i && <span className="ss-play-apple-ring" aria-hidden />}
             <Apple />
@@ -61,7 +97,34 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
         )
       })}
 
+      {burst && (
+        <span className="ss-play-burst" style={{ left: burst.x, top: burst.y }} aria-hidden>
+          <SparkleBurst playKey={burst.id} count={13} />
+        </span>
+      )}
+
+      {flying && (
+        <span
+          className="ss-play-fly"
+          style={{ left: flying.x, top: flying.y, '--fly-dx': `${flying.dx}px`, '--fly-dy': `${flying.dy}px` } as CSSProperties}
+          aria-hidden
+        >
+          <Apple detailed={false} />
+        </span>
+      )}
+
+      {done && (
+        <span className="ss-play-celebrate" aria-live="polite">
+          <span className="ss-play-celebrate-text">苹果摘完啦！</span>
+          <span className="ss-play-confetti" aria-hidden>
+            {Array.from({ length: 14 }, (_, i) => (
+              <i key={i} style={{ '--confetti-i': i } as CSSProperties} />
+            ))}
+          </span>
+        </span>
+      )}
+
       <Fox pose="look" className="ss-lesson-fox ss-play-fox" />
-    </>
+    </div>
   )
 }

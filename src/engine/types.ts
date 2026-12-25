@@ -78,7 +78,7 @@ export function estimateSpeechMs(text: string, msPerChar = 280, padMs = 500): nu
 }
 
 export const TIMING = {
-  playAdvanceMs: 900,
+  playAdvanceMs: 1400,
   introAssembleMs: 1400,
   learnAdvanceMs: 1500,
   writeAdvanceMs: 1600,
