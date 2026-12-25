@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import hanziJson from '../../public/content/hanzi/u82F9.json'
-import lessonJson from '../../public/content/lessons/ping.json'
-import { assertHanzi, assertLesson } from '@/content/validate'
+import { assertLesson } from '@/content/validate'
 import type { LoadedLesson } from '@/content/types'
+import { appleContent as lessonJson, appleHanzi as hanzi } from '@/lessons/apple'
 import {
   LessonSession,
   TIMING,
@@ -16,7 +15,6 @@ import {
   type WriteState,
 } from './index'
 
-const hanzi = assertHanzi(hanziJson, '苹')
 const stageState = <T>(stage: Stage<unknown>): T => stage.getState() as T
 
 function makeLesson(): LoadedLesson {

@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useSyncExternalStore } from 'react'
 import { narrator, playEffects } from '@/audio'
-import type { LoadedLesson } from '@/content/types'
 import { LessonSession, type Stage, type StageAction, type StageEffect } from '@/engine'
+import type { LessonPackage } from '@/lessons/types'
 import { useAppStore } from '@/store/useAppStore'
 
 /**
@@ -62,7 +62,7 @@ export class LessonDriver {
 
 export interface LessonRuntime {
   driver: LessonDriver
-  lesson: LoadedLesson
+  lesson: LessonPackage
 }
 
 const LessonContext = createContext<LessonRuntime | null>(null)

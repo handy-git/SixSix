@@ -23,6 +23,11 @@ export interface LessonContent {
   id: string
   char: string
   pinyin: string
+  map: {
+    line: string
+    lockedLine: string
+    ariaLabel: string
+  }
   play: {
     /** 引导语，显示在对话框里 */
     line: string
@@ -75,10 +80,3 @@ export interface Curriculum {
 }
 
 export const STAGE_TYPES: readonly StageType[] = ['play', 'learn', 'practice', 'write', 'speak', 'result']
-
-/** 汉字 → 数据文件名，按 Unicode 码位命名，避免同音字撞名 */
-export function hanziFileName(char: string): string {
-  const code = char.codePointAt(0)
-  if (code === undefined) throw new Error(`非法字符: "${char}"`)
-  return `u${code.toString(16).toUpperCase()}.json`
-}

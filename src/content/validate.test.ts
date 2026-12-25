@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import curriculumJson from '../../public/content/curriculum.json'
-import hanziPing from '../../public/content/hanzi/u82F9.json'
-import lessonJson from '../../public/content/lessons/ping.json'
-import { hanziFileName } from './types'
+import { appleContent as lessonJson, appleHanzi as hanziPing } from '@/lessons/apple'
+import curriculumJson from '@/lessons/curriculum.json'
 import { ContentError, assertCurriculum, assertHanzi, assertLesson, assertLessonMatchesHanzi } from './validate'
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
@@ -12,7 +10,7 @@ describe('内容校验', () => {
     const lesson = assertLesson(lessonJson)
     const hanzi = assertHanzi(hanziPing, '苹')
     expect(() => assertLessonMatchesHanzi(lesson, hanzi)).not.toThrow()
-    expect(assertCurriculum(curriculumJson).lessons).toEqual(['ping'])
+    expect(assertCurriculum(curriculumJson).lessons).toEqual(['apple'])
     expect(lesson.stages).toEqual(['play', 'learn', 'practice', 'write', 'speak', 'result'])
   })
 
@@ -30,7 +28,7 @@ describe('内容校验', () => {
 
   it('未知环节类型报错并给出可用的类型', () => {
     const lesson = clone(lessonJson)
-    lesson.stages = ['play', 'magic']
+    lesson.stages = ['play', 'magic'] as unknown as typeof lesson.stages
     expect(() => assertLesson(lesson)).toThrow('magic')
   })
 
@@ -44,10 +42,5 @@ describe('内容校验', () => {
     const lesson = clone(lessonJson)
     lesson.practice.distractors.push('苹')
     expect(() => assertLesson(lesson)).toThrow('目标字')
-  })
-
-  it('文件名按 Unicode 码位生成', () => {
-    expect(hanziFileName('苹')).toBe('u82F9.json')
-    expect(hanziFileName('𠮷')).toBe('u20BB7.json')
   })
 })

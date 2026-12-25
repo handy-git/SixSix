@@ -6,9 +6,11 @@
 
 - 页面流程：首页 → 地图 → 玩 → 认 → 练 → 写 → 说 → 结算 → 地图。
 - 只开放「苹」。地图另外 3 个石台是锁定占位，不要添加假课程。
-- 当前课程 id 是 `ping`：`public/content/curriculum.json`、`public/content/lessons/ping.json`、`public/content/hanzi/u82F9.json`。
+- 当前课程 id 是 `apple`：`src/lessons/curriculum.json` 只登记它，字包在 `src/lessons/apple/`。
+- 课程内容全部在 `src/lessons/`；`public/content/` 已移除，不再从 `public/` 导入 JSON。
 - 技术栈：React 19 + Vite + TypeScript + Zustand + `hanzi-writer` + `animal-island-ui` + ZCOOL KuaiLe。
-- 页面：`src/screens/`。素材：`src/art/`。引擎：`src/engine/`。音频：`src/audio/`。样式：`src/ui/hud.css`。
+- 目录：页面 `src/screens/`；公共素材 `src/art/`；引擎 `src/engine/`；音频 `src/audio/`；公共样式 `src/ui/hud.css`；字包 `src/lessons/`。
+- 字包入口：`src/lessons/types.ts` 定义 `LessonPackage`，`src/lessons/registry.ts` 按课程 id 动态加载字包。
 - 设计基准 1280×720。验收横屏 `844×390`、`667×375`、`1280×720`；竖屏 `390×844` 要显示旋转提示。
 
 ## 目标：一个字一个包
@@ -34,11 +36,11 @@ src/lessons/
     apple.css
 ```
 
-当前代码还没有迁移到字包结构。第 1 步先把 `ping` 迁成 `apple`，行为保持不变。
+第 1 步已完成：`ping` 已迁成 `apple`，文案、笔画、专属素材、六个场景和样式都收在 `src/lessons/apple/`，行为保持不变。
 
 ## 10 步顺序
 
-1. `apple` 字包迁移
+1. `apple` 字包迁移（已完成）
 2. 通用 Stage 与动效底座
 3. 森林场景与转场
 4. 首页与弹窗
@@ -49,7 +51,7 @@ src/lessons/
 9. 写：纸面与笔顺反馈
 10. 说、结算与全项目收尾
 
-每步做完后再进入下一步。
+每步做完并验证后再进入下一步；当前下一步是第 2 步。
 
 ## 本项目规则
 
@@ -61,19 +63,15 @@ src/lessons/
 
 ## 加新字
 
-第 1 步完成前，仍按当前 `public/content/` 方式加课程。
-
-第 1 步完成后：
-
 1. 新建 `src/lessons/<英文名>/`，导出 `LessonPackage`。
-2. 在 `src/lessons/registry.ts` 注册。
-3. 在 `public/content/curriculum.json` 登记同一个英文 id。
+2. 在 `src/lessons/registry.ts` 注册同一个英文 id。
+3. 在 `src/lessons/curriculum.json` 登记同一个英文 id。
 4. 按需添加场景，验收后才显示到地图。
 
 ## 验证
 
 - 启动：`pnpm dev`，地址 `http://localhost:5173/`。端口被占用时先确认是否已有进程，不要重复启动。
-- 检查：`pnpm typecheck`、`pnpm test`、`pnpm build`。最近一次通过：3 个测试文件、18 条用例。
+- 检查：`pnpm typecheck`、`pnpm test`、`pnpm build`。最近一次通过：3 个测试文件、17 条用例。
 - 自动化：玩环节点 `.ss-play-apple:not([data-collected="true"])`；练环节点 `.ss-option-btn`；DEV 环境有 `window.__appStore`。
 - 页面不更新时，先检查 Vite 是否收到文件变更，再核对模块 URL。
 
@@ -81,5 +79,5 @@ src/lessons/
 
 - 当前是 SVG 2.5D，不是原型图的 3D 质感。
 - 语音识别依赖浏览器和麦克风权限。
-- `src/ui/hud.css` 较大，字包迁移时要拆成公共样式和字包样式。
-- 第 1 步会修改课程 id、进度 key 和素材路径，旧 `ping` 进度默认不保留。
+- `src/ui/hud.css` 仍然较大，后续视觉步骤继续按“公共样式 / 字包样式”边界维护。
+- 进度 key 已从 `ping` 改为 `apple`，旧进度不会自动继承。

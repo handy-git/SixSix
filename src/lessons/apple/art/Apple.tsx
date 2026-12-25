@@ -32,18 +32,13 @@ export function Apple({ className, style, detailed = true }: AppleProps) {
           <stop offset="100%" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {/* 底部柔和落影 */}
       {detailed && <ellipse cx="60" cy="124" rx="36" ry="6" fill="#5a2a12" opacity="0.18" />}
-      {/* 果身 */}
       <path
         d="M60 38 C 48 23, 25 23, 15 42 C 3 64, 11 98, 33 112 C 44 119, 54 114, 60 106 C 66 114, 76 119, 87 112 C 109 98, 117 64, 105 42 C 95 23, 72 23, 60 38 Z"
         fill={`url(#${body})`}
       />
-      {/* 顶部果窝暗部 */}
       <path d="M44 36 C 52 42, 68 42, 76 36 C 70 46, 50 46, 44 36 Z" fill="#8f0f1b" opacity="0.55" />
-      {/* 底部反光 */}
       <path d="M30 96 C 42 108, 54 106, 60 100 C 66 106, 78 108, 90 96 C 82 110, 70 114, 60 106 C 50 114, 38 110, 30 96 Z" fill="#ff8a70" opacity="0.35" />
-      {/* 高光 */}
       {detailed && (
         <>
           <ellipse cx="40" cy="54" rx="15" ry="21" transform="rotate(22 40 54)" fill={`url(#${shine})`} opacity="0.75" />
@@ -51,10 +46,8 @@ export function Apple({ className, style, detailed = true }: AppleProps) {
           <circle cx="86" cy="88" r="9" fill="#ff9a86" opacity="0.28" />
         </>
       )}
-      {/* 果柄 */}
       <path d="M60 38 C 59 28, 62 18, 67 10" stroke="#7b4a22" strokeWidth="6" strokeLinecap="round" fill="none" />
       <path d="M60 36 C 59 28, 61 20, 65 13" stroke="#a86a35" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.8" />
-      {/* 绿叶 */}
       <path d="M66 24 C 76 6, 100 3, 113 9 C 108 26, 88 36, 66 24 Z" fill={`url(#${leaf})`} />
       <path d="M70 24 C 84 18, 98 13, 108 10" stroke="#2f7a24" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.7" />
     </svg>

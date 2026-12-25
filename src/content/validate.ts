@@ -68,6 +68,7 @@ export function assertLesson(value: unknown): LessonContent {
   if ([...char].length !== 1) throw new ContentError(`lesson.char 应该是单个汉字，收到 "${char}"`)
 
   const play = obj(lesson.play, 'lesson.play')
+  const map = obj(lesson.map, 'lesson.map')
   const learn = obj(lesson.learn, 'lesson.learn')
   const practice = obj(lesson.practice, 'lesson.practice')
   const write = obj(lesson.write, 'lesson.write')
@@ -88,6 +89,11 @@ export function assertLesson(value: unknown): LessonContent {
     id: str(lesson.id, 'lesson.id'),
     char,
     pinyin: str(lesson.pinyin, 'lesson.pinyin'),
+    map: {
+      line: str(map.line, 'lesson.map.line'),
+      lockedLine: str(map.lockedLine, 'lesson.map.lockedLine'),
+      ariaLabel: str(map.ariaLabel, 'lesson.map.ariaLabel'),
+    },
     play: {
       line: str(play.line, 'lesson.play.line'),
       speech: str(play.speech, 'lesson.play.speech'),

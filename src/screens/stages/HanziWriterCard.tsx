@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import HanziWriter from 'hanzi-writer'
 import type { LoadedLesson } from '@/content/types'
 import type { WriteState } from '@/engine'
-import type { LessonDriver } from '@/lesson/LessonRuntime'
 import { useStageValue } from '@/lesson/LessonRuntime'
 import type { Stage } from '@/engine'
-import { contentRepository } from '@/content/ContentRepository'
+import type { LessonDriverLike } from '@/lessons/types'
 
 interface HanziWriterCardProps {
   lesson: LoadedLesson
   stage: Stage<WriteState>
-  driver: LessonDriver
+  driver: LessonDriverLike
 }
 
 const HW_PADDING = 12
@@ -21,7 +20,7 @@ function boardSizeForViewport(): number {
 
 /**
  * 写环节卡片：直接使用开源 hanzi-writer 的 quiz 做笔顺描红判定与提示动画，
- * 本地课程汉字 JSON 通过 charDataLoader 喂给库（1024 制 strokes + medians 原生兼容）。
+ * 字包里的笔画数据通过 charDataLoader 喂给库（1024 制 strokes + medians 原生兼容）。
  */
 export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -56,13 +55,10 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
       outlineWidth: 3,
       strokeAnimationSpeed: 1.1,
       strokeFadeDuration: 260,
-      charDataLoader: async (char) => {
-        const data = await contentRepository.hanzi(char)
-        return {
-          strokes: data.strokes,
-          medians: data.medians.map((stroke) => stroke.map((p) => [p[0], p[1]])),
-        }
-      },
+      charDataLoader: async () => ({
+        strokes: lesson.hanzi.strokes,
+        medians: lesson.hanzi.medians.map((stroke) => stroke.map((p) => [p[0], p[1]])),
+      }),
     })
     writerRef.current = writer
 
@@ -83,7 +79,7 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
       writerRef.current = null
       el.replaceChildren()
     }
-  }, [lesson.content.char, driver])
+  }, [lesson, driver])
 
   // 视口变化时同步卡片与 hanzi-writer 尺寸
   useEffect(() => {

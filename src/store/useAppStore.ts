@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import type { LoadedLesson } from '@/content/types'
-import { contentRepository } from '@/content/ContentRepository'
+import type { LessonPackage } from '@/lessons/types'
+import { loadCurriculum, loadLesson } from '@/lessons/registry'
 import { progressStore, type LessonProgress } from '@/progress/progressStore'
 import { narrator, sfx } from '@/audio'
 
@@ -21,9 +21,9 @@ interface AppState {
   error: string | null
   screen: AppScreen
   /** 课程目录里的全部真实课时（按目录顺序，地图按它从左到右排开） */
-  lessons: LoadedLesson[]
+  lessons: LessonPackage[]
   /** 正在上的课 */
-  lesson: LoadedLesson | null
+  lesson: LessonPackage | null
   progress: Record<string, LessonProgress>
   soundEnabled: boolean
   init(): Promise<void>
@@ -50,9 +50,9 @@ export const useAppStore = create<AppState>()((set) => ({
 
   init: async () => {
     try {
-      const curriculum = await contentRepository.curriculum()
+      const curriculum = await loadCurriculum()
       if (curriculum.lessons.length === 0) throw new Error('curriculum.json 里没有任何课时')
-      const lessons = await Promise.all(curriculum.lessons.map((id) => contentRepository.lesson(id)))
+      const lessons = await Promise.all(curriculum.lessons.map((id) => loadLesson(id)))
       set({ lessons, status: 'ready' })
     } catch (error) {
       set({ status: 'error', error: error instanceof Error ? error.message : String(error) })
@@ -81,7 +81,7 @@ export const useAppStore = create<AppState>()((set) => ({
 
   openLesson: async (id) => {
     try {
-      const lesson = await contentRepository.lesson(id)
+      const lesson = await loadLesson(id)
       set({ lesson, screen: 'lesson' })
     } catch (error) {
       set({ status: 'error', error: error instanceof Error ? error.message : String(error) })

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { narrator, sfx } from '@/audio'
-import { Apple } from '@/art/Apple'
 import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { BackArrow, LockGlyph, SpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
@@ -39,7 +38,7 @@ function StonePedestal({ warm }: { warm: boolean }) {
   )
 }
 
-function AppleHalo() {
+function MapHalo() {
   return (
     <svg className="ss-map-halo" viewBox="0 0 220 220" aria-hidden focusable="false">
       <defs>
@@ -62,7 +61,7 @@ function AppleHalo() {
   )
 }
 
-/** 关卡详情：城堡远景、小路石台、苹果关卡、带锁占位与底部详情卡 */
+/** 关卡详情：城堡远景、小路石台、开放关卡、带锁占位与底部详情卡 */
 export function MapScreen() {
   const lessons = useAppStore((s) => s.lessons)
   const progress = useAppStore((s) => s.progress)
@@ -74,7 +73,11 @@ export function MapScreen() {
 
   const lesson = lessons[0]
   const stars = lesson ? (progress[lesson.content.id]?.stars ?? 0) : 0
-  const firstWord = lesson?.content.learn.words[0]?.text ?? '苹果'
+  const Preview = lesson?.art.preview
+  const firstWord = lesson?.content.learn.words[0]?.text ?? lesson?.content.char ?? ''
+  const mapLine = lesson?.content.map.line ?? ''
+  const lockedLine = lesson?.content.map.lockedLine ?? '这一关还没开放'
+  const mapAria = lesson?.content.map.ariaLabel ?? ''
 
   useEffect(
     () => () => {
@@ -115,31 +118,23 @@ export function MapScreen() {
 
         <div className="ss-bubble ss-map-bubble" role="status">
           {hint ? (
-            <p>
-              这一关还没开放
-              <br />
-              先认识「{lesson?.content.char ?? '苹'}」字吧！
-            </p>
+            <p>{lockedLine}</p>
           ) : (
-            <p>
-              采集苹果，认识
-              <br />
-              “{lesson?.content.char ?? '苹'}”字吧！
-            </p>
+            <p>{mapLine}</p>
           )}
         </div>
 
-        {lesson && (
+        {lesson && Preview && (
           <button
             type="button"
-            className="ss-map-node ss-map-node--apple"
+            className="ss-map-node ss-map-node--open"
             style={{ left: NODE_POSITIONS[0].left, top: NODE_POSITIONS[0].top }}
-            aria-label={`第 1 关：采集苹果，认识${lesson.content.char}字`}
+            aria-label={`第 1 关：${mapAria}`}
             onClick={startLesson}
           >
             <span className="ss-map-node-art">
-              <AppleHalo />
-              <Apple className="ss-map-node-apple" />
+              <MapHalo />
+              <Preview className="ss-map-node-preview" />
             </span>
             <StonePedestal warm />
             <span className="ss-map-node-stars" data-earned={stars > 0 ? 'true' : 'false'}>
@@ -170,7 +165,7 @@ export function MapScreen() {
           )
         })}
 
-        {lesson && (
+        {lesson && Preview && (
           <div
             className="ss-map-card"
             role="button"
@@ -182,7 +177,7 @@ export function MapScreen() {
             }}
           >
             <span className="ss-map-card-char">{lesson.content.char}</span>
-            <Apple className="ss-map-card-apple" />
+            <Preview className="ss-map-card-preview" />
             <span className="ss-map-card-word">{firstWord}</span>
             <button
               type="button"
