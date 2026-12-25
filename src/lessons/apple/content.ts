@@ -20,11 +20,12 @@ export const appleContent = {
     words: [{ text: '苹果' }],
   },
   practice: {
-    line: '请选择正确的汉字',
-    speech: '请选择正确的汉字，苹',
+    line: '请选择苹果的“苹”字',
+    speech: '请选出苹果的“苹”字',
     rounds: 3,
     perRound: 4,
-    distractors: ['果', '花', '树'],
+    // 干扰项不使用“果”等苹果词语中的字，避免图片语义把孩子带到错误答案。
+    distractors: ['日', '月', '石'],
   },
   write: {
     line: '按住红点，沿着浅色的笔画写一写',
