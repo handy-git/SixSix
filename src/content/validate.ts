@@ -123,6 +123,7 @@ export function assertLesson(value: unknown): LessonContent {
     speak: {
       line: str(speak.line, 'lesson.speak.line'),
       speech: str(speak.speech, 'lesson.speak.speech'),
+      pinyin: speak.pinyin == null ? undefined : str(speak.pinyin, 'lesson.speak.pinyin'),
       successLine: speak.successLine == null ? undefined : str(speak.successLine, 'lesson.speak.successLine'),
     },
     result: {

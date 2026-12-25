@@ -55,6 +55,20 @@ export function ResultScene({ stage, lesson, driver }: StageSceneProps) {
       <ResultSunburst />
       <SparkleBurst playKey={stars} count={14} className="ss-result-burst" />
 
+      <span className="ss-result-confetti" aria-hidden>
+        {Array.from({ length: 20 }, (_, i) => (
+          <i
+            key={i}
+            style={
+              {
+                '--confetti-i': i,
+                '--confetti-dx': `${(i % 2 === 0 ? 1 : -1) * (22 + (i % 5) * 7)}px`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </span>
+
       <div className="ss-result-ribbon" aria-label={`太棒了！${lesson.content.result.line}`}>
         <svg viewBox="0 0 660 226" aria-hidden focusable="false">
           <defs>
@@ -76,6 +90,19 @@ export function ResultScene({ stage, lesson, driver }: StageSceneProps) {
           <text x="330" y="82" textAnchor="middle" className="ss-ribbon-title">太棒了！</text>
           <text x="330" y="156" textAnchor="middle" className="ss-ribbon-subtitle">{lesson.content.result.line}</text>
         </svg>
+      </div>
+
+      <div className="ss-result-medals" data-stars={stars} role="img" aria-label={`获得 ${stars} 颗星`}>
+        {[1, 2, 3].map((n) => (
+          <span
+            key={n}
+            className="ss-result-medal"
+            data-earned={n <= stars ? 'true' : 'false'}
+            style={{ '--medal-index': n - 1 } as CSSProperties}
+          >
+            <GlowStar size={84} />
+          </span>
+        ))}
       </div>
 
       {RESULT_STARS.map((star, i) => (

@@ -408,6 +408,11 @@
   .ss-screen *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .ss-result-confetti {
+    display: none !important;
   }
 }

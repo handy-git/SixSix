@@ -25,13 +25,13 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       } else {
         const text =
           outcome.error === 'not-allowed'
-            ? '麦克风没有开启，可以重试或点“我读好了”'
+            ? '麦克风没有开启，可以再试一次，或点“我读好了”'
             : outcome.error === 'unsupported'
-              ? '这个浏览器不能语音识别，点“我读好了”也可以继续'
+              ? '这个浏览器暂时不能听声音，点“我读好了”也可以继续'
               : outcome.error === 'no-speech'
-                ? '没有听到声音，再读一次或点“我读好了”'
+                ? '没有听到声音，可以再读一次，或点“我读好了”'
                 : outcome.transcript
-                  ? `听到“${outcome.transcript}”，再读一次「${target}」`
+                  ? `听到“${outcome.transcript}”，再读一次「${target}」试试`
                   : '没有听清，再读一次或点“我读好了”'
         setFeedback({ kind: 'error', text })
       }
@@ -53,10 +53,11 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
     phase === 'done'
       ? matched
         ? (lesson.content.speak.successLine ?? '读得真好！')
-        : `今天先把「${target}」记在心里`
+        : '读给自己听也很棒！'
       : phase === 'listening'
         ? `正在听你读「${target}」`
         : lesson.content.speak.line
+  const pinyin = lesson.content.speak.pinyin ?? lesson.content.pinyin
 
   return (
     <>
@@ -72,44 +73,54 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
         >
           <SpeakerIcon size={40} />
         </button>
+        <span className="ss-speak-pinyin">{pinyin}</span>
         <div className="ss-speak-word">{target}</div>
         <Apple className="ss-speak-apple" />
+        <span className="ss-speak-waves" data-active={phase === 'listening' ? 'true' : 'false'} aria-hidden>
+          {Array.from({ length: 7 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </span>
         <div className="ss-speak-controls">
-          {phase === 'prompt' && (
-            <>
-              {supported && (
-                <button type="button" className="ss-orange-btn ss-speak-mic" aria-label="开始读" onClick={start}>
-                  <MicGlyph size={40} />
-                </button>
-              )}
-              <button type="button" className="ss-pill-btn ss-speak-fallback" onClick={fallback}>
-                我读好了
-              </button>
-            </>
+          {supported && phase !== 'done' && (
+            <button
+              type="button"
+              className="ss-orange-btn ss-speak-mic"
+              data-listening={phase === 'listening' ? 'true' : 'false'}
+              disabled={phase === 'listening'}
+              aria-label={phase === 'listening' ? '正在听你读' : '开始读'}
+              onClick={start}
+            >
+              <MicGlyph size={40} />
+            </button>
           )}
-          {phase === 'listening' && (
+          {phase !== 'done' && (
             <button type="button" className="ss-pill-btn ss-speak-fallback" onClick={fallback}>
               我读好了
             </button>
           )}
-          {phase === 'done' && <span className="ss-speak-done">{matched ? '语音识别通过' : '已用“我读好了”完成'}</span>}
+          {phase === 'done' && (
+            <span className="ss-speak-done">{matched ? '语音识别通过' : '读给自己听也很棒！'}</span>
+          )}
         </div>
-        {!feedback && phase === 'prompt' && (
-          <span className="ss-speak-tip">
-            {supported ? '点橙色话筒开始，读完会自动判断' : '当前浏览器不能语音识别，可以点“我读好了”'}
-          </span>
-        )}
+        <div className="ss-speak-note">
+          {phase !== 'done' && feedback && (
+            <span className="ss-speak-feedback" data-kind={feedback.kind} role="status">
+              {feedback.text}
+            </span>
+          )}
+          {!feedback && phase === 'prompt' && (
+            <span className="ss-speak-tip">
+              {supported ? '点橙色话筒开始，读完会自动判断' : '先听一遍，再跟着读；点“我读好了”也可以继续'}
+            </span>
+          )}
+        </div>
       </div>
 
-      <Fox pose="happy" className="ss-lesson-fox ss-speak-fox" />
+      <Fox pose="look" className="ss-lesson-fox ss-speak-fox" />
       <div className="ss-bubble ss-learn-bubble ss-speak-bubble">
         <p>{line}</p>
       </div>
-      {feedback && (
-        <span className="ss-speak-feedback" data-kind={feedback.kind} role="status">
-          {feedback.text}
-        </span>
-      )}
     </>
   )
 }

@@ -34,6 +34,7 @@ export const appleContent = {
   speak: {
     line: '大声读一读：苹果',
     speech: '苹果',
+    pinyin: 'píng guǒ',
     successLine: '读得真好！',
   },
   result: {

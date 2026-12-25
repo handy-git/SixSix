@@ -146,6 +146,7 @@
 }
 
 .ss-speak-apple {
+  flex: 0 0 auto;
   width: calc(164 * var(--k));
   height: auto;
   margin-top: calc(2 * var(--k));

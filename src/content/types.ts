@@ -60,6 +60,8 @@ export interface LessonContent {
   speak: {
     line: string
     speech: string
+    /** 说一说环节显示的拼音，不写则退回单字拼音 */
+    pinyin?: string
     /** 识别成功后的鼓励语 */
     successLine?: string
   }
