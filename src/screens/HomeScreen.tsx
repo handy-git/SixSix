@@ -3,7 +3,7 @@ import { sfx } from '@/audio'
 import { HomeBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
-import { BookGlyph, ChartGlyph, FoxHeadGlyph, GearGlyph, GlowStar, PawGlyph, StarIcon } from '@/art/icons'
+import { BookGlyph, FoxHeadGlyph, GlowStar, PawGlyph, StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
 import { StageShell } from '@/ui/StageShell'
 import { LearningReportModal, ParentCenterModal, SettingsModal } from './HomeModals'
@@ -80,31 +80,24 @@ export function HomeScreen() {
         <>
           <SettingsModal open={modal === 'settings'} onClose={() => setModal(null)} />
           <LearningReportModal open={modal === 'report'} onClose={() => setModal(null)} />
-          <ParentCenterModal open={modal === 'parent'} onClose={() => setModal(null)} />
+          <ParentCenterModal
+            open={modal === 'parent'}
+            onClose={() => setModal(null)}
+            onOpenReport={() => setModal('report')}
+            onOpenSettings={() => setModal('settings')}
+          />
         </>
       }
     >
       <div className="ss-home-ui">
           <WoodLogo />
 
-          <nav className="ss-home-menu" aria-label="首页菜单">
+          <nav className="ss-home-menu" aria-label="家长功能">
             <button type="button" className="ss-wood-pill ss-home-menu-btn" data-tone="green" onClick={() => setModal('parent')}>
               <span className="ss-home-menu-badge">
                 <FoxHeadGlyph size={34} />
               </span>
-              <span>家长中心</span>
-            </button>
-            <button type="button" className="ss-wood-pill ss-home-menu-btn" data-tone="blue" onClick={() => setModal('report')}>
-              <span className="ss-home-menu-badge">
-                <ChartGlyph size={34} />
-              </span>
-              <span>学习报告</span>
-            </button>
-            <button type="button" className="ss-wood-pill ss-home-menu-btn" data-tone="amber" onClick={() => setModal('settings')}>
-              <span className="ss-home-menu-badge">
-                <GearGlyph size={34} />
-              </span>
-              <span>设置</span>
+              <span>家长入口</span>
             </button>
           </nav>
 

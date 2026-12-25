@@ -8,6 +8,11 @@ interface ModalCommonProps {
   onClose: () => void
 }
 
+interface ParentCenterProps extends ModalCommonProps {
+  onOpenReport: () => void
+  onOpenSettings: () => void
+}
+
 /** 音效与朗读开关（设置和家长中心共用） */
 function SoundToggleRow() {
   const soundEnabled = useAppStore((s) => s.soundEnabled)
@@ -126,7 +131,7 @@ export function LearningReportModal({ open, onClose }: ModalCommonProps) {
 }
 
 /** 家长中心：音效开关、进度重置（二次确认）、说明 */
-export function ParentCenterModal({ open, onClose }: ModalCommonProps) {
+export function ParentCenterModal({ open, onClose, onOpenReport, onOpenSettings }: ParentCenterProps) {
   const resetProgress = useAppStore((s) => s.resetProgress)
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -176,6 +181,10 @@ export function ParentCenterModal({ open, onClose }: ModalCommonProps) {
             </Button>
           )}
         </div>
+      </div>
+      <div className="ss-parent-shortcuts" aria-label="更多家长功能">
+        <Button size="large" onClick={onOpenReport}>学习报告</Button>
+        <Button size="large" onClick={onOpenSettings}>设置</Button>
       </div>
       <p className="ss-modal-note">课程按玩、认、练、写、说五步进行；说的环节不支持语音识别时可点“我读好了”继续</p>
     </Modal>

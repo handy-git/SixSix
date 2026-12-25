@@ -1026,8 +1026,21 @@
   top: calc(18 * var(--k));
   left: 50%;
   height: calc(88 * var(--k));
-  padding: 0 calc(48 * var(--k));
+  padding: 0 calc(116 * var(--k)) 0 calc(48 * var(--k));
   transform: translateX(-50%);
+}
+
+.ss-play-speaker {
+  position: absolute;
+  top: 50%;
+  right: calc(14 * var(--k));
+  width: calc(58 * var(--k));
+  height: calc(58 * var(--k));
+  transform: translateY(-50%);
+}
+
+.ss-play-speaker:active {
+  transform: translateY(calc(-50% + 3px)) scale(0.97);
 }
 
 .ss-play-counter {
@@ -2944,5 +2957,241 @@
   }
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* ---------- DESIGN.md 基线收口 ----------
+   这一层集中处理跨页面的可读性、安全区和动效节制，字包样式仍只负责自己的内容。 */
+
+.ss-screen {
+  color: var(--ss-ink-900);
+}
+
+.ss-screen button,
+.ss-screen [role='button'] {
+  touch-action: manipulation;
+}
+
+.ss-screen button:focus-visible,
+.ss-screen [role='button']:focus-visible {
+  outline-color: var(--ss-cta);
+  box-shadow:
+    0 0 0 2px var(--ss-wood-edge),
+    0 0 0 7px rgba(255, 200, 67, 0.72);
+}
+
+/* 设计基准的正文下限，避免 667×375 时 --k 把儿童提示压到 11–12px。 */
+.ss-bubble p,
+.ss-map-card-pinyin,
+.ss-map-page-label,
+.ss-write-count,
+.ss-write-hint,
+.ss-speak-feedback,
+.ss-speak-tip,
+.ss-speak-note,
+.ss-modal-tip,
+.ss-report-title,
+.ss-report-pinyin,
+.ss-report-state,
+.ss-parent-text strong,
+.ss-parent-text span,
+.ss-modal-note {
+  font-size: max(16px, 1em);
+}
+
+.ss-bubble p {
+  font-size: max(18px, calc(30 * var(--k)));
+  color: var(--ss-ink-900);
+}
+
+.ss-map-card-pinyin,
+.ss-write-count,
+.ss-speak-feedback,
+.ss-speak-tip,
+.ss-speak-note {
+  font-size: max(16px, calc(22 * var(--k)));
+}
+
+.ss-map-page-label {
+  font-size: max(16px, calc(24 * var(--k)));
+}
+
+.ss-write-hint,
+.ss-modal-tip,
+.ss-report-title,
+.ss-report-pinyin,
+.ss-report-state,
+.ss-parent-text strong,
+.ss-parent-text span,
+.ss-modal-note {
+  font-size: max(16px, 1rem);
+}
+
+.ss-rotate-hint > span {
+  font-size: 16px;
+}
+
+/* 固定 HUD 避开刘海和手势条。 */
+.ss-home-logo {
+  top: max(2.5%, calc(var(--ss-safe-top) + 8px));
+  left: max(10.5%, calc(var(--ss-safe-left) + 12px));
+}
+
+.ss-home-stars {
+  top: max(3.5%, calc(var(--ss-safe-top) + 8px));
+  right: max(2.5%, calc(var(--ss-safe-right) + 12px));
+}
+
+.ss-map-back,
+.ss-pause-btn {
+  top: max(3.5%, calc(var(--ss-safe-top) + 8px));
+  left: max(2.5%, calc(var(--ss-safe-left) + 12px));
+}
+
+.ss-map-plaque {
+  top: max(calc(22 * var(--k)), calc(var(--ss-safe-top) + 8px));
+}
+
+.ss-map-pager {
+  top: max(3.5%, calc(var(--ss-safe-top) + 8px));
+  right: max(3%, calc(var(--ss-safe-right) + 12px));
+}
+
+.ss-map-card {
+  right: max(3%, calc(var(--ss-safe-right) + 12px));
+  bottom: max(7%, calc(var(--ss-safe-bottom) + 12px));
+}
+
+.ss-result-actions {
+  bottom: max(calc(24 * var(--k)), calc(var(--ss-safe-bottom) + 12px));
+}
+
+.ss-forest-modal {
+  max-height: calc(100dvh - var(--ss-safe-top) - var(--ss-safe-bottom) - 16px) !important;
+}
+
+/* 角色和装饰只在状态变化时运动，保留操作反馈与结果入场。 */
+.ss-home-fox,
+.ss-map-fox,
+.ss-lesson-fox,
+.ss-result-fox,
+.ss-start-btn,
+.ss-home-sparkle,
+.ss-map-halo,
+.ss-map-node-preview,
+.ss-map-node-shine span,
+.ss-result-star,
+.ss-result-rays,
+.ss-result-confetti i {
+  animation: none;
+}
+
+.ss-start-btn::before {
+  animation: none;
+  opacity: 0.64;
+}
+
+.ss-home-menu {
+  top: max(42%, calc(var(--ss-safe-top) + 120px));
+}
+
+.ss-home-menu-btn {
+  opacity: 0.86;
+  transform: scale(0.92);
+  transform-origin: left center;
+}
+
+.ss-parent-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ss-practice-feedback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 16px;
+  border: 2px solid #e7c487;
+  border-radius: 999px;
+  background: #fff6df;
+  color: var(--ss-ink-700);
+  font-size: max(18px, calc(22 * var(--k)));
+  font-weight: 800;
+}
+
+.ss-practice-feedback span {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ss-cta);
+  color: var(--ss-cta-ink);
+  font-size: 20px;
+}
+
+.ss-practice-progress-label {
+  color: var(--ss-ink-700);
+  font-size: max(16px, calc(22 * var(--k)));
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ss-map-node--open[data-selected='true'] .ss-map-halo {
+  animation: ss-halo-pulse 1.1s ease-in-out 2;
+}
+
+.ss-result-medal[data-earned='true'] {
+  animation: ss-result-medal-pop 560ms var(--ss-ease-pop) both;
+}
+
+.ss-result-confetti i {
+  opacity: 0;
+  animation: ss-result-confetti-fall 1.1s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-report-list {
+  max-height: min(42dvh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 4px;
+  touch-action: pan-y;
+}
+
+.ss-play-apple svg,
+.ss-play-apple-ring,
+.ss-write-hand,
+.ss-hw-start-dot,
+.ss-ambient-beam--right,
+.ss-ambient-speck,
+.ss-ambient-leaf {
+  animation: none;
+}
+
+.ss-ambient-beam--right,
+.ss-ambient-speck,
+.ss-ambient-leaf {
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .ss-stage-backdrop,
+  .ss-stage-scene,
+  .ss-stage-sweep {
+    animation: none;
   }
 }
