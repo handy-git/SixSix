@@ -59,11 +59,11 @@ export function Board({ size, legLength = 0, children }: BoardProps) {
         [-1, 1].map((side) => (
           <mesh key={side} position={[side * frame * 0.33, -size / 2 - legLength / 2 + 0.05, -0.24]}>
             <boxGeometry args={[size * 0.045, legLength, size * 0.045]} />
-            <meshToonMaterial color={palette.woodDark} gradientMap={gradientMap} />
+            <meshToonMaterial color={palette.stoneDark} gradientMap={gradientMap} />
           </mesh>
         ))}
       <RoundedBox args={[frame, frame, size * 0.06]} radius={size * 0.035} smoothness={3} position-z={-size * 0.045}>
-        <meshToonMaterial color={palette.wood} gradientMap={gradientMap} />
+        <meshToonMaterial color={palette.stone} gradientMap={gradientMap} />
       </RoundedBox>
       <RoundedBox args={[size, size, size * 0.02]} radius={size * 0.02} smoothness={3} position-z={0}>
         <meshToonMaterial color={palette.paper} gradientMap={gradientMap} />

@@ -12,7 +12,7 @@ interface CharacterCardProps {
   onPick?: () => void
 }
 
-/** 认字环节里一块写着字的木牌；热区比木牌大一圈，手指好点中 */
+/** 练习环节里一块写着字的字牌；热区比字牌大一圈，手指好点中 */
 export function CharacterCard({ hanzi, width, onPick }: CharacterCardProps) {
   const pick = (event: ThreeEvent<PointerEvent>): void => {
     event.stopPropagation()
@@ -22,10 +22,10 @@ export function CharacterCard({ hanzi, width, onPick }: CharacterCardProps) {
   return (
     <group>
       <RoundedBox args={[width, width, width * 0.05]} radius={width * 0.08} smoothness={3} position-z={-width * 0.04}>
-        <meshToonMaterial color={palette.wood} gradientMap={gradientMap} />
+        <meshToonMaterial color={palette.stone} gradientMap={gradientMap} />
       </RoundedBox>
       <RoundedBox args={[width * 0.9, width * 0.9, width * 0.015]} radius={width * 0.035} smoothness={3} position-z={0}>
-        <meshToonMaterial color={palette.paper} gradientMap={gradientMap} />
+        <meshToonMaterial color={palette.stoneFace} gradientMap={gradientMap} />
       </RoundedBox>
       <HanziMesh hanzi={hanzi} scale={width * 0.78} position-z={width * 0.02} />
       <mesh position-z={width * 0.08} onPointerDown={pick}>

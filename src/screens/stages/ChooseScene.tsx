@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import type { LoadedLesson } from '@/content/types'
-import type { ChooseState, Stage } from '@/engine'
+import type { PracticeState, Stage } from '@/engine'
 import { asStage, useStageValue, type LessonDriver } from '@/lesson/LessonRuntime'
 import { CharacterCard } from '@/three/CharacterCard'
 import { LeafBurst } from '@/three/Fx'
@@ -60,13 +60,13 @@ function layoutCards(count: number, area: StageArea): { width: number; spots: Ca
   return { width, spots }
 }
 
-/** 认字：几块木牌立在小岛上，点出写着目标字的那一块 */
+/** 练字：几块字牌立在小岛上，点出写着目标字的那一块 */
 export function ChooseScene(props: Props) {
-  return <ChooseStageView stage={asStage<ChooseState>(props.stage)} lesson={props.lesson} driver={props.driver} />
+  return <ChooseStageView stage={asStage<PracticeState>(props.stage)} lesson={props.lesson} driver={props.driver} />
 }
 
 interface ViewProps {
-  stage: Stage<ChooseState>
+  stage: Stage<PracticeState>
   lesson: LoadedLesson
   driver: LessonDriver
 }

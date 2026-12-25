@@ -39,3 +39,90 @@ canvas {
   display: block;
   touch-action: none;
 }
+
+.ss-rotate-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: calc(var(--ss-safe-top) + 24px) 24px calc(var(--ss-safe-bottom) + 24px);
+  background: linear-gradient(180deg, #dff5ef 0%, #fbf5df 100%);
+  color: var(--animal-text-color, #5b4636);
+  font-family: var(--animal-font-family);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.ss-rotate-hint strong {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.ss-rotate-hint > span {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--animal-text-color-secondary, #7d6b5d);
+}
+
+.ss-rotate-phone {
+  position: relative;
+  width: 42px;
+  height: 70px;
+  margin-bottom: 8px;
+  border: 4px solid currentColor;
+  border-radius: 12px;
+  animation: ss-rotate-phone 2.4s ease-in-out infinite;
+}
+
+.ss-rotate-phone span {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+.ss-rotate-phone::after {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+  transform: translateX(-50%);
+}
+
+@keyframes ss-rotate-phone {
+  0%,
+  25% {
+    transform: rotate(0deg);
+  }
+
+  60%,
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .ss-rotate-hint {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-rotate-phone {
+    animation: none;
+    transform: rotate(90deg);
+  }
+}

@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import type { LoadedLesson } from '@/content/types'
-import type { Stage, TraceState } from '@/engine'
+import type { Stage, WriteState } from '@/engine'
 import { asStage, useStageValue, type LessonDriver } from '@/lesson/LessonRuntime'
 import { Board } from '@/three/Board'
 import { HanziMesh, type HanziHandle } from '@/three/HanziMesh'
@@ -21,11 +21,11 @@ interface Props {
 
 /** 书写：在田字格木牌上按笔顺描红 */
 export function TraceScene(props: Props) {
-  return <TraceStageView stage={asStage<TraceState>(props.stage)} lesson={props.lesson} driver={props.driver} />
+  return <TraceStageView stage={asStage<WriteState>(props.stage)} lesson={props.lesson} driver={props.driver} />
 }
 
 interface ViewProps {
-  stage: Stage<TraceState>
+  stage: Stage<WriteState>
   lesson: LoadedLesson
   driver: LessonDriver
 }

@@ -46,6 +46,18 @@ function ErrorPanel({ message }: { message: string | null }) {
   )
 }
 
+function RotateHint() {
+  return (
+    <div className="ss-rotate-hint" role="status" aria-live="polite">
+      <div className="ss-rotate-phone" aria-hidden>
+        <span />
+      </div>
+      <strong>请把设备横过来</strong>
+      <span>横屏后，小岛会铺展开来</span>
+    </div>
+  )
+}
+
 export default function App() {
   const status = useAppStore((state) => state.status)
   const error = useAppStore((state) => state.error)
@@ -96,6 +108,7 @@ export default function App() {
         </div>
       )}
       <Loading type="circle" active={!ready && !failed} tip="正在前往小岛" fadeDuration={0.9} />
+      <RotateHint />
     </>
   )
 

@@ -1,5 +1,5 @@
 /** 一节课里的环节类型；新增玩法时在这里登记 */
-export type StageType = 'intro' | 'trace' | 'choose' | 'result'
+export type StageType = 'play' | 'learn' | 'practice' | 'write' | 'speak' | 'result'
 
 /**
  * hanzi-writer-data 的原始格式。
@@ -25,26 +25,38 @@ export interface LessonContent {
   id: string
   char: string
   pinyin: string
-  intro: {
+  play: {
+    /** 引导语，显示在对话框里 */
+    line: string
+    /** 旁白，读出来的内容可以和显示的不一样 */
+    speech: string
+  }
+  learn: {
     /** 引导语，显示在对话框里 */
     line: string
     /** 旁白，读出来的内容可以和显示的不一样 */
     speech: string
     words: WordItem[]
   }
-  trace: {
+  practice: {
+    line: string
+    speech: string
+    rounds: number
+    perRound: number
+    distractors: string[]
+  }
+  write: {
     line: string
     /** 全部写完后说的话 */
     doneLine?: string
     /** 每一笔的名称，按笔顺排列；数量需与笔画数一致 */
     strokeNames?: string[]
   }
-  choose: {
+  speak: {
     line: string
     speech: string
-    rounds: number
-    perRound: number
-    distractors: string[]
+    /** 识别成功后的鼓励语 */
+    successLine?: string
   }
   result: {
     line: string
@@ -62,7 +74,7 @@ export interface Curriculum {
   lessons: string[]
 }
 
-export const STAGE_TYPES: readonly StageType[] = ['intro', 'trace', 'choose', 'result']
+export const STAGE_TYPES: readonly StageType[] = ['play', 'learn', 'practice', 'write', 'speak', 'result']
 
 /** 汉字 → 数据文件名，按 Unicode 码位命名，避免同音字撞名 */
 export function hanziFileName(char: string): string {

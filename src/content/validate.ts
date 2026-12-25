@@ -72,9 +72,11 @@ export function assertLesson(value: unknown): LessonContent {
   const char = str(lesson.char, 'lesson.char')
   if ([...char].length !== 1) throw new ContentError(`lesson.char 应该是单个汉字，收到 "${char}"`)
 
-  const intro = obj(lesson.intro, 'lesson.intro')
-  const trace = obj(lesson.trace, 'lesson.trace')
-  const choose = obj(lesson.choose, 'lesson.choose')
+  const play = obj(lesson.play, 'lesson.play')
+  const learn = obj(lesson.learn, 'lesson.learn')
+  const practice = obj(lesson.practice, 'lesson.practice')
+  const write = obj(lesson.write, 'lesson.write')
+  const speak = obj(lesson.speak, 'lesson.speak')
   const result = obj(lesson.result, 'lesson.result')
 
   const stages = list(lesson.stages, 'lesson.stages').map((s, i) => {
@@ -85,32 +87,41 @@ export function assertLesson(value: unknown): LessonContent {
     return type as LessonContent['stages'][number]
   })
 
-  const strokeNames = trace.strokeNames == null ? undefined : assertWordsLike(trace.strokeNames, 'lesson.trace.strokeNames')
+  const strokeNames = write.strokeNames == null ? undefined : assertWordsLike(write.strokeNames, 'lesson.write.strokeNames')
 
   return {
     id: str(lesson.id, 'lesson.id'),
     char,
     pinyin: str(lesson.pinyin, 'lesson.pinyin'),
-    intro: {
-      line: str(intro.line, 'lesson.intro.line'),
-      speech: str(intro.speech, 'lesson.intro.speech'),
-      words: assertWords(intro.words, 'lesson.intro.words'),
+    play: {
+      line: str(play.line, 'lesson.play.line'),
+      speech: str(play.speech, 'lesson.play.speech'),
     },
-    trace: {
-      line: str(trace.line, 'lesson.trace.line'),
-      doneLine: trace.doneLine == null ? undefined : str(trace.doneLine, 'lesson.trace.doneLine'),
-      strokeNames,
+    learn: {
+      line: str(learn.line, 'lesson.learn.line'),
+      speech: str(learn.speech, 'lesson.learn.speech'),
+      words: assertWords(learn.words, 'lesson.learn.words'),
     },
-    choose: {
-      line: str(choose.line, 'lesson.choose.line'),
-      speech: str(choose.speech, 'lesson.choose.speech'),
-      rounds: int(choose.rounds, 'lesson.choose.rounds'),
-      perRound: int(choose.perRound, 'lesson.choose.perRound'),
-      distractors: (list(choose.distractors, 'lesson.choose.distractors') as unknown[]).map((d, i) => {
-        const c = str(d, `lesson.choose.distractors[${i}]`)
-        if (c === char) throw new ContentError(`lesson.choose.distractors[${i}] 不能是目标字本身`)
+    practice: {
+      line: str(practice.line, 'lesson.practice.line'),
+      speech: str(practice.speech, 'lesson.practice.speech'),
+      rounds: int(practice.rounds, 'lesson.practice.rounds'),
+      perRound: int(practice.perRound, 'lesson.practice.perRound'),
+      distractors: (list(practice.distractors, 'lesson.practice.distractors') as unknown[]).map((d, i) => {
+        const c = str(d, `lesson.practice.distractors[${i}]`)
+        if (c === char) throw new ContentError(`lesson.practice.distractors[${i}] 不能是目标字本身`)
         return c
       }),
+    },
+    write: {
+      line: str(write.line, 'lesson.write.line'),
+      doneLine: write.doneLine == null ? undefined : str(write.doneLine, 'lesson.write.doneLine'),
+      strokeNames,
+    },
+    speak: {
+      line: str(speak.line, 'lesson.speak.line'),
+      speech: str(speak.speech, 'lesson.speak.speech'),
+      successLine: speak.successLine == null ? undefined : str(speak.successLine, 'lesson.speak.successLine'),
     },
     result: {
       line: str(result.line, 'lesson.result.line'),
@@ -131,15 +142,15 @@ export function assertCurriculum(value: unknown): Curriculum {
 
 /** 课时内容和笔画数据要能对上 */
 export function assertLessonMatchesHanzi(lesson: LessonContent, hanzi: HanziStrokeData): void {
-  const names = lesson.trace.strokeNames
+  const names = lesson.write.strokeNames
   if (names && names.length !== hanzi.strokes.length) {
     throw new ContentError(
-      `lesson.trace.strokeNames 有 ${names.length} 项，但「${lesson.char}」有 ${hanzi.strokes.length} 笔`,
+      `lesson.write.strokeNames 有 ${names.length} 项，但「${lesson.char}」有 ${hanzi.strokes.length} 笔`,
     )
   }
-  for (const word of lesson.intro.words) {
+  for (const word of lesson.learn.words) {
     if (!word.text.includes(lesson.char)) {
-      throw new ContentError(`lesson.intro.words 里的 "${word.text}" 不包含目标字「${lesson.char}」`)
+      throw new ContentError(`lesson.learn.words 里的 "${word.text}" 不包含目标字「${lesson.char}」`)
     }
   }
 }

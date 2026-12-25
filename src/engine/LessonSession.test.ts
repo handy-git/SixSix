@@ -10,9 +10,12 @@ import {
   TraceLogic,
   ordinal,
   starsForMistakes,
-  type ChooseState,
+  type LearnState,
+  type PlayState,
+  type PracticeState,
+  type SpeakState,
   type Stage,
-  type TraceState,
+  type WriteState,
   type Vec2,
 } from './index'
 
@@ -33,12 +36,49 @@ function makeLesson(): LoadedLesson {
   return { content: assertLesson(lessonJson), hanzi }
 }
 
-/** 走完初识环节，停在书写环节开头 */
-function reachTrace(session: LessonSession, now = 0): void {
+/** 点完三笔，停在“认”环节开头 */
+function reachLearn(session: LessonSession, now = 0): number {
   session.start(now)
-  session.update(now + TIMING.introAssembleMs)
-  session.dispatch({ type: 'speechEnd' }, now + TIMING.introAssembleMs)
-  session.dispatch({ type: 'next' }, now + TIMING.introAssembleMs)
+  for (let i = 0; i < 3; i++) session.dispatch({ type: 'playTap' }, now)
+  session.update(now)
+  const learnAt = now + TIMING.playAdvanceMs
+  session.update(learnAt)
+  return learnAt
+}
+
+/** 走完“玩、认、练”，停在“写”环节开头 */
+function reachWrite(session: LessonSession, now = 0): number {
+  const learnAt = reachLearn(session, now)
+  const talkAt = learnAt + TIMING.introAssembleMs
+  session.update(talkAt)
+  session.dispatch({ type: 'speechEnd' }, talkAt + 1)
+  let time = talkAt + 2
+  session.dispatch({ type: 'next' }, time)
+
+  for (let round = 0; round < lessonJson.practice.rounds; round++) {
+    const practice = session.getSnapshot().stage
+    const { options } = stageState<PracticeState>(practice)
+    const right = options.indexOf('大')
+    session.dispatch({ type: 'choose', index: right }, time)
+    time += TIMING.chooseRoundMs
+    session.update(time)
+  }
+  time += TIMING.chooseAdvanceMs
+  session.update(time)
+  return time
+}
+
+/** 走完“写”，停在“说”环节开头 */
+function reachSpeak(session: LessonSession, now = 0): number {
+  const writeAt = reachWrite(session, now)
+  for (const stroke of medians) {
+    session.dispatch({ type: 'traceStart', point: stroke[0]! }, writeAt)
+    for (const point of stroke.slice(1)) session.dispatch({ type: 'traceMove', point }, writeAt)
+  }
+  session.update(writeAt)
+  const speakAt = writeAt + TIMING.traceAdvanceMs
+  session.update(speakAt)
+  return speakAt
 }
 
 describe('TraceLogic', () => {
@@ -159,118 +199,175 @@ describe('计分与序数', () => {
 })
 
 describe('LessonSession', () => {
-  it('按内容里的环节顺序走完整节课', () => {
+  it('play 三次 playTap 后自动进入 learn，且不计星', () => {
+    const session = new LessonSession(makeLesson())
+    expect(session.getSnapshot()).toMatchObject({ index: 0, stepIndex: 0, stepTotal: 5 })
+    expect(session.start(0)).toEqual([{ kind: 'say', text: lessonJson.play.speech }])
+    const play = session.getSnapshot().stage
+
+    expect(session.dispatch({ type: 'playTap' }, 1)).toEqual([{ kind: 'sfx', name: 'pop' }])
+    expect(session.dispatch({ type: 'playTap' }, 2)).toEqual([{ kind: 'sfx', name: 'pop' }])
+    expect(session.dispatch({ type: 'playTap' }, 3)).toEqual([{ kind: 'sfx', name: 'strokeDone' }])
+    expect(stageState<PlayState>(play)).toEqual({ taps: 3, total: 3, done: true, tapTick: 3 })
+    expect(session.dispatch({ type: 'playTap' }, 4)).toEqual([])
+    expect(play.stars()).toBeNull()
+
+    expect(session.update(5)).toEqual([])
+    expect(session.update(5 + TIMING.playAdvanceMs)).toEqual([])
+    expect(session.getSnapshot()).toMatchObject({ index: 1, stepIndex: 1, stage: { type: 'learn' } })
+  })
+
+  it('按内容里的五步顺序走完整节课', () => {
     const finished: number[] = []
     const session = new LessonSession(makeLesson(), {
       onFinished: (stars) => finished.push(stars),
       random: () => 0.5,
     })
-    expect(session.getSnapshot().stage.type).toBe('intro')
-    expect(session.start(0)).toEqual([])
+    expect(session.getSnapshot().stage.type).toBe('play')
+    expect(session.start(0)).toEqual([{ kind: 'say', text: lessonJson.play.speech }])
 
-    // 初识：还没朗读完时点下一步无效
-    expect(session.dispatch({ type: 'next' }, 100)).toEqual([])
-    expect(session.update(TIMING.introAssembleMs)).toEqual([{ kind: 'say', text: lessonJson.intro.speech }])
-    expect(session.dispatch({ type: 'next' }, TIMING.introAssembleMs + 1)).toEqual([])
-    session.dispatch({ type: 'speechEnd' }, TIMING.introAssembleMs + 2)
-    expect(session.getSnapshot().stage.isDone()).toBe(true)
+    for (let i = 0; i < 3; i++) session.dispatch({ type: 'playTap' }, 1)
+    session.update(2)
+    const learnAt = 2 + TIMING.playAdvanceMs
+    session.update(learnAt)
+    expect(session.getSnapshot()).toMatchObject({ index: 1, stepIndex: 1, stage: { type: 'learn' } })
 
-    // 进入书写，朗读第一笔
-    expect(session.dispatch({ type: 'next' }, TIMING.introAssembleMs + 3)).toEqual([{ kind: 'say', text: '第一笔，横' }])
-    expect(session.getSnapshot()).toMatchObject({ index: 1, stage: { type: 'trace' } })
+    const talkAt = learnAt + TIMING.introAssembleMs
+    expect(session.dispatch({ type: 'next' }, talkAt - 1)).toEqual([])
+    expect(session.update(talkAt)).toEqual([{ kind: 'say', text: lessonJson.learn.speech }])
+    expect(stageState<LearnState>(session.getSnapshot().stage).phase).toBe('talking')
+    session.dispatch({ type: 'speechEnd' }, talkAt + 1)
+    expect(stageState<LearnState>(session.getSnapshot().stage).phase).toBe('ready')
 
-    // 写第一笔：先起错两次（两次失误是两颗星），再写完
-    const trace = session.getSnapshot().stage
-    expect(session.dispatch({ type: 'traceStart', point: [0, 0] }, 10)).toEqual([{ kind: 'sfx', name: 'wrong' }])
-    expect(stageState<TraceState>(trace)).toMatchObject({ mistakes: 1, wrongTick: 1 })
-    session.dispatch({ type: 'traceEnd' }, 11)
-    expect(session.dispatch({ type: 'traceStart', point: [20, 20] }, 11)).toEqual([{ kind: 'sfx', name: 'wrong' }])
-    expect(stageState<TraceState>(trace)).toMatchObject({ mistakes: 2, wrongTick: 2 })
-    session.dispatch({ type: 'traceEnd' }, 11)
-    expect(session.dispatch({ type: 'traceStart', point: medians[0]![0]! }, 12)).toEqual([])
-    for (const p of medians[0]!.slice(1)) session.dispatch({ type: 'traceMove', point: p }, 13)
-    expect(stageState<TraceState>(trace)).toMatchObject({ strokeIndex: 1, completed: 1, strokeDoneTick: 1 })
-    expect(session.dispatch({ type: 'traceEnd' }, 14)).toEqual([])
+    let time = talkAt + 2
+    expect(session.dispatch({ type: 'next' }, time)).toEqual([{ kind: 'say', text: lessonJson.practice.speech }])
+    expect(session.getSnapshot()).toMatchObject({ index: 2, stepIndex: 2, stage: { type: 'practice' } })
 
-    // 写完剩下两笔
-    for (const stroke of medians.slice(1)) {
-      session.dispatch({ type: 'traceStart', point: stroke[0]! }, 20)
-      for (const p of stroke.slice(1)) session.dispatch({ type: 'traceMove', point: p }, 21)
-    }
-    expect(stageState<TraceState>(trace)).toMatchObject({ done: true, completed: 3, strokeDoneTick: 3 })
-    expect(trace.stars()).toBe(2)
-
-    // 写完后到点自动进入认字
-    expect(session.update(1000)).toEqual([])
-    expect(session.update(1000 + TIMING.traceAdvanceMs).map((e) => e.kind)).toEqual(['say'])
-    expect(session.getSnapshot()).toMatchObject({ index: 2, stage: { type: 'choose' } })
-
-    // 三轮认字：先点错一次，再全部答对
-    const choose = session.getSnapshot().stage
-    for (let round = 0; round < lessonJson.choose.rounds; round++) {
-      const { options } = stageState<ChooseState>(choose)
-      expect(options).toHaveLength(lessonJson.choose.perRound)
+    const practice = session.getSnapshot().stage
+    for (let round = 0; round < lessonJson.practice.rounds; round++) {
+      const { options } = stageState<PracticeState>(practice)
+      expect(options).toHaveLength(lessonJson.practice.perRound)
       expect(new Set(options).size).toBe(options.length)
       const right = options.indexOf('大')
       const wrong = (right + 1) % options.length
-      const base = 2000 + round * 1000
       if (round === 0) {
-        expect(session.dispatch({ type: 'choose', index: wrong }, base)).toEqual([{ kind: 'sfx', name: 'wrong' }])
-        expect(stageState<ChooseState>(choose)).toMatchObject({ mistakes: 1, wrongIndex: wrong })
-        // 再点错一次：两次失误是两颗星
-        expect(session.dispatch({ type: 'choose', index: wrong }, base + 1)).toEqual([{ kind: 'sfx', name: 'wrong' }])
-        expect(session.update(base + 1 + TIMING.wrongResetMs)).toEqual([])
-        expect(stageState<ChooseState>(choose).wrongIndex).toBeNull()
+        expect(session.dispatch({ type: 'choose', index: wrong }, time)).toEqual([{ kind: 'sfx', name: 'wrong' }])
+        expect(stageState<PracticeState>(practice)).toMatchObject({ mistakes: 1, wrongIndex: wrong })
+        expect(session.dispatch({ type: 'choose', index: wrong }, time + 1)).toEqual([{ kind: 'sfx', name: 'wrong' }])
+        session.update(time + 1 + TIMING.wrongResetMs)
+        expect(stageState<PracticeState>(practice).wrongIndex).toBeNull()
+        time += 1 + TIMING.wrongResetMs
       }
-      expect(session.dispatch({ type: 'choose', index: right }, base + 1)).toEqual([{ kind: 'sfx', name: 'correct' }])
-      session.update(base + 1 + TIMING.chooseRoundMs)
+      expect(session.dispatch({ type: 'choose', index: right }, time)).toEqual([{ kind: 'sfx', name: 'correct' }])
+      time += TIMING.chooseRoundMs
+      session.update(time)
     }
-    expect(stageState<ChooseState>(choose).phase).toBe('done')
-    expect(choose.stars()).toBe(2)
-    // 环节在上一帧已判定完成，再过一帧到点即进入结算
-    expect(session.update(9000).map((e) => e.kind)).toEqual(['sfx', 'say'])
+    expect(stageState<PracticeState>(practice).phase).toBe('done')
+    expect(practice.stars()).toBe(2)
 
-    // 结算：星星取各环节平均
-    expect(session.getSnapshot()).toMatchObject({ index: 3, stage: { type: 'result' } })
+    time += TIMING.chooseAdvanceMs
+    expect(session.update(time)).toEqual([{ kind: 'say', text: '第一笔，横' }])
+    expect(session.getSnapshot()).toMatchObject({ index: 3, stepIndex: 3, stage: { type: 'write' } })
+
+    const write = session.getSnapshot().stage
+    const writeAt = time
+    expect(session.dispatch({ type: 'traceStart', point: [0, 0] }, writeAt)).toEqual([{ kind: 'sfx', name: 'wrong' }])
+    session.dispatch({ type: 'traceEnd' }, writeAt + 1)
+    expect(session.dispatch({ type: 'traceStart', point: [20, 20] }, writeAt + 1)).toEqual([
+      { kind: 'sfx', name: 'wrong' },
+    ])
+    session.dispatch({ type: 'traceEnd' }, writeAt + 2)
+    for (const stroke of medians) {
+      session.dispatch({ type: 'traceStart', point: stroke[0]! }, writeAt + 3)
+      for (const point of stroke.slice(1)) session.dispatch({ type: 'traceMove', point }, writeAt + 3)
+    }
+    expect(stageState<WriteState>(write)).toMatchObject({ done: true, completed: 3, mistakes: 2 })
+    expect(write.stars()).toBe(2)
+
+    expect(session.update(writeAt)).toEqual([])
+    const speakAt = writeAt + TIMING.traceAdvanceMs
+    expect(session.update(speakAt)).toEqual([{ kind: 'say', text: lessonJson.speak.speech }])
+    expect(session.getSnapshot()).toMatchObject({ index: 4, stepIndex: 4, stage: { type: 'speak' } })
+
+    const speak = session.getSnapshot().stage
+    expect(session.dispatch({ type: 'speakStart' }, speakAt + 1)).toEqual([])
+    expect(stageState<SpeakState>(speak).phase).toBe('listening')
+    expect(session.dispatch({ type: 'speakResult', matched: false }, speakAt + 2)).toEqual([
+      { kind: 'sfx', name: 'wrong' },
+    ])
+    expect(stageState<SpeakState>(speak)).toMatchObject({ phase: 'prompt', wrongTick: 1 })
+    session.dispatch({ type: 'speakStart' }, speakAt + 3)
+    expect(session.dispatch({ type: 'speakResult', matched: true, transcript: '大' }, speakAt + 4)).toEqual([
+      { kind: 'sfx', name: 'correct' },
+      { kind: 'say', text: lessonJson.speak.successLine },
+    ])
+    expect(stageState<SpeakState>(speak)).toMatchObject({ phase: 'done', matched: true })
+    expect(speak.stars()).toBeNull()
+
+    const resultEffects = session.dispatch({ type: 'next' }, speakAt + 5)
+    expect(resultEffects).toEqual([
+      { kind: 'sfx', name: 'fanfare' },
+      { kind: 'say', text: lessonJson.result.speech },
+    ])
+    expect(session.getSnapshot()).toMatchObject({ index: 5, stepIndex: 5, stepTotal: 5, stage: { type: 'result' } })
     expect(stageState<{ stars: number }>(session.getSnapshot().stage).stars).toBe(2)
 
     // 最后一步触发完成
     expect(finished).toEqual([])
-    session.dispatch({ type: 'next' }, 9999)
+    session.dispatch({ type: 'next' }, speakAt + 6)
     expect(session.getSnapshot().finished).toBe(true)
     expect(finished).toEqual([2])
   })
 
+  it('speak 支持兜底完成且不阻断进入结算', () => {
+    const session = new LessonSession(makeLesson())
+    const speakAt = reachSpeak(session)
+    const speak = session.getSnapshot().stage
+    expect(session.dispatch({ type: 'speakFallback' }, speakAt + 1)).toEqual([{ kind: 'sfx', name: 'pop' }])
+    expect(stageState<SpeakState>(speak)).toMatchObject({ phase: 'done', matched: false })
+    expect(speak.isDone()).toBe(true)
+    expect(speak.stars()).toBeNull()
+    expect(session.dispatch({ type: 'next' }, speakAt + 2)).toEqual([
+      { kind: 'sfx', name: 'fanfare' },
+      { kind: 'say', text: lessonJson.result.speech },
+    ])
+    expect(session.getSnapshot()).toMatchObject({ index: 5, stepIndex: 5, stage: { type: 'result' } })
+  })
+
   it('replay 回到第一个环节并清空计分', () => {
     const session = new LessonSession(makeLesson(), { random: () => 0.1 })
-    reachTrace(session)
-    expect(session.getSnapshot().index).toBe(1)
-    session.dispatch({ type: 'replay' }, 5000)
-    expect(session.getSnapshot()).toMatchObject({ index: 0, finished: false, stage: { type: 'intro' } })
+    const writeAt = reachWrite(session)
+    expect(session.getSnapshot()).toMatchObject({ index: 3, stepIndex: 3, stage: { type: 'write' } })
+    expect(session.dispatch({ type: 'replay' }, writeAt + 10)).toEqual([{ kind: 'say', text: lessonJson.play.speech }])
+    expect(session.getSnapshot()).toMatchObject({
+      index: 0,
+      stepIndex: 0,
+      finished: false,
+      stage: { type: 'play' },
+    })
   })
 
   it('久不落笔会自动请求演示笔顺，落笔后重新计时', () => {
     const session = new LessonSession(makeLesson())
-    reachTrace(session, 0)
-    const trace = session.getSnapshot().stage
-    // 书写环节是在 assemble 毫秒时进入的，从那一刻开始计空闲时间
-    const entered = TIMING.introAssembleMs
+    const entered = reachWrite(session, 0)
+    const write = session.getSnapshot().stage
     session.update(entered + TRACE_OPTIONS.idleHintMs - 1)
-    expect(stageState<TraceState>(trace).hintTick).toBe(0)
+    expect(stageState<WriteState>(write).hintTick).toBe(0)
     session.update(entered + TRACE_OPTIONS.idleHintMs)
-    expect(stageState<TraceState>(trace).hintTick).toBe(1)
+    expect(stageState<WriteState>(write).hintTick).toBe(1)
 
     session.dispatch({ type: 'traceStart', point: medians[0]![0]! }, entered + 6000)
     session.update(entered + 6000 + TRACE_OPTIONS.idleHintMs - 1)
-    expect(stageState<TraceState>(trace).hintTick).toBe(1)
+    expect(stageState<WriteState>(write).hintTick).toBe(1)
   })
 
-  it('没有语音时初识环节靠超时也能推进', () => {
+  it('没有语音时认字环节靠超时也能推进', () => {
     const session = new LessonSession(makeLesson())
-    session.start(0)
-    session.update(TIMING.introAssembleMs)
+    const learnAt = reachLearn(session, 0)
+    const talkAt = learnAt + TIMING.introAssembleMs
+    session.update(talkAt)
     expect(session.getSnapshot().stage.isDone()).toBe(false)
-    session.update(TIMING.introAssembleMs + 5000)
+    session.update(talkAt + 5000)
     expect(session.getSnapshot().stage.isDone()).toBe(true)
   })
 })

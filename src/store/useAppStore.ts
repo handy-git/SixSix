@@ -31,9 +31,9 @@ interface AppState {
   goHome(): void
 }
 
-/** 目标字和认字环节的干扰字都要有笔画数据，进课前一次备齐 */
+/** 目标字和练习环节的干扰字都要有笔画数据，进课前一次备齐 */
 async function loadHanzi(lesson: LoadedLesson): Promise<Record<string, HanziStrokeData>> {
-  const chars = [...new Set([lesson.content.char, ...lesson.content.choose.distractors])]
+  const chars = [...new Set([lesson.content.char, ...lesson.content.practice.distractors])]
   const entries = await Promise.all(
     chars.map(async (char) => [char, await contentRepository.hanzi(char)] as const),
   )

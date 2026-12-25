@@ -7,11 +7,15 @@ export type Vec2 = readonly [number, number]
 export type StageAction =
   | { type: 'next' }
   | { type: 'replay' }
+  | { type: 'playTap' }
   | { type: 'traceStart'; point: Vec2 }
   | { type: 'traceMove'; point: Vec2 }
   | { type: 'traceEnd' }
   | { type: 'hint' }
   | { type: 'choose'; index: number }
+  | { type: 'speakStart' }
+  | { type: 'speakResult'; matched: boolean; transcript?: string }
+  | { type: 'speakFallback' }
   | { type: 'speechEnd' }
 
 export type SfxName = 'tap' | 'pop' | 'correct' | 'wrong' | 'strokeDone' | 'fanfare'
@@ -89,6 +93,7 @@ export const TRACE_OPTIONS = {
 } as const
 
 export const TIMING = {
+  playAdvanceMs: 700,
   introAssembleMs: 1700,
   traceAdvanceMs: 1600,
   chooseRoundMs: 900,

@@ -19,7 +19,7 @@ export function ResultScene({ stage, lesson }: Props) {
   const result = asStage<ResultState>(stage)
   const stars = useStageValue(result, (s) => s.stars)
   const area = useStageArea()
-  const size = Math.min(area.width * 0.6, area.height * 0.46)
+  const size = Math.min(area.width * 0.72, area.height * 0.62)
   const centerY = areaCenterY(area) - size * 0.1
   const group = useRef<THREE.Group>(null)
   const [burst, setBurst] = useState(0)

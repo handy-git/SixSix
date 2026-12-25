@@ -1,11 +1,23 @@
 import type { LoadedLesson, StageType } from '@/content/types'
-import { ChooseStage, IntroStage, ResultStage, TraceStage, type TraceStageOptions } from './stages'
+import {
+  LearnStage,
+  PlayStage,
+  PracticeStage,
+  ResultStage,
+  SpeakStage,
+  WriteStage,
+  type WriteStageOptions,
+} from './stages'
 import type { Stage, StageAction, StageEffect } from './types'
 
 export interface LessonSnapshot {
   /** 当前环节序号，从 0 开始 */
   index: number
   total: number
+  /** 五步学习进度位置；进入结算页时等于 stepTotal */
+  stepIndex: number
+  /** 五步学习步骤数，不包含 result */
+  stepTotal: number
   stage: Stage<unknown>
   finished: boolean
 }
@@ -13,7 +25,7 @@ export interface LessonSnapshot {
 export interface LessonSessionOptions {
   /** 最后一个环节点了“下一步”时触发，带本课星星数 */
   onFinished?: (stars: number) => void
-  trace?: TraceStageOptions
+  write?: WriteStageOptions
   random?: () => number
 }
 
@@ -32,14 +44,18 @@ export class LessonSession {
   private snapshot: LessonSnapshot
   private listeners = new Set<() => void>()
   private score: Partial<Record<StageType, number>> = {}
+  private readonly stepTotal: number
 
   constructor(
     private readonly lesson: LoadedLesson,
     private readonly options: LessonSessionOptions = {},
   ) {
+    this.stepTotal = lesson.content.stages.filter((type) => type !== 'result').length
     this.snapshot = {
       index: 0,
       total: lesson.content.stages.length,
+      stepIndex: 0,
+      stepTotal: this.stepTotal,
       stage: undefined as unknown as Stage<unknown>,
       finished: false,
     }
@@ -110,6 +126,7 @@ export class LessonSession {
     this.snapshot = {
       ...this.snapshot,
       index: this.snapshot.index + 1,
+      stepIndex: Math.min(this.snapshot.index + 1, this.stepTotal),
       stage: this.createStage(this.snapshot.index + 1),
     }
     return this.enterCurrent(now)
@@ -128,6 +145,8 @@ export class LessonSession {
     this.snapshot = {
       index: 0,
       total: this.lesson.content.stages.length,
+      stepIndex: 0,
+      stepTotal: this.stepTotal,
       stage: this.createStage(0),
       finished: false,
     }
@@ -138,12 +157,16 @@ export class LessonSession {
     const type = this.lesson.content.stages[index]
     if (type === undefined) throw new Error(`课时 ${this.lesson.content.id} 没有第 ${index + 1} 个环节`)
     switch (type) {
-      case 'intro':
-        return new IntroStage(this.lesson)
-      case 'trace':
-        return new TraceStage(this.lesson, this.options.trace)
-      case 'choose':
-        return new ChooseStage(this.lesson, this.options.random)
+      case 'play':
+        return new PlayStage(this.lesson)
+      case 'learn':
+        return new LearnStage(this.lesson)
+      case 'practice':
+        return new PracticeStage(this.lesson, this.options.random)
+      case 'write':
+        return new WriteStage(this.lesson, this.options.write)
+      case 'speak':
+        return new SpeakStage(this.lesson)
       case 'result':
         return new ResultStage(this.lesson, overallStars(this.score))
     }

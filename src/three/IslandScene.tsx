@@ -171,6 +171,117 @@ const BUSHES: Array<{ position: [number, number, number]; scale: number }> = [
   { position: [2.7, 0.05, 5], scale: 0.5 },
 ]
 
+interface DecorPosition {
+  position: [number, number, number]
+  color: string
+  scale: number
+}
+
+const FLOWERS: DecorPosition[] = [
+  { position: [-7.4, 0, 3.4], color: palette.flowerPink, scale: 0.85 },
+  { position: [-5.8, 0, 5.4], color: palette.flowerYellow, scale: 0.7 },
+  { position: [5.6, 0, 3.8], color: palette.flowerBlue, scale: 0.8 },
+  { position: [7.8, 0, 1.4], color: palette.flowerPink, scale: 0.68 },
+  { position: [-10.5, 0, 0.2], color: palette.flowerYellow, scale: 0.75 },
+  { position: [10.2, 0, 4.8], color: palette.flowerPink, scale: 0.9 },
+]
+
+const MUSHROOM_SPOTS: Array<[number, number, number]> = [
+  [-0.22, 0.78, 0.36],
+  [0.18, 0.8, 0.28],
+  [0.02, 0.72, 0.5],
+]
+
+function Flower({ position, color, scale }: DecorPosition) {
+  const gradientMap = toonGradient()
+  return (
+    <group position={position} scale={scale}>
+      <mesh position-y={0.36}>
+        <cylinderGeometry args={[0.025, 0.035, 0.72, 6]} />
+        <meshToonMaterial color={palette.leaf} gradientMap={gradientMap} />
+      </mesh>
+      {Array.from({ length: 5 }, (_, i) => {
+        const angle = (i / 5) * Math.PI * 2
+        return (
+          <mesh key={i} position={[Math.cos(angle) * 0.19, 0.82, Math.sin(angle) * 0.19]} scale={[0.23, 0.1, 0.23]}>
+            <sphereGeometry args={[1, 12, 8]} />
+            <meshToonMaterial color={color} gradientMap={gradientMap} />
+          </mesh>
+        )
+      })}
+      <mesh position-y={0.84}>
+        <sphereGeometry args={[0.13, 12, 8]} />
+        <meshToonMaterial color={palette.flowerYellow} gradientMap={gradientMap} />
+      </mesh>
+    </group>
+  )
+}
+
+function Mushroom({ position, scale }: { position: [number, number, number]; scale: number }) {
+  const gradientMap = toonGradient()
+  return (
+    <group position={position} scale={scale}>
+      <mesh position-y={0.28}>
+        <cylinderGeometry args={[0.16, 0.22, 0.56, 10]} />
+        <meshToonMaterial color="#fff1cd" gradientMap={gradientMap} />
+      </mesh>
+      <mesh position-y={0.66} scale={[1, 0.55, 1]}>
+        <sphereGeometry args={[0.58, 16, 10]} />
+        <meshToonMaterial color={palette.mushroom} gradientMap={gradientMap} />
+      </mesh>
+      {MUSHROOM_SPOTS.map(([x, y, z], i) => (
+        <mesh key={i} position={[x, y, z]} scale={[0.1, 0.04, 0.1]}>
+          <sphereGeometry args={[1, 8, 6]} />
+          <meshToonMaterial color={palette.mushroomSpot} gradientMap={gradientMap} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Rock({ position, scale }: { position: [number, number, number]; scale: number }) {
+  return (
+    <mesh position={position} scale={[scale, scale * 0.72, scale]} rotation-y={0.4}>
+      <dodecahedronGeometry args={[0.55, 0]} />
+      <meshToonMaterial color={palette.rock} gradientMap={toonGradient()} />
+    </mesh>
+  )
+}
+
+function Hills() {
+  const gradientMap = toonGradient()
+  return (
+    <group position={[0, ISLAND_Y - 0.7, -38]}>
+      {[
+        { x: -20, y: 0, scale: [9, 3.2, 5] as [number, number, number], color: '#8cdd7c' },
+        { x: -4, y: 0.8, scale: [12, 4.4, 6] as [number, number, number], color: '#73d47a' },
+        { x: 16, y: -0.1, scale: [10, 3.5, 5] as [number, number, number], color: '#8edc86' },
+        { x: 34, y: -0.4, scale: [11, 3.8, 5] as [number, number, number], color: '#79cf7a' },
+      ].map((hill) => (
+        <mesh key={hill.x} position={[hill.x, hill.y, 0]} scale={hill.scale}>
+          <sphereGeometry args={[1, 20, 12]} />
+          <meshToonMaterial color={hill.color} gradientMap={gradientMap} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Sun() {
+  return (
+    <group position={[-19, 12, -56]}>
+      <mesh>
+        <circleGeometry args={[2.6, 32]} />
+        <meshBasicMaterial color="#fff1a3" transparent opacity={0.9} />
+      </mesh>
+      <mesh position-z={-0.02}>
+        <circleGeometry args={[4.2, 32]} />
+        <meshBasicMaterial color="#fff7c9" transparent opacity={0.18} depthWrite={false} />
+      </mesh>
+    </group>
+  )
+}
+
 function Plants() {
   return (
     <group position={[0, ISLAND_Y, ISLAND_Z]}>
@@ -183,6 +294,14 @@ function Plants() {
           <meshToonMaterial color={i % 2 === 0 ? palette.leaf : palette.leafLight} gradientMap={toonGradient()} />
         </mesh>
       ))}
+      {FLOWERS.map((flower, i) => (
+        <Flower key={`flower-${i}`} {...flower} />
+      ))}
+      <Mushroom position={[-9.2, 0, 4.8]} scale={0.82} />
+      <Mushroom position={[8.9, 0, -1.6]} scale={0.68} />
+      <Mushroom position={[-4.6, 0, 7.2]} scale={0.58} />
+      <Rock position={[5.1, 0.18, 6.2]} scale={0.8} />
+      <Rock position={[-8.2, 0.14, -0.8]} scale={0.62} />
     </group>
   )
 }
@@ -262,6 +381,8 @@ export function Scenery() {
   return (
     <>
       <Sea />
+      <Hills />
+      <Sun />
       <Island />
       <Plants />
       <Clouds />

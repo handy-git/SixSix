@@ -15,25 +15,28 @@
 
 ## 项目硬性约束
 
-- 移动端优先：竖屏手机是主场景，PC 只测试。
-- 技术栈、版本和运行脚本见 `README.md`，优先用 `pnpm`。
-- UI 遵循 `animal-island-ui` 与 `unslop` 风格：温软安静、暖沙底 + 单一薄荷绿、田字格签名、无感叹号/emoji/无意义循环动效。
-- 源码和内容 JSON 里已有特殊拼写/字段名（如 `stages`、`TRACE_OPTIONS`、`distractors`、`palette`、`elephant`），是当前 TypeScript/编译链的一部分；不要批量“纠正”，改前参考现有文件。
-- 项目目前没有 Git 仓库；不要假设已有分支或历史。
+- 横屏优先：手机/平板横屏是主场景；竖屏窄屏要显示“请把设备横过来”的提示，不强行锁定系统方向。
+- 学习流程固定为五步：`玩 → 认 → 练 → 写 → 说`；`result` 是五步后的结算页，不占步骤条。
+- 首页只做第一个字「大」的开放节点，卡通小朋友站在字块顶部跳动；当前不要伪造其他开放汉字。
+- 视觉方向：参考卡通儿童游戏，保持高饱和小岛、厚边字块、大圆角按钮和 3-6 岁可点热区；不要退回普通网页卡片或过度冷淡的界面。
+- UI 遵循 `animal-island-ui` 与 `naive-icons`；文案不使用感叹号、句尾句号或 emoji。
+- 字出现的地方保留田字格签名：首页字块、描红字牌、认字/说字场景。
+- 技术栈不是锁死的：当前 Vite + React 19 + React Three Fiber 已覆盖页面、课程流程和 3D 汉字。若确有更合适的框架，先说明替代范围、迁移成本和验证方案；不要为了换框架重写已跑通的五步流程。
+- 当前已有 Git 基线提交；不要假设可以改写历史，也不要在未要求时主动 commit。
 
 ## 当前交接重点
 
-- 第一阶段（单字「大」基础框架）已完成：`pnpm typecheck`、`pnpm test`（27 条）、`pnpm build` 全过。
-- 移动端 `390 x 844` 完整流程已复核通过：首页 → 初识 → 描三笔 → 3 轮认字（含一次故意点错）→ 结算 2 星 → 回首页显示 2 星。
-- 最近 3 项收尾已验证：认字竖屏“品”字形、结算星星不遮云、描红完成显示 `doneLine`。
-- 本次修复 `src/three/Fx.tsx`：`Stars` 之前只把网格缩放到 1，`size` 没参与缩放，星星几乎不可见；现已按 `size` 缩放。
-- CUA Playwright 的 `evaluate` 使用隔离且不可扩展的 `window`，读不到页面主上下文的 `window.__trace` / `window.__choose`，不要据此误判探针失效；自动拖拽按屏幕坐标映射，跨骨架点间距大于 `startTolerance` 时需从下一骨架点附近重新起笔。
-- 控制台只剩 `THREE.Clock` 弃用警告（依赖内部），无应用报错；热更新改 hook 依赖数组时会有一次 HMR 报错，刷新后消失。
-- 浏览器验证用 CUA in-app browser 打开 `http://localhost:5173/`，设置移动视口 `390 x 844`，结束后 reset；不要用沙箱 `curl 127.0.0.1:5173` 误判服务不可用。
-- 若 `pnpm dev` 报 command-lock，先确认现有 `5173` 服务进程是否仍活着，避免重复启动。
+- 第一阶段单字「大」已打通五步：`PlayStage → LearnStage → PracticeStage → WriteStage → SpeakStage → ResultStage`；当前 `pnpm typecheck`、`pnpm test`（31 条）和 `pnpm build` 均通过。
+- `LessonSnapshot` 使用 `stepIndex / stepTotal` 驱动五步胶囊；`LessonScreen` 中的场景文件名 `IntroScene / ChooseScene / TraceScene` 是保留命名，逻辑分别对应认、练、写。
+- 首页 `HomeKid.tsx` 包含薄荷青字块、卡通小朋友、圆形石子路；小朋友在 `useFrame` 中轻轻跳动，首页 HUD 显示「第 1 关 · 大」和五步预览。
+- 横屏布局用 `844 x 390` 验收；竖屏布局用 `390 x 844` 验收，必须看到旋转提示。临时视口验证完要 reset。
+- CUA Playwright 的 `evaluate` 使用隔离且不可扩展的 `window`，读不到页面主上下文的 `window.__trace` / `window.__choose`；描红按屏幕坐标拖拽，并从当前起笔圆点附近续写，不要从笔画起点反复猜。
+- 语音识别在 `src/audio/recognizer.ts`，不支持/权限拒绝/失败时必须用“我读好了”兜底；说字不参与扣星。
+- 控制台可能只剩依赖内部的 `THREE.Clock` 弃用警告；应用流程不应出现报错。
+- 若 `pnpm dev` 报 `vite:command-lock`，先确认现有 `5173` 服务进程是否仍活着，避免重复启动。
 
 ## 下一步
 
 1. 阅读 `README.md`。
-2. 当前第一阶段无需重做；有新需求时先确认是否进入多字、美术/录音或性能优化。
-3. 若改代码，再按任务要求执行类型检查、单测、构建与移动视口复核。
+2. 当前第一阶段无需重做；有新需求时先确认是否进入多字、正式美术/录音、更多关卡或性能优化。
+3. 若改代码，按任务要求执行 `pnpm typecheck` / `pnpm test` / `pnpm build`，并用横屏视口走一遍五步流程。

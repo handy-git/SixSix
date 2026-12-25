@@ -3,16 +3,21 @@ import * as THREE from 'three'
 import { gsap } from 'gsap'
 import { sfx } from '@/audio'
 import type { LoadedLesson } from '@/content/types'
+import { Board } from '@/three/Board'
 import { HanziMesh, type HanziHandle } from '@/three/HanziMesh'
+import { ISLAND_Y } from '@/three/IslandScene'
 import { palette } from '@/three/palette'
 import { areaCenterY, useStageArea } from '@/three/useStageArea'
 
-/** 初识：三笔按笔顺从两侧飞进来，合成一个字 */
+/** 认字：三笔按笔顺从两侧飞进来，合成一个字 */
 export function IntroScene({ lesson }: { lesson: LoadedLesson }) {
   const area = useStageArea()
-  const size = Math.min(area.width * 0.78, area.height * 0.64)
+  const boardSize = Math.min(area.width * 0.34, area.height * 0.82)
+  const charScale = boardSize * 0.84
   const group = useRef<THREE.Group>(null)
   const hanzi = useRef<HanziHandle>(null)
+  const centerY = areaCenterY(area)
+  const legLength = Math.max(0, centerY - boardSize * 0.545 - ISLAND_Y + 0.2)
 
   useLayoutEffect(() => {
     const handle = hanzi.current
@@ -33,21 +38,23 @@ export function IntroScene({ lesson }: { lesson: LoadedLesson }) {
       const end = handle.strokes.length * 0.34 + 0.1
       timeline.fromTo(
         root.scale,
-        { x: size * 1.06, y: size * 1.06, z: size * 1.06 },
-        { x: size, y: size, z: size, duration: 0.4, ease: 'power2.out' },
+        { x: charScale * 1.06, y: charScale * 1.06, z: charScale * 1.06 },
+        { x: charScale, y: charScale, z: charScale, duration: 0.4, ease: 'power2.out' },
         end,
       )
     })
     return () => {
       ctx.revert()
     }
-  }, [size])
+  }, [charScale])
 
   return (
-    <group position={[0, areaCenterY(area), 0]}>
-      <group ref={group} scale={size}>
-        <HanziMesh ref={hanzi} hanzi={lesson.hanzi} color={palette.ink} />
-      </group>
+    <group position={[0, centerY, 0]}>
+      <Board size={boardSize} legLength={legLength}>
+        <group ref={group} scale={charScale}>
+          <HanziMesh ref={hanzi} hanzi={lesson.hanzi} color={palette.ink} />
+        </group>
+      </Board>
     </group>
   )
 }

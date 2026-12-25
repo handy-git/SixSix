@@ -30,7 +30,9 @@ export function TopBar({ step, total, onExit, onReplay }: { step: number; total:
   )
 }
 
-/** 四个环节各一小段：做完的是淡色，当前的是强调色 */
+const STEP_LABELS = ['玩', '认', '练', '写', '说'] as const
+
+/** 五个学习步骤：做完的是淡色，当前的是强调色 */
 export function StageSteps({ total, current }: { total: number; current: number }) {
   return (
     <div className="ss-steps" role="list" aria-label="学习进度">
@@ -40,8 +42,11 @@ export function StageSteps({ total, current }: { total: number; current: number 
           role="listitem"
           className="ss-step"
           data-state={i < current ? 'done' : i === current ? 'now' : 'todo'}
-          aria-label={`第 ${i + 1} 步，共 ${total} 步`}
-        />
+          aria-label={`第 ${i + 1} 步：${STEP_LABELS[i] ?? i + 1}`}
+        >
+          <span className="ss-step-index">{i + 1}</span>
+          <span>{STEP_LABELS[i] ?? i + 1}</span>
+        </span>
       ))}
     </div>
   )
@@ -63,7 +68,7 @@ export function Dialog({ who = '小兔', lineKey, line, extra, actions }: Dialog
   useInset(ref, 'bottom')
   return (
     <footer ref={ref} className="ss-dialog">
-      <Card>
+      <Card className="ss-dialog-card">
         <div className="ss-dialog-body">
           <div className="ss-dialog-head">
             <RabbitIcon size={32} />
@@ -98,7 +103,7 @@ const WORD_ICONS: Record<string, ElementType<{ size?: number }>> = {
   elephant: ElephantIcon,
 }
 
-/** 初识环节的组词，目标字用强调色 */
+/** 认字环节的组词，目标字用强调色 */
 export function WordChips({ words, char }: { words: WordItem[]; char: string }) {
   return (
     <div className="ss-chips">
