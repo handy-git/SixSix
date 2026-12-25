@@ -3,7 +3,7 @@ import { sfx } from '@/audio'
 import { HomeBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
-import { BookGlyph, ChartGlyph, FoxHeadGlyph, GearGlyph, PawGlyph, StarIcon } from '@/art/icons'
+import { BookGlyph, ChartGlyph, FoxHeadGlyph, GearGlyph, GlowStar, PawGlyph, StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
 import { StageShell } from '@/ui/StageShell'
 import { LearningReportModal, ParentCenterModal, SettingsModal } from './HomeModals'
@@ -88,19 +88,19 @@ export function HomeScreen() {
           <WoodLogo />
 
           <nav className="ss-home-menu" aria-label="首页菜单">
-            <button type="button" className="ss-wood-pill ss-home-menu-btn" onClick={() => setModal('parent')}>
+            <button type="button" className="ss-wood-pill ss-home-menu-btn" data-tone="green" onClick={() => setModal('parent')}>
               <span className="ss-home-menu-badge">
                 <FoxHeadGlyph size={34} />
               </span>
               <span>家长中心</span>
             </button>
-            <button type="button" className="ss-wood-pill ss-home-menu-btn" onClick={() => setModal('report')}>
+            <button type="button" className="ss-wood-pill ss-home-menu-btn" data-tone="blue" onClick={() => setModal('report')}>
               <span className="ss-home-menu-badge">
                 <ChartGlyph size={34} />
               </span>
               <span>学习报告</span>
             </button>
-            <button type="button" className="ss-wood-pill ss-home-menu-btn" onClick={() => setModal('settings')}>
+            <button type="button" className="ss-wood-pill ss-home-menu-btn" data-tone="amber" onClick={() => setModal('settings')}>
               <span className="ss-home-menu-badge">
                 <GearGlyph size={34} />
               </span>
@@ -113,6 +113,7 @@ export function HomeScreen() {
             <span>{totalStars}</span>
           </div>
 
+          <span className="ss-home-fox-shadow" aria-hidden />
           <Fox pose="wave" className="ss-home-fox" />
 
           <div className="ss-bubble ss-home-bubble">
@@ -136,6 +137,8 @@ export function HomeScreen() {
           >
             <StartButtonArt />
           </button>
+          <GlowStar className="ss-home-sparkle ss-home-sparkle--a" size={32} />
+          <GlowStar className="ss-home-sparkle ss-home-sparkle--b" size={22} />
       </div>
     </StageShell>
   )

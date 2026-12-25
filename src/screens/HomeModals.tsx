@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Modal } from 'animal-island-ui'
-import { StarIcon } from '@/art/icons'
+import { ChartGlyph, FoxHeadGlyph, GearGlyph, StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
 
 interface ModalCommonProps {
@@ -32,7 +32,12 @@ export function SettingsModal({ open, onClose }: ModalCommonProps) {
     <Modal
       open={open}
       onClose={onClose}
-      title="设置"
+      title={
+        <span className="ss-modal-heading">
+          <GearGlyph size={22} />
+          <span>设置</span>
+        </span>
+      }
       width={560}
       typewriter={false}
       maskClosable
@@ -67,7 +72,12 @@ export function LearningReportModal({ open, onClose }: ModalCommonProps) {
     <Modal
       open={open}
       onClose={onClose}
-      title="学习报告"
+      title={
+        <span className="ss-modal-heading">
+          <ChartGlyph size={22} />
+          <span>学习报告</span>
+        </span>
+      }
       width={560}
       typewriter={false}
       maskClosable
@@ -89,8 +99,12 @@ export function LearningReportModal({ open, onClose }: ModalCommonProps) {
         {lessons.map((lesson, i) => {
           const stars = progress[lesson.content.id]?.stars ?? 0
           const word = lesson.content.learn.words[0]?.text ?? lesson.content.char
+          const Preview = lesson.art.preview
           return (
             <div key={lesson.content.id} className="ss-report-row">
+              <span className="ss-report-preview">
+                <Preview detailed={false} />
+              </span>
               <span className="ss-report-title">第 {i + 1} 关 · {lesson.content.char}（{word}）</span>
               <span className="ss-report-pinyin">{lesson.content.pinyin}</span>
               <span className="ss-report-stars-icons">
@@ -124,7 +138,12 @@ export function ParentCenterModal({ open, onClose }: ModalCommonProps) {
     <Modal
       open={open}
       onClose={onClose}
-      title="家长中心"
+      title={
+        <span className="ss-modal-heading">
+          <FoxHeadGlyph size={24} />
+          <span>家长中心</span>
+        </span>
+      }
       width={560}
       typewriter={false}
       maskClosable

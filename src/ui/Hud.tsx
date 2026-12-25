@@ -7,6 +7,7 @@ export function ExitModal({ open, onCancel, onConfirm }: { open: boolean; onCanc
       title="要先回去吗"
       onClose={onCancel}
       maskClosable
+      className="ss-forest-modal"
       footer={
         <>
           <Button size="large" onClick={onCancel}>
