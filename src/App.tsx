@@ -4,6 +4,7 @@ import { Button, Card, Loading } from 'animal-island-ui'
 import { installAudioUnlock } from '@/audio'
 import { LessonRuntimeProvider } from '@/lesson/LessonRuntime'
 import { HomeHud, HomeWorld } from '@/screens/HomeScreen'
+import { MapHud, MapWorld } from '@/screens/MapScreen'
 import { LessonHud, LessonWorld } from '@/screens/LessonScreen'
 import { useAppStore } from '@/store/useAppStore'
 import { CameraRig, CAMERA_FOV, Lighting, Scenery } from '@/three/IslandScene'
@@ -78,6 +79,7 @@ export default function App() {
 
   const failed = status === 'error'
   const inLesson = !failed && screen === 'lesson'
+  const inMap = !failed && screen === 'map'
   const ready = status === 'ready' && sceneReady && delayDone
 
   const tree: ReactNode = (
@@ -89,22 +91,22 @@ export default function App() {
         camera={{ fov: CAMERA_FOV, near: 0.1, far: 260 }}
         onCreated={(state) => {
           // 开发时方便在控制台里检查场景
-          if (import.meta.env.DEV) Object.assign(window, { __scene: state.scene, __gl: state.gl })
+          if (import.meta.env.DEV) Object.assign(window, { __scene: state.scene, __gl: state.gl, __camera: state.camera })
         }}
       >
         <color attach="background" args={[palette.skyHorizon]} />
-        <fog attach="fog" args={[palette.skyHorizon, 46, 140]} />
+        <fog attach="fog" args={[palette.skyHorizon, 52, 155]} />
         <Lighting />
         <CameraRig />
         <Scenery />
         <SceneReadySignal />
-        {!failed && (inLesson ? <LessonWorld /> : <HomeWorld />)}
+        {!failed && (inLesson ? <LessonWorld /> : inMap ? <MapWorld /> : <HomeWorld />)}
       </Canvas>
       {failed ? (
         <ErrorPanel message={error} />
       ) : (
         <div className="ss-hud-root">
-          <div className="ss-hud">{inLesson ? <LessonHud /> : <HomeHud />}</div>
+          <div className="ss-hud">{inLesson ? <LessonHud /> : inMap ? <MapHud /> : <HomeHud />}</div>
         </div>
       )}
       <Loading type="circle" active={!ready && !failed} tip="正在前往小岛" fadeDuration={0.9} />

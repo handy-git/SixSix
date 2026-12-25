@@ -1,0 +1,49 @@
+六六识字 · 3D 模型来源与授权说明
+================================================
+
+本项目测试阶段使用的角色与场景模型全部存放在本地 public/models 目录，
+运行时不依赖任何外部模型链接。正式上线前可按本清单统一购买或核对商业授权。
+
+1. 角色模型（public/models/*.glb）
+
+- rogue.glb / mage.glb / knight.glb
+  来源：KayKit Adventurers Character Pack（Rogue / Mage / Knight）
+  作者：Kay Lousberg（https://kaylousberg.com/game-assets/characters-adventurers）
+  官方仓库：https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+  许可证：CC0 1.0（可商用、无需署名）
+  说明：已用 @gltf-transform 移除武器网格、保留 Unarmed_Idle / Idle / Jump_Full_Short / Cheer / Interact 动作。
+  knight.glb 已去掉头盔显示金发小朋友形象。
+
+- fox.glb
+  来源：Poly Pizza 上的 Fox 模型（本地文件名 fox-cand-2 对应原模型）
+  作者：Jake Blakeley
+  获取地址：https://poly.pizza/ （模型 ID f2b 对应的 Fox / Fox v2 条目，原始直链见仓库记录）
+  许可证：CC-BY（测试中直接使用；上线前购买作者商业授权或按 CC-BY 保留署名）
+  说明：绿围巾与小挎包由代码在该模型颈部/身侧添加简单配饰，用于贴近流程图的小狐狸向导造型。
+
+- shiba.glb / pug.glb
+  来源：Quaternius（Shiba Inu / Pug Dog）
+  作者：Quaternius（https://quaternius.com）
+  镜像仓库：https://github.com/mintdotgg/free-low-poly-models
+  许可证：CC0 1.0（可商用、无需署名）
+
+2. 场景模型（public/models/scene/*.glb）
+
+- KayKit Medieval Hexagon Pack 1.0
+  包含模型：cloud_big, cloud_small, hill_A, hill_B, rock_A, rock_B, rock_C,
+            tree_A, tree_B, trees_large, waterlily_A, waterplant_A,
+            flag_green, fence_wood, house_red, windmill, bridge
+  作者：Kay Lousberg（https://kaylousberg.com/game-assets/medieval-hexagon）
+  官方仓库：https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0
+  许可证：CC0 1.0（可商用、无需署名）
+
+- KayKit City Builder Bits 1.0
+  包含模型：bush（灌木）, bench（长椅）
+  作者：Kay Lousberg（https://kaylousberg.com/game-assets/city-builder-bits）
+  官方仓库：https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+  许可证：CC0 1.0（可商用、无需署名）
+
+补充说明：
+- 美术方案推荐的第一优先级 Forest Nature Pack 官方免费档托管在 itch.io（https://kaylousberg.itch.io/kaykit-forest），
+  当前开发网络访问 itch.io 超时未能下载；如果你本地能访问 itch.io，可下载免费档 zip 后放入项目再扩充草簇等模型。
+  当前场景已使用同为 Kay Lousberg 官方 CC0 包中的树、树丛、岩石、灌木、云、山丘、房屋、风车、木桥等模型，风格统一。

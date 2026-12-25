@@ -37,4 +37,11 @@ export const progressStore = {
       // 隐私模式下写不进去，不影响这次使用
     }
   },
+  clear(): void {
+    try {
+      localStorage.removeItem(KEY)
+    } catch {
+      // 忽略本地存储不可用的情况
+    }
+  },
 }

@@ -210,11 +210,43 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
 
   dispatch(action: StageAction, now: number): StageEffect[] {
     const effects: StageEffect[] = []
-    if (action.type === 'traceStart' || action.type === 'traceMove' || action.type === 'traceEnd') {
+    if (
+      action.type === 'traceStart' ||
+      action.type === 'traceMove' ||
+      action.type === 'traceEnd' ||
+      action.type === 'writerMistake' ||
+      action.type === 'writerStrokeDone'
+    ) {
       this.lastInteraction = now
     }
 
     switch (action.type) {
+      case 'writerMistake': {
+        if (this.state.done) break
+        this.set({ mistakes: this.state.mistakes + 1, wrongTick: this.state.wrongTick + 1 })
+        effects.push({ kind: 'sfx', name: 'wrong' })
+        break
+      }
+      case 'writerStrokeDone': {
+        if (this.state.done) break
+        const finished = action.remaining <= 0
+        const nextIndex = Math.min(this.state.strokeCount, this.state.strokeCount - Math.max(0, action.remaining))
+        const doneEffects: StageEffect[] = [{ kind: 'sfx', name: 'strokeDone' }]
+        if (finished) {
+          doneEffects.push({ kind: 'say', text: '全都写对啦' })
+        } else {
+          doneEffects.push(...this.strokeAnnouncement(nextIndex))
+        }
+        this.set({
+          strokeIndex: finished ? this.state.strokeCount : nextIndex,
+          progress: finished ? 1 : 0,
+          completed: this.state.completed + 1,
+          tracing: false,
+          done: finished,
+          strokeDoneTick: this.state.strokeDoneTick + 1,
+        })
+        return doneEffects
+      }
       case 'traceStart': {
         const result = this.logic.begin(action.point)
         if (result === 'wrong-start') {

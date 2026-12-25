@@ -14,6 +14,11 @@ interface ToneOptions {
 export class Sfx {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
+  private enabled = true
+
+  setEnabled(value: boolean): void {
+    this.enabled = value
+  }
 
   unlock(): void {
     if (!this.ctx) {
@@ -29,6 +34,7 @@ export class Sfx {
   }
 
   play(name: SfxName): void {
+    if (!this.enabled) return
     const ctx = this.ctx
     if (!ctx || !this.master || ctx.state !== 'running') return
     const t = ctx.currentTime

@@ -15,11 +15,11 @@ interface Props {
 }
 
 /** 结算：学会的字立在小岛上，星星依次弹出 */
-export function ResultScene({ stage, lesson }: Props) {
+export function ResultScene({ stage, lesson, offsetX = 0 }: Props & { offsetX?: number }) {
   const result = asStage<ResultState>(stage)
   const stars = useStageValue(result, (s) => s.stars)
   const area = useStageArea()
-  const size = Math.min(area.width * 0.72, area.height * 0.62)
+  const size = Math.min(area.width * 0.56, area.height * 0.6)
   const centerY = areaCenterY(area) - size * 0.1
   const group = useRef<THREE.Group>(null)
   const [burst, setBurst] = useState(0)
@@ -43,15 +43,15 @@ export function ResultScene({ stage, lesson }: Props) {
 
   return (
     <>
-      <group position={[0, centerY, 0]}>
+      <group position={[offsetX, centerY, 0]}>
         <group ref={group} scale={size}>
           <HanziMesh hanzi={lesson.hanzi} color={palette.ink} />
         </group>
       </group>
-      <group position={[0, centerY + size * 0.68, 0.4]}>
+      <group position={[offsetX, centerY + size * 0.68, 0.4]}>
         <Stars count={3} earned={stars} size={size * 0.2} />
       </group>
-      <LeafBurst trigger={burst} origin={[0, centerY + size * 0.3, 0.6]} />
+      <LeafBurst trigger={burst} origin={[offsetX, centerY + size * 0.3, 0.6]} />
     </>
   )
 }

@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from 'react'
+import HanziWriter from 'hanzi-writer'
+import type { LoadedLesson } from '@/content/types'
+import type { WriteState } from '@/engine'
+import type { LessonDriver } from '@/lesson/LessonRuntime'
+import { useStageValue } from '@/lesson/LessonRuntime'
+import type { Stage } from '@/engine'
+import { contentRepository } from '@/content/ContentRepository'
+
+interface HanziWriterCardProps {
+  lesson: LoadedLesson
+  stage: Stage<WriteState>
+  driver: LessonDriver
+}
+
+const HW_PADDING = 16
+
+function boardSizeForViewport(): number {
+  return Math.round(Math.min(300, window.innerHeight * 0.58, window.innerWidth * 0.31))
+}
+
+/**
+ * 写环节卡片：直接使用开源 hanzi-writer 的 quiz 做笔顺描红判定与提示动画，
+ * 本地课程汉字 JSON 通过 charDataLoader 喂给库（1024 制 strokes + medians 原生兼容）。
+ */
+export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps) {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const writerRef = useRef<HanziWriter | null>(null)
+  const [size, setSize] = useState(boardSizeForViewport)
+
+  const strokeIndex = useStageValue(stage, (s) => s.strokeIndex)
+  const done = useStageValue(stage, (s) => s.done)
+  const hintTick = useStageValue(stage, (s) => s.hintTick)
+
+  // 创建一次 quiz 实例；卸载时取消 quiz 并清理挂载点
+  useEffect(() => {
+    const el = hostRef.current
+    if (!el) return
+    const initialSize = boardSizeForViewport()
+    setSize(initialSize)
+
+    const writer = HanziWriter.create(el, lesson.content.char, {
+      width: initialSize,
+      height: initialSize,
+      padding: HW_PADDING,
+      renderer: 'svg',
+      showOutline: true,
+      showCharacter: true,
+      outlineColor: '#d7cebf',
+      strokeColor: '#4a3628',
+      radicalColor: '#4a3628',
+      highlightColor: '#ffbe38',
+      drawingColor: '#2c8f80',
+      drawingWidth: 26,
+      strokeWidth: 4,
+      outlineWidth: 2,
+      strokeAnimationSpeed: 1.2,
+      strokeFadeDuration: 280,
+      charDataLoader: async (char) => {
+        const data = await contentRepository.hanzi(char)
+        return {
+          strokes: data.strokes,
+          medians: data.medians.map((stroke) => stroke.map((p) => [p[0], p[1]])),
+        }
+      },
+    })
+    writerRef.current = writer
+
+    writer.quiz({
+      leniency: 1.3,
+      showHintAfterMisses: 2,
+      highlightOnComplete: true,
+      onMistake: () => {
+        driver.dispatch({ type: 'writerMistake' })
+      },
+      onCorrectStroke: (data) => {
+        driver.dispatch({ type: 'writerStrokeDone', remaining: data.strokesRemaining })
+      },
+    })
+
+    return () => {
+      writer.cancelQuiz()
+      writerRef.current = null
+      el.replaceChildren()
+    }
+  }, [lesson.content.char, driver])
+
+  // 视口变化时同步卡片与 hanzi-writer 尺寸
+  useEffect(() => {
+    const onResize = (): void => {
+      const next = boardSizeForViewport()
+      setSize(next)
+      writerRef.current?.updateDimensions({ width: next, height: next, padding: HW_PADDING })
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  // 久不动或点“看演示”时，用库自带的高亮笔画提示当前要写的笔画
+  const seenHint = useRef(hintTick)
+  useEffect(() => {
+    if (hintTick === seenHint.current) return
+    seenHint.current = hintTick
+    const count = lesson.hanzi.strokes.length
+    const index = Math.min(stage.getState().strokeIndex, count - 1)
+    void writerRef.current?.highlightStroke(index)
+  }, [hintTick, lesson.hanzi.strokes.length, stage])
+
+  // 当前笔画的红色起笔圆点（严格按 hanzi-writer Positioner 公式：bounds y 从 -124 起算，yOffset = 124*scale + padding）
+  const hwScale = (size - HW_PADDING * 2) / 1024
+  const startMedian = lesson.hanzi.medians[Math.min(strokeIndex, lesson.hanzi.strokes.length - 1)]?.[0]
+  const dotX = startMedian ? HW_PADDING + startMedian[0] * hwScale : size / 2
+  const dotY = startMedian ? size - HW_PADDING - (startMedian[1] + 124) * hwScale : size / 2
+
+  return (
+    <div className="ss-hw-wood-frame" style={{ width: size + 24, height: size + 24 }}>
+      <div className="ss-hw-box" style={{ width: size, height: size }}>
+        <div className="ss-hw-tianzi" aria-hidden />
+        <div ref={hostRef} className="ss-hw-host" style={{ width: size, height: size }} />
+        {!done && startMedian && <span className="ss-hw-start-dot" style={{ left: dotX, top: dotY }} aria-hidden />}
+      </div>
+    </div>
+  )
+}

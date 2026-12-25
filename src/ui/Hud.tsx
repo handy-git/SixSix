@@ -55,6 +55,8 @@ export function StageSteps({ total, current }: { total: number; current: number 
 interface DialogProps {
   /** 说话人名字 */
   who?: string
+  /** 自定义头像节点，不传默认小兔 */
+  icon?: ReactNode
   /** 换一个值就重新打一遍字 */
   lineKey: string | number
   line: ReactNode
@@ -63,7 +65,7 @@ interface DialogProps {
 }
 
 /** 小岛的向导在底部说话：动森式的对话框，字一个个蹦出来 */
-export function Dialog({ who = '小兔', lineKey, line, extra, actions }: DialogProps) {
+export function Dialog({ who = '小兔', icon, lineKey, line, extra, actions }: DialogProps) {
   const ref = useRef<HTMLElement>(null)
   useInset(ref, 'bottom')
   return (
@@ -71,7 +73,7 @@ export function Dialog({ who = '小兔', lineKey, line, extra, actions }: Dialog
       <Card className="ss-dialog-card">
         <div className="ss-dialog-body">
           <div className="ss-dialog-head">
-            <RabbitIcon size={32} />
+            {icon ?? <RabbitIcon size={32} />}
             <span className="ss-who">{who}</span>
           </div>
           <p className="ss-line">

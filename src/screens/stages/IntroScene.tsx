@@ -10,9 +10,9 @@ import { palette } from '@/three/palette'
 import { areaCenterY, useStageArea } from '@/three/useStageArea'
 
 /** 认字：三笔按笔顺从两侧飞进来，合成一个字 */
-export function IntroScene({ lesson }: { lesson: LoadedLesson }) {
+export function IntroScene({ lesson, offsetX = 0 }: { lesson: LoadedLesson; offsetX?: number }) {
   const area = useStageArea()
-  const boardSize = Math.min(area.width * 0.34, area.height * 0.82)
+  const boardSize = Math.min(area.width * 0.3, area.height * 0.8)
   const charScale = boardSize * 0.84
   const group = useRef<THREE.Group>(null)
   const hanzi = useRef<HanziHandle>(null)
@@ -49,7 +49,7 @@ export function IntroScene({ lesson }: { lesson: LoadedLesson }) {
   }, [charScale])
 
   return (
-    <group position={[0, centerY, 0]}>
+    <group position={[offsetX, centerY, 0]}>
       <Board size={boardSize} legLength={legLength}>
         <group ref={group} scale={charScale}>
           <HanziMesh ref={hanzi} hanzi={lesson.hanzi} color={palette.ink} />

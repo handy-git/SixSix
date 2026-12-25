@@ -15,16 +15,34 @@ interface Props {
   stage: Stage<unknown>
   lesson: LoadedLesson
   driver: LessonDriver
+  offsetX?: number
 }
 
 /** 说：把字摆在面前，听孩子读出来 */
 export function SpeakScene(props: Props) {
-  return <SpeakStageView stage={asStage<SpeakState>(props.stage)} lesson={props.lesson} driver={props.driver} />
+  return (
+    <SpeakStageView
+      stage={asStage<SpeakState>(props.stage)}
+      lesson={props.lesson}
+      driver={props.driver}
+      offsetX={props.offsetX ?? 0}
+    />
+  )
 }
 
-function SpeakStageView({ stage, lesson, driver }: { stage: Stage<SpeakState>; lesson: LoadedLesson; driver: LessonDriver }) {
+function SpeakStageView({
+  stage,
+  lesson,
+  driver,
+  offsetX,
+}: {
+  stage: Stage<SpeakState>
+  lesson: LoadedLesson
+  driver: LessonDriver
+  offsetX: number
+}) {
   const area = useStageArea()
-  const size = Math.min(area.width * 0.72, area.height * 0.78)
+  const size = Math.min(area.width * 0.62, area.height * 0.76)
   const centerY = areaCenterY(area)
   const charScale = size * 0.84
   const legLength = Math.max(0, centerY - size * 0.545 - ISLAND_Y + 0.2)
@@ -65,7 +83,7 @@ function SpeakStageView({ stage, lesson, driver }: { stage: Stage<SpeakState>; l
 
   return (
     <group
-      position={[0, centerY, 0]}
+      position={[offsetX, centerY, 0]}
       onPointerDown={(event) => {
         if (phase !== 'prompt') return
         event.stopPropagation()

@@ -14,16 +14,34 @@ interface Props {
   stage: Stage<unknown>
   lesson: LoadedLesson
   driver: LessonDriver
+  offsetX?: number
 }
 
 /** 玩：每点一下，就有一笔从底稿里长出来 */
 export function PlayScene(props: Props) {
-  return <PlayStageView stage={asStage<PlayState>(props.stage)} lesson={props.lesson} driver={props.driver} />
+  return (
+    <PlayStageView
+      stage={asStage<PlayState>(props.stage)}
+      lesson={props.lesson}
+      driver={props.driver}
+      offsetX={props.offsetX ?? 0}
+    />
+  )
 }
 
-function PlayStageView({ stage, lesson, driver }: { stage: Stage<PlayState>; lesson: LoadedLesson; driver: LessonDriver }) {
+function PlayStageView({
+  stage,
+  lesson,
+  driver,
+  offsetX,
+}: {
+  stage: Stage<PlayState>
+  lesson: LoadedLesson
+  driver: LessonDriver
+  offsetX: number
+}) {
   const area = useStageArea()
-  const size = Math.min(area.width * 0.72, area.height * 0.78)
+  const size = Math.min(area.width * 0.62, area.height * 0.76)
   const centerY = areaCenterY(area)
   const legLength = Math.max(0, centerY - size * 0.545 - ISLAND_Y + 0.2)
   const taps = useStageValue(stage, (state) => state.taps)
@@ -53,7 +71,7 @@ function PlayStageView({ stage, lesson, driver }: { stage: Stage<PlayState>; les
 
   return (
     <group
-      position={[0, centerY, 0]}
+      position={[offsetX, centerY, 0]}
       onPointerDown={(event) => {
         event.stopPropagation()
         driver.dispatch({ type: 'playTap' })

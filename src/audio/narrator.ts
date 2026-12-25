@@ -2,6 +2,7 @@
 export class Narrator {
   private voice: SpeechSynthesisVoice | null = null
   private token = 0
+  private enabled = true
   private readonly supported: boolean
 
   constructor() {
@@ -30,9 +31,14 @@ export class Narrator {
     return zh[0] ?? null
   }
 
+  setEnabled(value: boolean): void {
+    this.enabled = value
+    if (!value) this.stop()
+  }
+
   /** 读一句话；onEnd 只会在这句话正常读完或出错时触发，被新的一句话打断时不会 */
   say(text: string, onEnd?: () => void): boolean {
-    if (!this.supported) return false
+    if (!this.supported || !this.enabled) return false
     speechSynthesis.cancel()
     const token = ++this.token
     const finish = (): void => {

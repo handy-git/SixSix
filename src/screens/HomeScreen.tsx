@@ -1,98 +1,118 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from 'animal-island-ui'
-import { Stars } from '@/three/Fx'
-import { LittleKid, PathPebbles, WordStone } from '@/three/HomeKid'
+import { BarChartIcon, BookOpenIcon, PawPrintIcon, SettingsIcon, StarIcon } from 'naive-icons'
+import { sfx } from '@/audio'
+import { CharacterModel } from '@/three/CharacterModel'
+import { getCharacterOption } from '@/three/characters'
 import { ISLAND_Y } from '@/three/IslandScene'
-import { useStageArea } from '@/three/useStageArea'
 import { useAppStore } from '@/store/useAppStore'
-import { Dialog, highlight, useInset } from '@/ui/Hud'
+import { useInset } from '@/ui/Hud'
+import { CharacterSettingsModal, LearningReportModal, ParentCenterModal } from './HomeModals'
 
-/** Canvas 里的部分：第一块字牌立在岛上，小朋友在上面等着一起闯关 */
+/** Canvas 里的首页部分：小狐狸向导站在森林入口的小路上 */
 export function HomeWorld() {
-  const area = useStageArea()
-  const lesson = useAppStore((state) => state.nextLesson)
-  const stars = useAppStore((state) => (lesson ? (state.progress[lesson.content.id]?.stars ?? 0) : 0))
-  const openLesson = useAppStore((state) => state.openLesson)
+  const characterId = useAppStore((s) => s.characterId)
+  const [hopSignal, setHopSignal] = useState(0)
 
-  if (!lesson) return null
-  const stoneWidth = Math.min(area.width * 0.28, area.height * 0.58)
-  const stoneHeight = stoneWidth * 0.84
-  const centerX = area.width > 14 ? area.width * 0.05 : 0
-  const groundY = ISLAND_Y + 0.02
-  const stoneY = groundY + stoneHeight / 2 + stoneWidth * 0.095
-  const stoneTop = stoneY + stoneHeight / 2
-  const pathSpan = Math.min(stoneWidth * 3.1, area.width * 0.4)
-  const start = (): void => {
-    void openLesson(lesson.content.id)
+  const interact = (): void => {
+    setHopSignal((n) => n + 1)
+    sfx.play('pop')
   }
 
   return (
-    <group
-      onPointerDown={(event) => {
-        event.stopPropagation()
-        start()
-      }}
-    >
-      <group position={[centerX, ISLAND_Y + 0.09, 0]}>
-        <PathPebbles stoneWidth={stoneWidth} span={pathSpan} />
-      </group>
-      <group position={[centerX, stoneY, 0.45]}>
-        <WordStone hanzi={lesson.hanzi} width={stoneWidth} />
-      </group>
-      <LittleKid position={[centerX, stoneTop + 0.02, 1.16]} scale={stoneWidth * 0.39} />
-      {stars > 0 && (
-        <group position={[centerX + stoneWidth * 0.72, stoneTop + stoneWidth * 0.7, 1.2]}>
-          <Stars count={3} earned={stars} size={stoneWidth * 0.13} />
-        </group>
-      )}
+    <group position={[-2.2, ISLAND_Y, 1.0]}>
+      <CharacterModel
+        characterId={characterId}
+        height={3.0}
+        rotationY={0.16}
+        hopSignal={hopSignal}
+        onClick={interact}
+      />
     </group>
   )
 }
 
-/** Canvas 上面的部分：名字 + 小兔的邀请 */
+/** Canvas 上面的首页 HUD：木质挂牌、左侧三按钮、星星胶囊、狐狸气泡与大黄开始冒险按钮 */
 export function HomeHud() {
-  const lesson = useAppStore((state) => state.nextLesson)
-  const stars = useAppStore((state) => (lesson ? (state.progress[lesson.content.id]?.stars ?? 0) : 0))
-  const openLesson = useAppStore((state) => state.openLesson)
-  const top = useRef<HTMLDivElement>(null)
-  useInset(top, 'top')
+  const characterId = useAppStore((s) => s.characterId)
+  const openMap = useAppStore((s) => s.openMap)
+  const lessons = useAppStore((s) => s.lessons)
+  const progress = useAppStore((s) => s.progress)
+  const totalStars = lessons.reduce((sum, l) => sum + (progress[l.content.id]?.stars ?? 0), 0)
+
+  const [modal, setModal] = useState<'parent' | 'report' | 'settings' | null>(null)
+  const topRef = useRef<HTMLDivElement>(null)
+  useInset(topRef, 'top')
 
   return (
-    <>
-      <div className="ss-top" ref={top}>
-        <div className="ss-home-topbar">
-          <div className="ss-wordmark">六六识字</div>
-          <div className="ss-level-pill">第 1 关 · 大</div>
+    <div className="ss-home-screen-hud">
+      <div ref={topRef} className="ss-home-top-left-cluster">
+        {/* 左上木质挂牌 Logo */}
+        <div className="ss-wood-logo" aria-label="森林识字乐园">
+          <span className="ss-wood-nail" data-side="l" />
+          <span className="ss-wood-nail" data-side="r" />
+          <span className="ss-wood-logo-small">森林</span>
+          <span className="ss-wood-logo-big">识字乐园</span>
+          <span className="ss-wood-book" aria-hidden>
+            <BookOpenIcon size={22} />
+          </span>
         </div>
       </div>
-      {lesson && (
-        <Dialog
-          lineKey={`${lesson.content.id}-${stars}`}
-          line={
-            stars > 0 ? (
-              <>
-                {highlight(lesson.content.result.line, lesson.content.char)}
-                <span className="ss-meta"> · 最好成绩 {stars} 颗星</span>
-              </>
-            ) : (
-              <>小岛上的{highlight(`「${lesson.content.char}」`, lesson.content.char)}字牌亮起来了</>
-            )
-          }
-          extra={
-            <div className="ss-home-tip">
-              <span className="ss-meta">和小伙伴一起闯五关</span>
-              <span className="ss-home-steps">玩 · 认 · 练 · 写 · 说</span>
-            </div>
-          }
-          actions={
-            <div className="ss-actions">
-              <Button size="large" type="primary" className="ss-main-button" onClick={() => void openLesson(lesson.content.id)}>
-                {stars > 0 ? '再闯一次' : '出发闯关'}
-              </Button>
-            </div>
-          }
-        />
-      )}
-    </>
+
+      {/* 左侧竖排木牌按钮：家长中心 / 学习报告 / 设置 */}
+      <div className="ss-home-side-menu">
+        <button type="button" className="ss-wood-menu-btn" onClick={() => setModal('parent')}>
+          <span className="ss-wood-menu-icon">
+            <img src={getCharacterOption(characterId).thumb} alt="" />
+          </span>
+          <span>家长中心</span>
+        </button>
+        <button type="button" className="ss-wood-menu-btn" onClick={() => setModal('report')}>
+          <span className="ss-wood-menu-icon">
+            <BarChartIcon size={20} />
+          </span>
+          <span>学习报告</span>
+        </button>
+        <button type="button" className="ss-wood-menu-btn" onClick={() => setModal('settings')}>
+          <span className="ss-wood-menu-icon">
+            <SettingsIcon size={20} />
+          </span>
+          <span>设置</span>
+        </button>
+      </div>
+
+      {/* 右上星星计数胶囊 */}
+      <div className="ss-top-star-pill" aria-label={`当前共有 ${totalStars} 颗星星`}>
+        <StarIcon size={24} />
+        <span>{totalStars}</span>
+      </div>
+
+      {/* 狐狸旁边的气泡 */}
+      <div className="ss-fox-bubble">
+        <p>和我一起在森林里学习汉字吧</p>
+        <PawPrintIcon size={22} className="ss-fox-paw" />
+      </div>
+
+      {/* 大黄「开始冒险」按钮 */}
+      <div className="ss-start-adventure">
+        <Button
+          size="large"
+          type="primary"
+          className="ss-adventure-btn"
+          onClick={() => {
+            sfx.unlock()
+            sfx.play('pop')
+            openMap()
+          }}
+        >
+          <span className="ss-play-triangle" aria-hidden />
+          <span className="ss-adventure-label">开始冒险</span>
+        </Button>
+      </div>
+
+      <CharacterSettingsModal open={modal === 'settings'} onClose={() => setModal(null)} />
+      <LearningReportModal open={modal === 'report'} onClose={() => setModal(null)} />
+      <ParentCenterModal open={modal === 'parent'} onClose={() => setModal(null)} />
+    </div>
   )
 }

@@ -11,6 +11,8 @@ export type StageAction =
   | { type: 'traceStart'; point: Vec2 }
   | { type: 'traceMove'; point: Vec2 }
   | { type: 'traceEnd' }
+  | { type: 'writerMistake' }
+  | { type: 'writerStrokeDone'; remaining: number }
   | { type: 'hint' }
   | { type: 'choose'; index: number }
   | { type: 'speakStart' }

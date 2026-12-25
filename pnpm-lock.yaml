@@ -20,6 +20,9 @@ importers:
       gsap:
         specifier: 3.15.1
         version: 3.15.1
+      hanzi-writer:
+        specifier: ^3.7.3
+        version: 3.7.3
       naive-icons:
         specifier: 1.18.0
         version: 1.18.0(@types/react@19.3.4)(react@19.3.1)
@@ -525,6 +528,9 @@ packages:
 
   gsap@3.15.1:
     resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
+
+  hanzi-writer@3.7.3:
+    resolution: {integrity: sha512-fdOFrb1cXWL/pV/oplJkcdziCvjJzhhf+qoIBm5IpVGxPBZEu4eLB6ZG5RJDbKXyNbNlyx8oIpa3XrcUBcSXpg==}
 
   hls.js@1.7.5:
     resolution: {integrity: sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==}
@@ -1263,6 +1269,8 @@ snapshots:
   glsl-noise@0.0.0: {}
 
   gsap@3.15.1: {}
+
+  hanzi-writer@3.7.3: {}
 
   hls.js@1.7.5: {}
 
