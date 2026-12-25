@@ -5,3 +5,7 @@ dist
 .vite
 .idea
 .zcode
+
+# 外部工具缓存
+.dumate
+.qoder-input-images

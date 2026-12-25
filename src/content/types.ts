@@ -17,8 +17,6 @@ export type StrokePoint = [number, number]
 
 export interface WordItem {
   text: string
-  /** naive-icons 里的图标名，没有合适的图就不写 */
-  icon?: string | null
 }
 
 export interface LessonContent {
@@ -30,6 +28,8 @@ export interface LessonContent {
     line: string
     /** 旁白，读出来的内容可以和显示的不一样 */
     speech: string
+    /** 玩环节要找到的苹果数量，不写默认 3 个 */
+    apples?: number
   }
   learn: {
     /** 引导语，显示在对话框里 */

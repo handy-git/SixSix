@@ -1,359 +1,205 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import * as THREE from 'three'
-import { gsap } from 'gsap'
-import { Button } from 'animal-island-ui'
-import {
-  ArrowLeftIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ElephantIcon,
-  LockIcon,
-  StarIcon,
-  TreeIcon,
-  Volume2Icon,
-} from 'naive-icons'
+import { useEffect, useRef, useState } from 'react'
 import { narrator, sfx } from '@/audio'
-import { CharacterModel } from '@/three/CharacterModel'
-import { Stars } from '@/three/Fx'
-import { ISLAND_Y, mapCameraPan } from '@/three/IslandScene'
-import { STONE_BODY_RATIO, STONE_PLINTH_RATIO, WordStone } from '@/three/HomeKid'
+import { Apple } from '@/art/Apple'
+import { MapBackdrop } from '@/art/backgrounds'
+import { Fox } from '@/art/Fox'
+import { BackArrow, LockGlyph, SpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
-import { RoundedBox } from '@react-three/drei'
-import { toonGradient } from '@/three/toon'
 
-/** 单个字块的世界宽度（缩小后的方格字块，方便一排看多个） */
-export const MAP_STONE_WIDTH = 2.45
-const MAP_STONE_DEPTH = MAP_STONE_WIDTH * 0.58
-const MAP_STONE_TOP_Y = ISLAND_Y + MAP_STONE_WIDTH * (STONE_PLINTH_RATIO + STONE_BODY_RATIO)
-const NODE_SPACING = 5.4
-const NODE_Z = -0.2
-/** 未开放锁定方格的数量（带锁石台占位，不伪造其他汉字） */
+/** 未开放关卡的带锁石台占位数量（不伪造其他开放汉字） */
 const LOCKED_PLACEHOLDERS = 3
 
-function nodeX(index: number): number {
-  return -2.2 + index * NODE_SPACING
-}
+/** 石台位置（左上角百分比）：按原型沿小路从左下向右上排开 */
+const NODE_POSITIONS = [
+  { left: '25.5%', top: '46.5%' },
+  { left: '43.4%', top: '49.7%' },
+  { left: '57.4%', top: '43.8%' },
+  { left: '72.4%', top: '38.5%' },
+] as const
 
-/** 锁定关卡用的灰色方格石台，正面画一把锁 */
-function LockedStone({ width }: { width: number }) {
-  const plinthH = width * STONE_PLINTH_RATIO
-  const height = width * STONE_BODY_RATIO
-  const depth = width * 0.56
-  const gradientMap = toonGradient()
-
-  const lockTex = useMemoLockTexture()
-
+function StonePedestal({ warm }: { warm: boolean }) {
+  const body = warm ? '#d9d2c2' : '#b4bfca'
+  const bodyDark = warm ? '#b9ae98' : '#8d99a7'
+  const top = warm ? '#f6f0e2' : '#dfe6ee'
   return (
-    <group>
-      <RoundedBox args={[width * 1.06, plinthH, depth * 1.1]} radius={0.08} smoothness={3} position={[0, plinthH / 2, 0]}>
-        <meshToonMaterial color="#8e9ba9" gradientMap={gradientMap} />
-      </RoundedBox>
-      <RoundedBox args={[width, height, depth]} radius={width * 0.12} smoothness={4} position={[0, plinthH + height / 2, 0]}>
-        <meshToonMaterial color="#b9c4cf" gradientMap={gradientMap} />
-      </RoundedBox>
-      <mesh position={[0, plinthH + height / 2, depth / 2 + 0.012]}>
-        <planeGeometry args={[width * 0.62, width * 0.62]} />
-        <meshBasicMaterial map={lockTex} transparent />
-      </mesh>
-    </group>
+    <svg className="ss-pedestal-svg" viewBox="0 0 160 176" aria-hidden focusable="false">
+      <ellipse cx="80" cy="164" rx="62" ry="15" fill="#23421c" opacity="0.28" />
+      {/* 底座 */}
+      <path d="M 22 142 C 22 154, 46 164, 80 164 C 114 164, 138 154, 138 142 L 138 152 C 138 164, 114 174, 80 174 C 46 174, 22 164, 22 152 Z" fill={bodyDark} />
+      <ellipse cx="80" cy="142" rx="58" ry="18" fill={top} />
+      {/* 柱身 */}
+      <path d="M 38 84 L 122 84 L 118 138 C 118 150, 42 150, 42 138 Z" fill={body} />
+      <path d="M 42 92 C 42 104, 118 104, 118 92 L 118 102 C 118 114, 42 114, 42 102 Z" fill={bodyDark} opacity="0.35" />
+      <path d="M 70 108 C 78 112, 82 120, 80 130 M 104 100 C 98 106, 96 112, 98 118" stroke={bodyDark} strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.6" />
+      {/* 顶面 */}
+      <ellipse cx="80" cy="84" rx="52" ry="17" fill={bodyDark} />
+      <ellipse cx="80" cy="80" rx="52" ry="17" fill={top} />
+      <ellipse cx="72" cy="76" rx="30" ry="8" fill="#fff" opacity="0.45" />
+    </svg>
   )
 }
 
-function useMemoLockTexture(): THREE.CanvasTexture {
-  return useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 256
-    const ctx = canvas.getContext('2d')!
-    ctx.clearRect(0, 0, 256, 256)
-    // 锁梁
-    ctx.strokeStyle = '#f6f9fc'
-    ctx.lineWidth = 26
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.arc(128, 112, 44, Math.PI, 0)
-    ctx.stroke()
-    // 锁身
-    ctx.fillStyle = '#f6f9fc'
-    ctx.beginPath()
-    ctx.roundRect(64, 106, 128, 104, 22)
-    ctx.fill()
-    // 钥匙孔
-    ctx.fillStyle = '#95a2b0'
-    ctx.beginPath()
-    ctx.arc(128, 148, 13, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillRect(121, 150, 14, 28)
-    const tex = new THREE.CanvasTexture(canvas)
-    tex.colorSpace = THREE.SRGBColorSpace
-    return tex
-  }, [])
+function AppleHalo() {
+  return (
+    <svg className="ss-map-halo" viewBox="0 0 220 220" aria-hidden focusable="false">
+      <defs>
+        <radialGradient id="ss-map-halo-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fff6a8" stopOpacity="0.95" />
+          <stop offset="52%" stopColor="#ffe14d" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#ffd23e" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="110" cy="110" r="108" fill="url(#ss-map-halo-glow)" />
+      <circle cx="110" cy="110" r="78" fill="none" stroke="#ffe45c" strokeWidth="6" opacity="0.95" />
+      <circle cx="110" cy="110" r="70" fill="none" stroke="#fff8c2" strokeWidth="3" opacity="0.9" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+        <g key={deg} transform={`rotate(${deg} 110 110)`}>
+          <path d="M110 22 L 106 8 L 110 12 L 114 8 Z" fill="#ffe867" />
+          <circle cx="110" cy="26" r="3.6" fill="#fff3a0" />
+        </g>
+      ))}
+    </svg>
+  )
 }
 
-function targetCameraPan(index: number): number {
-  if (index === 0) return 0
-  return nodeX(index) - 1.4
-}
-
-/** Canvas 里的关卡详情：真实字块 + 带锁方格，点击格子小狐狸跳过去，镜头自动跟随 */
-export function MapWorld() {
+/** 关卡详情：城堡远景、小路石台、苹果关卡、带锁占位与底部详情卡 */
+export function MapScreen() {
   const lessons = useAppStore((s) => s.lessons)
   const progress = useAppStore((s) => s.progress)
-  const characterId = useAppStore((s) => s.characterId)
-  const mapIndex = useAppStore((s) => s.mapIndex)
-  const setMapIndex = useAppStore((s) => s.setMapIndex)
+  const goHome = useAppStore((s) => s.goHome)
+  const openLesson = useAppStore((s) => s.openLesson)
+  const soundEnabled = useAppStore((s) => s.soundEnabled)
+  const [hint, setHint] = useState(false)
+  const hintTimer = useRef<number | null>(null)
 
-  const charMoveRef = useRef<THREE.Group>(null)
-  const jumpTimeline = useRef<gsap.core.Timeline | null>(null)
-  const [hopSignal, setHopSignal] = useState(0)
-  const [standingIndex, setStandingIndex] = useState(mapIndex)
-
-  // 进入地图时相机直接对位到当前选中关卡（跳格过程才做平滑跟随）
-  useEffect(() => {
-    gsap.killTweensOf(mapCameraPan)
-    mapCameraPan.x = targetCameraPan(mapIndex)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // 点击下一个方块字：人物按格子跳过去，镜头平滑跟随
-  useEffect(() => {
-    if (mapIndex === standingIndex) return
-    const mover = charMoveRef.current
-    if (!mover) return
-
-    jumpTimeline.current?.kill()
-    const fromX = mover.position.x
-    const fromY = mover.position.y
-    const toX = nodeX(mapIndex)
-    const steps = Math.max(1, Math.abs(mapIndex - standingIndex))
-    const proxy = { t: 0 }
-
-    const tl = gsap.timeline()
-    tl.call(() => setHopSignal((n) => n + 1))
-    tl.to(proxy, {
-      t: 1,
-      duration: 0.36 * steps,
-      ease: 'none',
-      onUpdate: () => {
-        const t = proxy.t
-        mover.position.x = THREE.MathUtils.lerp(fromX, toX, t)
-        const hopArc = Math.abs(Math.sin(t * steps * Math.PI)) * 1.45
-        const baseY = THREE.MathUtils.lerp(fromY, MAP_STONE_TOP_Y, Math.min(1, t * 1.4))
-        mover.position.y = baseY + hopArc
-      },
-      onComplete: () => {
-        mover.position.set(toX, MAP_STONE_TOP_Y, NODE_Z)
-      },
-    })
-    jumpTimeline.current = tl
-
-    gsap.to(mapCameraPan, { x: targetCameraPan(mapIndex), duration: 0.68, ease: 'power2.inOut' })
-    setStandingIndex(mapIndex)
-  }, [mapIndex, standingIndex])
+  const lesson = lessons[0]
+  const stars = lesson ? (progress[lesson.content.id]?.stars ?? 0) : 0
+  const firstWord = lesson?.content.learn.words[0]?.text ?? '苹果'
 
   useEffect(
     () => () => {
-      jumpTimeline.current?.kill()
-      gsap.killTweensOf(mapCameraPan)
+      if (hintTimer.current) window.clearTimeout(hintTimer.current)
     },
     [],
   )
 
-  const pickNode = (index: number): void => {
+  const showLockedHint = (): void => {
     sfx.play('tap')
-    setMapIndex(index)
+    setHint(true)
+    if (hintTimer.current) window.clearTimeout(hintTimer.current)
+    hintTimer.current = window.setTimeout(() => setHint(false), 2200)
+  }
+
+  const startLesson = (): void => {
+    if (!lesson) return
+    sfx.unlock()
+    sfx.play('pop')
+    void openLesson(lesson.content.id)
   }
 
   return (
-    <group>
-      {/* 真实课程节点（当前课程目录只有「大」一课，就只画真实字块，不伪造其他开放汉字） */}
-      {lessons.map((lesson, i) => {
-        const stars = progress[lesson.content.id]?.stars ?? 0
-        const selected = mapIndex === i
-        return (
-          <group key={lesson.content.id} position={[nodeX(i), ISLAND_Y, NODE_Z]}>
-            {selected && (
-              <mesh rotation-x={-Math.PI / 2} position-y={0.03}>
-                <ringGeometry args={[MAP_STONE_WIDTH * 0.74, MAP_STONE_WIDTH * 0.96, 48]} />
-                <meshBasicMaterial color="#ffe14d" transparent opacity={0.65} depthWrite={false} />
-              </mesh>
-            )}
-            <WordStone hanzi={lesson.hanzi} width={MAP_STONE_WIDTH} />
-            {stars > 0 && (
-              <group position={[0, 0.28, MAP_STONE_DEPTH * 0.62]}>
-                <Stars count={3} earned={stars} size={0.34} />
-              </group>
-            )}
-            <mesh
-              position={[0, MAP_STONE_WIDTH * 0.6, 0]}
-              onClick={(e) => {
-                e.stopPropagation()
-                pickNode(i)
-              }}
-              onPointerOver={() => {
-                document.body.style.cursor = 'pointer'
-              }}
-              onPointerOut={() => {
-                document.body.style.cursor = ''
-              }}
-            >
-              <boxGeometry args={[MAP_STONE_WIDTH * 1.4, MAP_STONE_WIDTH * 1.5, MAP_STONE_DEPTH * 1.4]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            </mesh>
-          </group>
-        )
-      })}
-
-      {/* 灰色带锁方格：表示还没开放的关卡位置 */}
-      {Array.from({ length: LOCKED_PLACEHOLDERS }, (_, k) => {
-        const index = lessons.length + k
-        const selected = mapIndex === index
-        return (
-          <group key={`locked-${index}`} position={[nodeX(index), ISLAND_Y, NODE_Z]}>
-            {selected && (
-              <mesh rotation-x={-Math.PI / 2} position-y={0.03}>
-                <ringGeometry args={[MAP_STONE_WIDTH * 0.74, MAP_STONE_WIDTH * 0.94, 48]} />
-                <meshBasicMaterial color="#ffffff" transparent opacity={0.5} depthWrite={false} />
-              </mesh>
-            )}
-            <LockedStone width={MAP_STONE_WIDTH} />
-            <mesh
-              position={[0, MAP_STONE_WIDTH * 0.6, 0]}
-              onClick={(e) => {
-                e.stopPropagation()
-                pickNode(index)
-              }}
-              onPointerOver={() => {
-                document.body.style.cursor = 'pointer'
-              }}
-              onPointerOut={() => {
-                document.body.style.cursor = ''
-              }}
-            >
-              <boxGeometry args={[MAP_STONE_WIDTH * 1.4, MAP_STONE_WIDTH * 1.5, MAP_STONE_DEPTH * 1.4]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            </mesh>
-          </group>
-        )
-      })}
-
-      {/* 人物站在当前选中的字块顶面上，切格时 GSAP 驱动跳过去 */}
-      <group ref={charMoveRef} position={[nodeX(mapIndex), MAP_STONE_TOP_Y, NODE_Z]}>
-        <CharacterModel characterId={characterId} height={2.05} hopSignal={hopSignal} rotationY={0} />
-      </group>
-    </group>
-  )
-}
-
-/** Canvas 上面的关卡详情 HUD：返回键、章节木牌、左右切格按钮、底部详情大卡 */
-export function MapHud() {
-  const lessons = useAppStore((s) => s.lessons)
-  const progress = useAppStore((s) => s.progress)
-  const mapIndex = useAppStore((s) => s.mapIndex)
-  const setMapIndex = useAppStore((s) => s.setMapIndex)
-  const goHome = useAppStore((s) => s.goHome)
-  const openLesson = useAppStore((s) => s.openLesson)
-  const soundEnabled = useAppStore((s) => s.soundEnabled)
-
-  const totalNodes = lessons.length + LOCKED_PLACEHOLDERS
-  const lesson = lessons[mapIndex]
-  const stars = lesson ? (progress[lesson.content.id]?.stars ?? 0) : 0
-  const totalStars = lessons.reduce((sum, l) => sum + (progress[l.content.id]?.stars ?? 0), 0)
-
-  const firstWord = lesson?.content.learn.words[0]
-  const wordIcon = firstWord?.icon === 'elephant' ? <ElephantIcon size={40} /> : null
-
-  return (
-    <div className="ss-map-hud">
-      <div className="ss-map-top">
-        <button type="button" className="ss-round-wood-btn" aria-label="返回首页" onClick={goHome}>
-          <ArrowLeftIcon size={22} />
+    <div className="ss-screen ss-map">
+      <div className="ss-stage">
+        <MapBackdrop />
+        <div className="ss-map-ui">
+        <button type="button" className="ss-round-btn ss-map-back" aria-label="返回首页" onClick={goHome}>
+          <BackArrow size={40} />
         </button>
-        <div className="ss-chapter-plaque">
-          <TreeIcon size={22} />
+
+        <div className="ss-wood-banner ss-map-plaque">
+          <TreeGlyph size={44} />
           <span>第一章：森林探险</span>
         </div>
-        <div className="ss-top-star-pill">
-          <StarIcon size={22} />
-          <span>{totalStars}</span>
+
+        <Fox pose="point" className="ss-map-fox" />
+
+        <div className="ss-bubble ss-map-bubble" role="status">
+          {hint ? (
+            <p>
+              这一关还没开放
+              <br />
+              先认识「{lesson?.content.char ?? '苹'}」字吧！
+            </p>
+          ) : (
+            <p>
+              采集苹果，认识
+              <br />
+              “{lesson?.content.char ?? '苹'}”字吧！
+            </p>
+          )}
         </div>
-      </div>
 
-      {/* 左右切换关卡按钮：点向右按钮人物跳到下一个格子 */}
-      <button
-        type="button"
-        className="ss-map-nav-btn"
-        data-side="left"
-        aria-label="上一个字格"
-        disabled={mapIndex <= 0}
-        onClick={() => setMapIndex(Math.max(0, mapIndex - 1))}
-      >
-        <ChevronLeftIcon size={24} />
-      </button>
-      <button
-        type="button"
-        className="ss-map-nav-btn"
-        data-side="right"
-        aria-label="下一个字格"
-        disabled={mapIndex >= totalNodes - 1}
-        onClick={() => setMapIndex(Math.min(totalNodes - 1, mapIndex + 1))}
-      >
-        <ChevronRightIcon size={24} />
-      </button>
+        {lesson && (
+          <button
+            type="button"
+            className="ss-map-node ss-map-node--apple"
+            style={{ left: NODE_POSITIONS[0].left, top: NODE_POSITIONS[0].top }}
+            aria-label={`第 1 关：采集苹果，认识${lesson.content.char}字`}
+            onClick={startLesson}
+          >
+            <span className="ss-map-node-art">
+              <AppleHalo />
+              <Apple className="ss-map-node-apple" />
+            </span>
+            <StonePedestal warm />
+            <span className="ss-map-node-stars" data-earned={stars > 0 ? 'true' : 'false'}>
+              {[1, 2, 3].map((n) => (
+                <StarIcon key={n} size={44} />
+              ))}
+            </span>
+          </button>
+        )}
 
-      <div className="ss-map-detail-card">
-        {lesson ? (
-          <>
-            <div className="ss-map-char-box">
-              <span className="ss-map-big-char">{lesson.content.char}</span>
-            </div>
-            <div className="ss-map-word-box">
-              {wordIcon && <span className="ss-map-word-icon">{wordIcon}</span>}
-              <div className="ss-map-word-text">
-                <strong>{firstWord?.text ?? lesson.content.char}</strong>
-                <span>{lesson.content.pinyin}</span>
-              </div>
-              <div className="ss-map-stars-row">
-                {[1, 2, 3].map((n) => (
-                  <span key={n} data-earned={n <= stars ? 'true' : 'false'}>
-                    <StarIcon size={16} />
-                  </span>
-                ))}
-              </div>
-            </div>
+        {Array.from({ length: LOCKED_PLACEHOLDERS }, (_, k) => {
+          const index = (lesson ? 1 : 0) + k
+          const pos = NODE_POSITIONS[Math.min(index, NODE_POSITIONS.length - 1)]!
+          return (
+            <button
+              key={`locked-${index}`}
+              type="button"
+              className="ss-map-node ss-map-node--locked"
+              style={{ left: pos.left, top: pos.top }}
+              aria-label="未开放的关卡"
+              onClick={showLockedHint}
+            >
+              <StonePedestal warm={false} />
+              <span className="ss-map-node-lock">
+                <LockGlyph size={62} />
+              </span>
+            </button>
+          )
+        })}
+
+        {lesson && (
+          <div
+            className="ss-map-card"
+            role="button"
+            tabIndex={0}
+            aria-label={`开始学习${firstWord}`}
+            onClick={startLesson}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') startLesson()
+            }}
+          >
+            <span className="ss-map-card-char">{lesson.content.char}</span>
+            <Apple className="ss-map-card-apple" />
+            <span className="ss-map-card-word">{firstWord}</span>
             <button
               type="button"
-              className="ss-round-speaker-btn"
+              className="ss-orange-btn ss-map-card-speaker"
               aria-label="朗读汉字"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation()
                 if (!soundEnabled) return
                 sfx.unlock()
                 narrator.say(lesson.content.learn.speech)
               }}
             >
-              <Volume2Icon size={22} />
+              <SpeakerIcon size={36} />
             </button>
-            <Button
-              size="large"
-              type="primary"
-              className="ss-map-start-btn"
-              onClick={() => {
-                sfx.play('pop')
-                void openLesson(lesson.content.id)
-              }}
-            >
-              {stars > 0 ? '再学一次' : '开始闯关'}
-            </Button>
-          </>
-        ) : (
-          <div className="ss-map-locked-info">
-            <span className="ss-map-lock-circle">
-              <LockIcon size={24} />
-            </span>
-            <div className="ss-map-locked-text">
-              <strong>这一关还没开放</strong>
-              <span>先学会前面的「{lessons[0]?.content.char ?? '大'}」字就能继续往前啦</span>
-            </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   )

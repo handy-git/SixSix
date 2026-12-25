@@ -1,25 +1,39 @@
 import { useEffect, useState } from 'react'
 import { Button, Modal } from 'animal-island-ui'
-import { CheckCircleIcon, StarIcon } from 'naive-icons'
+import { StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
-import { CHARACTERS } from '@/three/characters'
 
 interface ModalCommonProps {
   open: boolean
   onClose: () => void
 }
 
-/** 设置：切换开源角色模型（选择持久化保存在本地） */
-export function CharacterSettingsModal({ open, onClose }: ModalCommonProps) {
-  const characterId = useAppStore((s) => s.characterId)
-  const setCharacter = useAppStore((s) => s.setCharacter)
+/** 音效与朗读开关（设置和家长中心共用） */
+function SoundToggleRow() {
+  const soundEnabled = useAppStore((s) => s.soundEnabled)
+  const setSoundEnabled = useAppStore((s) => s.setSoundEnabled)
 
+  return (
+    <div className="ss-parent-row">
+      <div className="ss-parent-text">
+        <strong>音效与朗读</strong>
+        <span>{soundEnabled ? '提示音和汉字朗读已开启' : '已静音，学习流程照常进行'}</span>
+      </div>
+      <Button size="large" type={soundEnabled ? 'default' : 'primary'} onClick={() => setSoundEnabled(!soundEnabled)}>
+        {soundEnabled ? '关闭声音' : '开启声音'}
+      </Button>
+    </div>
+  )
+}
+
+/** 设置：声音开关与使用说明 */
+export function SettingsModal({ open, onClose }: ModalCommonProps) {
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="人物设置"
-      width={720}
+      title="设置"
+      width={560}
       typewriter={false}
       maskClosable
       className="ss-forest-modal"
@@ -29,32 +43,16 @@ export function CharacterSettingsModal({ open, onClose }: ModalCommonProps) {
         </Button>
       }
     >
-      <div className="ss-char-grid">
-        {CHARACTERS.map((c) => {
-          const selected = c.id === characterId
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className="ss-char-card"
-              data-selected={selected ? 'true' : 'false'}
-              onClick={() => setCharacter(c.id)}
-              aria-pressed={selected}
-            >
-              <span className="ss-char-thumb-wrap">
-                <img className="ss-char-thumb" src={c.thumb} alt={c.name} />
-                {selected && (
-                  <span className="ss-char-check">
-                    <CheckCircleIcon size={20} />
-                  </span>
-                )}
-              </span>
-              <span className="ss-char-name">{c.name}</span>
-              <span className="ss-char-tag">{c.tag}</span>
-            </button>
-          )
-        })}
+      <div className="ss-parent-rows">
+        <SoundToggleRow />
+        <div className="ss-parent-row">
+          <div className="ss-parent-text">
+            <strong>画面方向</strong>
+            <span>请把手机或平板横过来使用，竖屏会自动提示旋转</span>
+          </div>
+        </div>
       </div>
+      <p className="ss-modal-note">六六识字 · 森林识字乐园　向导：绿围巾小狐狸</p>
     </Modal>
   )
 }
@@ -75,7 +73,7 @@ export function LearningReportModal({ open, onClose }: ModalCommonProps) {
       maskClosable
       className="ss-forest-modal"
       footer={
-        <Button size="large" type="primary" onClick={onClose}>
+        <Button size="large" type="primary" className="ss-yellow-cta" onClick={onClose}>
           知道了
         </Button>
       }
@@ -90,9 +88,10 @@ export function LearningReportModal({ open, onClose }: ModalCommonProps) {
       <div className="ss-report-list">
         {lessons.map((lesson, i) => {
           const stars = progress[lesson.content.id]?.stars ?? 0
+          const word = lesson.content.learn.words[0]?.text ?? lesson.content.char
           return (
             <div key={lesson.content.id} className="ss-report-row">
-              <span className="ss-report-title">第 {i + 1} 关 · {lesson.content.char}</span>
+              <span className="ss-report-title">第 {i + 1} 关 · {lesson.content.char}（{word}）</span>
               <span className="ss-report-pinyin">{lesson.content.pinyin}</span>
               <span className="ss-report-stars-icons">
                 {[1, 2, 3].map((n) => (
@@ -114,8 +113,6 @@ export function LearningReportModal({ open, onClose }: ModalCommonProps) {
 
 /** 家长中心：音效开关、进度重置（二次确认）、说明 */
 export function ParentCenterModal({ open, onClose }: ModalCommonProps) {
-  const soundEnabled = useAppStore((s) => s.soundEnabled)
-  const setSoundEnabled = useAppStore((s) => s.setSoundEnabled)
   const resetProgress = useAppStore((s) => s.resetProgress)
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -133,21 +130,13 @@ export function ParentCenterModal({ open, onClose }: ModalCommonProps) {
       maskClosable
       className="ss-forest-modal"
       footer={
-        <Button size="large" type="primary" onClick={onClose}>
+        <Button size="large" type="primary" className="ss-yellow-cta" onClick={onClose}>
           完成
         </Button>
       }
     >
       <div className="ss-parent-rows">
-        <div className="ss-parent-row">
-          <div className="ss-parent-text">
-            <strong>音效与朗读</strong>
-            <span>{soundEnabled ? '提示音和汉字朗读已开启' : '已静音，学习流程照常进行'}</span>
-          </div>
-          <Button size="large" type={soundEnabled ? 'default' : 'primary'} onClick={() => setSoundEnabled(!soundEnabled)}>
-            {soundEnabled ? '关闭声音' : '开启声音'}
-          </Button>
-        </div>
+        <SoundToggleRow />
         <div className="ss-parent-row">
           <div className="ss-parent-text">
             <strong>学习进度重置</strong>

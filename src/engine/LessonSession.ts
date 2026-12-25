@@ -1,13 +1,5 @@
 import type { LoadedLesson, StageType } from '@/content/types'
-import {
-  LearnStage,
-  PlayStage,
-  PracticeStage,
-  ResultStage,
-  SpeakStage,
-  WriteStage,
-  type WriteStageOptions,
-} from './stages'
+import { LearnStage, PlayStage, PracticeStage, ResultStage, SpeakStage, WriteStage } from './stages'
 import type { Stage, StageAction, StageEffect } from './types'
 
 export interface LessonSnapshot {
@@ -25,7 +17,6 @@ export interface LessonSnapshot {
 export interface LessonSessionOptions {
   /** 最后一个环节点了“下一步”时触发，带本课星星数 */
   onFinished?: (stars: number) => void
-  write?: WriteStageOptions
   random?: () => number
 }
 
@@ -164,7 +155,7 @@ export class LessonSession {
       case 'practice':
         return new PracticeStage(this.lesson, this.options.random)
       case 'write':
-        return new WriteStage(this.lesson, this.options.write)
+        return new WriteStage(this.lesson)
       case 'speak':
         return new SpeakStage(this.lesson)
       case 'result':

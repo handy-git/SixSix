@@ -1,16 +1,10 @@
 import type { StageType } from '@/content/types'
 
-/** 字坐标系里的点（1024 制） */
-export type Vec2 = readonly [number, number]
-
 /** 界面发给引擎的用户动作 */
 export type StageAction =
   | { type: 'next' }
   | { type: 'replay' }
   | { type: 'playTap' }
-  | { type: 'traceStart'; point: Vec2 }
-  | { type: 'traceMove'; point: Vec2 }
-  | { type: 'traceEnd' }
   | { type: 'writerMistake' }
   | { type: 'writerStrokeDone'; remaining: number }
   | { type: 'hint' }
@@ -83,22 +77,14 @@ export function estimateSpeechMs(text: string, msPerChar = 280, padMs = 500): nu
   return [...text].length * msPerChar + padMs
 }
 
-export const TRACE_OPTIONS = {
-  /** 骨架点多远以内算写到了 */
-  tolerance: 120,
-  /** 收笔点要写到位：离最后一个骨架点多远以内才算写到头 */
-  endTolerance: 60,
-  /** 起笔点多远以内算起对了 */
-  startTolerance: 150,
-  /** 多久不动就演示一次笔顺 */
-  idleHintMs: 5000,
-} as const
-
 export const TIMING = {
-  playAdvanceMs: 700,
-  introAssembleMs: 1700,
-  traceAdvanceMs: 1600,
+  playAdvanceMs: 900,
+  introAssembleMs: 1400,
+  learnAdvanceMs: 1500,
+  writeAdvanceMs: 1600,
+  writeIdleHintMs: 5000,
   chooseRoundMs: 900,
   chooseAdvanceMs: 700,
   wrongResetMs: 700,
+  speakAdvanceMs: 1300,
 } as const

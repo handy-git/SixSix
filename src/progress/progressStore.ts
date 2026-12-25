@@ -21,9 +21,6 @@ export const progressStore = {
   all(): Record<string, LessonProgress> {
     return read()
   },
-  starsOf(id: string): number {
-    return read()[id]?.stars ?? 0
-  },
   record(id: string, stars: number): void {
     const data = read()
     const previous = data[id]

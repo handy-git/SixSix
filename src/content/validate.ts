@@ -57,14 +57,9 @@ export function assertHanzi(value: unknown, char: string): HanziStrokeData {
 }
 
 function assertWords(value: unknown, where: string): WordItem[] {
-  return list(value, where).map((w, i) => {
-    const word = obj(w, `${where}[${i}]`)
-    const icon = word.icon
-    return {
-      text: str(word.text, `${where}[${i}].text`),
-      icon: icon == null ? null : str(icon, `${where}[${i}].icon`),
-    }
-  })
+  return list(value, where).map((w, i) => ({
+    text: str(obj(w, `${where}[${i}]`).text, `${where}[${i}].text`),
+  }))
 }
 
 export function assertLesson(value: unknown): LessonContent {
@@ -96,6 +91,7 @@ export function assertLesson(value: unknown): LessonContent {
     play: {
       line: str(play.line, 'lesson.play.line'),
       speech: str(play.speech, 'lesson.play.speech'),
+      apples: play.apples == null ? undefined : int(play.apples, 'lesson.play.apples'),
     },
     learn: {
       line: str(learn.line, 'lesson.learn.line'),

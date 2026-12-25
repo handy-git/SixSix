@@ -2,14 +2,12 @@ import type { LoadedLesson } from '@/content/types'
 import {
   StateHolder,
   TIMING,
-  TRACE_OPTIONS,
   estimateSpeechMs,
   starsForMistakes,
   type Stage,
   type StageAction,
   type StageEffect,
 } from './types'
-import { TraceLogic } from './TraceLogic'
 
 /** 序数：1 → “第一” */
 const ORDINALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
@@ -30,24 +28,22 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 // ---------------------------------------------------------------- 玩
 
 export interface PlayState {
-  /** 已经点出来的笔画数 */
+  /** 已经找到的苹果数 */
   taps: number
-  /** 需要点出来的总笔画数 */
+  /** 需要找到的苹果总数 */
   total: number
   done: boolean
-  /** 每次点击 +1，画面用来触发笔画弹出 */
-  tapTick: number
 }
 
 export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState> {
   readonly type = 'play' as const
 
   constructor(private readonly lesson: LoadedLesson) {
-    super({ taps: 0, total: lesson.hanzi.strokes.length, done: false, tapTick: 0 })
+    super({ taps: 0, total: lesson.content.play.apples ?? 3, done: false })
   }
 
   enter(): StageEffect[] {
-    this.set({ taps: 0, done: false, tapTick: 0 })
+    this.set({ taps: 0, done: false })
     return [{ kind: 'say', text: this.lesson.content.play.speech }]
   }
 
@@ -59,7 +55,7 @@ export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState
     if (action.type !== 'playTap' || this.state.done) return []
     const taps = Math.min(this.state.total, this.state.taps + 1)
     const done = taps >= this.state.total
-    this.set({ taps, done, tapTick: this.state.tapTick + 1 })
+    this.set({ taps, done })
     return [{ kind: 'sfx', name: done ? 'strokeDone' : 'pop' }]
   }
 
@@ -79,10 +75,8 @@ export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState
 // ---------------------------------------------------------------- 认
 
 export interface LearnState {
-  /** assembling 笔画依次飞入 → talking 朗读中 → ready 可以点下一步 */
+  /** assembling 卡片入场 → talking 朗读中 → ready 可以点卡片或自动进入下一步 */
   phase: 'assembling' | 'talking' | 'ready'
-  /** 每次开始朗读 +1，界面用它重新触发打字机 */
-  speechTick: number
 }
 
 export class LearnStage extends StateHolder<LearnState> implements Stage<LearnState> {
@@ -95,7 +89,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
     private readonly lesson: LoadedLesson,
     private readonly assembleMs: number = TIMING.introAssembleMs,
   ) {
-    super({ phase: 'assembling', speechTick: 0 })
+    super({ phase: 'assembling' })
     this.speechMs = estimateSpeechMs(lesson.content.learn.speech)
   }
 
@@ -109,7 +103,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
     const { phase } = this.state
     if (phase === 'assembling' && now - this.enteredAt >= this.assembleMs) {
       this.talkingAt = now
-      this.set({ phase: 'talking', speechTick: this.state.speechTick + 1 })
+      this.set({ phase: 'talking' })
       return [{ kind: 'say', text: this.lesson.content.learn.speech }]
     }
     // 没有语音引擎时靠超时兜底推进
@@ -135,7 +129,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
   }
 
   autoAdvanceDelayMs(): number | null {
-    return null
+    return TIMING.learnAdvanceMs
   }
 }
 
@@ -145,53 +139,27 @@ export interface WriteState {
   /** 当前要写的笔画序号；全部写完后等于 strokeCount */
   strokeIndex: number
   strokeCount: number
-  /** 当前笔画进度 0..1 */
-  progress: number
   completed: number
-  tracing: boolean
   mistakes: number
   done: boolean
-  /** 每次写完一笔 +1 */
-  strokeDoneTick: number
-  /** 每次起笔位置错 +1 */
-  wrongTick: number
   /** 每次该演示笔顺 +1（久不动或点了提示） */
   hintTick: number
 }
 
-export interface WriteStageOptions {
-  tolerance?: number
-  endTolerance?: number
-  startTolerance?: number
-  idleHintMs?: number
-}
-
 export class WriteStage extends StateHolder<WriteState> implements Stage<WriteState> {
   readonly type = 'write' as const
-  private readonly logic: TraceLogic
   private readonly names: string[]
-  private readonly idleHintMs: number
   private lastInteraction = 0
 
-  constructor(lesson: LoadedLesson, writeOptions: WriteStageOptions = {}) {
+  constructor(lesson: LoadedLesson) {
     super({
       strokeIndex: 0,
       strokeCount: lesson.hanzi.strokes.length,
-      progress: 0,
       completed: 0,
-      tracing: false,
       mistakes: 0,
       done: false,
-      strokeDoneTick: 0,
-      wrongTick: 0,
       hintTick: 0,
     })
-    this.logic = new TraceLogic(lesson.hanzi.medians, {
-      tolerance: writeOptions.tolerance ?? TRACE_OPTIONS.tolerance,
-      endTolerance: writeOptions.endTolerance ?? TRACE_OPTIONS.endTolerance,
-      startTolerance: writeOptions.startTolerance ?? TRACE_OPTIONS.startTolerance,
-    })
-    this.idleHintMs = writeOptions.idleHintMs ?? TRACE_OPTIONS.idleHintMs
     this.names = lesson.content.write.strokeNames ?? []
   }
 
@@ -201,7 +169,7 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
   }
 
   update(now: number): StageEffect[] {
-    if (!this.state.done && !this.state.tracing && now - this.lastInteraction >= this.idleHintMs) {
+    if (!this.state.done && now - this.lastInteraction >= TIMING.writeIdleHintMs) {
       this.lastInteraction = now
       this.set({ hintTick: this.state.hintTick + 1 })
     }
@@ -209,67 +177,32 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
   }
 
   dispatch(action: StageAction, now: number): StageEffect[] {
-    const effects: StageEffect[] = []
-    if (
-      action.type === 'traceStart' ||
-      action.type === 'traceMove' ||
-      action.type === 'traceEnd' ||
-      action.type === 'writerMistake' ||
-      action.type === 'writerStrokeDone'
-    ) {
+    if (action.type === 'writerMistake' || action.type === 'writerStrokeDone') {
       this.lastInteraction = now
     }
 
     switch (action.type) {
       case 'writerMistake': {
         if (this.state.done) break
-        this.set({ mistakes: this.state.mistakes + 1, wrongTick: this.state.wrongTick + 1 })
-        effects.push({ kind: 'sfx', name: 'wrong' })
-        break
+        this.set({ mistakes: this.state.mistakes + 1 })
+        return [{ kind: 'sfx', name: 'wrong' }]
       }
       case 'writerStrokeDone': {
         if (this.state.done) break
         const finished = action.remaining <= 0
         const nextIndex = Math.min(this.state.strokeCount, this.state.strokeCount - Math.max(0, action.remaining))
-        const doneEffects: StageEffect[] = [{ kind: 'sfx', name: 'strokeDone' }]
+        const effects: StageEffect[] = [{ kind: 'sfx', name: 'strokeDone' }]
         if (finished) {
-          doneEffects.push({ kind: 'say', text: '全都写对啦' })
+          effects.push({ kind: 'say', text: '全都写对啦' })
         } else {
-          doneEffects.push(...this.strokeAnnouncement(nextIndex))
+          effects.push(...this.strokeAnnouncement(nextIndex))
         }
         this.set({
           strokeIndex: finished ? this.state.strokeCount : nextIndex,
-          progress: finished ? 1 : 0,
           completed: this.state.completed + 1,
-          tracing: false,
           done: finished,
-          strokeDoneTick: this.state.strokeDoneTick + 1,
         })
-        return doneEffects
-      }
-      case 'traceStart': {
-        const result = this.logic.begin(action.point)
-        if (result === 'wrong-start') {
-          this.set({ wrongTick: this.state.wrongTick + 1, mistakes: this.logic.mistakes })
-          effects.push({ kind: 'sfx', name: 'wrong' })
-        } else if (result === 'finished') {
-          effects.push(...this.strokeCompleted())
-        } else {
-          this.set({ tracing: true })
-        }
-        break
-      }
-      case 'traceMove': {
-        if (!this.state.tracing) break
-        const completed = this.logic.moveTo(action.point)
-        this.set({ progress: this.logic.progress })
-        if (completed) effects.push(...this.strokeCompleted())
-        break
-      }
-      case 'traceEnd': {
-        this.logic.end()
-        this.set({ tracing: false, progress: this.logic.progress })
-        break
+        return effects
       }
       case 'hint': {
         this.set({ hintTick: this.state.hintTick + 1 })
@@ -278,7 +211,7 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
       default:
         break
     }
-    return effects
+    return []
   }
 
   isDone(): boolean {
@@ -290,32 +223,13 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
   }
 
   autoAdvanceDelayMs(): number | null {
-    return TIMING.traceAdvanceMs
+    return TIMING.writeAdvanceMs
   }
 
   /** 第 index 笔的朗读：有笔画名读“第二笔，撇”，没有就不读 */
   private strokeAnnouncement(index: number): StageEffect[] {
     const name = this.names[index]
     return name ? [{ kind: 'say', text: `${ordinal(index + 1)}笔，${name}` }] : []
-  }
-
-  private strokeCompleted(): StageEffect[] {
-    const finished = this.logic.finished
-    const effects: StageEffect[] = [{ kind: 'sfx', name: 'strokeDone' }]
-    if (finished) {
-      effects.push({ kind: 'say', text: '全都写对啦' })
-    } else {
-      effects.push(...this.strokeAnnouncement(this.logic.strokeIndex))
-    }
-    this.set({
-      strokeIndex: this.logic.strokeIndex,
-      progress: finished ? 1 : 0,
-      completed: this.state.completed + 1,
-      tracing: false,
-      done: finished,
-      strokeDoneTick: this.state.strokeDoneTick + 1,
-    })
-    return effects
   }
 }
 
@@ -486,7 +400,7 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
   }
 
   autoAdvanceDelayMs(): number | null {
-    return null
+    return TIMING.speakAdvanceMs
   }
 }
 

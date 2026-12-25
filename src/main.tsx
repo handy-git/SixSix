@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import 'animal-island-ui/style'
+import '@fontsource/zcool-kuaile'
 import '@/styles/global.css'
 import App from '@/App'
 

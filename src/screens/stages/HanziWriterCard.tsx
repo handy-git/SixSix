@@ -13,10 +13,10 @@ interface HanziWriterCardProps {
   driver: LessonDriver
 }
 
-const HW_PADDING = 16
+const HW_PADDING = 12
 
 function boardSizeForViewport(): number {
-  return Math.round(Math.min(300, window.innerHeight * 0.58, window.innerWidth * 0.31))
+  return Math.round(Math.min(window.innerHeight * 0.6, window.innerWidth * 0.36, 440))
 }
 
 /**
@@ -46,16 +46,16 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
       renderer: 'svg',
       showOutline: true,
       showCharacter: true,
-      outlineColor: '#d7cebf',
-      strokeColor: '#4a3628',
-      radicalColor: '#4a3628',
+      outlineColor: '#cfc7ba',
+      strokeColor: '#3d2b1d',
+      radicalColor: '#3d2b1d',
       highlightColor: '#ffbe38',
-      drawingColor: '#2c8f80',
-      drawingWidth: 26,
-      strokeWidth: 4,
-      outlineWidth: 2,
-      strokeAnimationSpeed: 1.2,
-      strokeFadeDuration: 280,
+      drawingColor: '#3d2b1d',
+      drawingWidth: 30,
+      strokeWidth: 5,
+      outlineWidth: 3,
+      strokeAnimationSpeed: 1.1,
+      strokeFadeDuration: 260,
       charDataLoader: async (char) => {
         const data = await contentRepository.hanzi(char)
         return {
@@ -96,7 +96,7 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // 久不动或点“看演示”时，用库自带的高亮笔画提示当前要写的笔画
+  // 久不动时用库自带的高亮笔画提示当前要写的笔画
   const seenHint = useRef(hintTick)
   useEffect(() => {
     if (hintTick === seenHint.current) return
@@ -113,12 +113,15 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
   const dotY = startMedian ? size - HW_PADDING - (startMedian[1] + 124) * hwScale : size / 2
 
   return (
-    <div className="ss-hw-wood-frame" style={{ width: size + 24, height: size + 24 }}>
-      <div className="ss-hw-box" style={{ width: size, height: size }}>
-        <div className="ss-hw-tianzi" aria-hidden />
-        <div ref={hostRef} className="ss-hw-host" style={{ width: size, height: size }} />
-        {!done && startMedian && <span className="ss-hw-start-dot" style={{ left: dotX, top: dotY }} aria-hidden />}
+    <div className="ss-hw-box" style={{ width: size, height: size }}>
+      <div className="ss-hw-tianzi" aria-hidden>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line x1="0" y1="0" x2="100" y2="100" />
+          <line x1="100" y1="0" x2="0" y2="100" />
+        </svg>
       </div>
+      <div ref={hostRef} className="ss-hw-host" style={{ width: size, height: size }} />
+      {!done && startMedian && <span className="ss-hw-start-dot" style={{ left: dotX, top: dotY }} aria-hidden />}
     </div>
   )
 }
