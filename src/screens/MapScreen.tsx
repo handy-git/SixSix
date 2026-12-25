@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { narrator, sfx } from '@/audio'
 import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
 import { BackArrow, LockGlyph, SpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
+import { SparkleBurst } from '@/ui/SparkleBurst'
 import { StageShell } from '@/ui/StageShell'
 
 /** 未开放关卡的带锁石台占位数量（不伪造其他开放汉字） */
@@ -12,11 +13,34 @@ const LOCKED_PLACEHOLDERS = 3
 
 /** 石台位置（左上角百分比）：按原型沿小路从左下向右上排开 */
 const NODE_POSITIONS = [
-  { left: '25.5%', top: '46.5%' },
-  { left: '43.4%', top: '49.7%' },
-  { left: '57.4%', top: '43.8%' },
-  { left: '72.4%', top: '38.5%' },
+  { left: '23.8%', top: '48.5%', scale: 1.08 },
+  { left: '41.2%', top: '49.4%', scale: 0.92 },
+  { left: '55.2%', top: '43.2%', scale: 0.82 },
+  { left: '67.6%', top: '37.4%', scale: 0.72 },
 ] as const
+
+/** 小路脚印：从近处石台一路走向远处城堡 */
+const TRAIL_STEPS = [
+  { left: '33.2%', top: '76%', rotate: -16, scale: 1 },
+  { left: '36.2%', top: '72.6%', rotate: -20, scale: 0.96 },
+  { left: '39.2%', top: '69.4%', rotate: -23, scale: 0.92 },
+  { left: '49.6%', top: '63.2%', rotate: -19, scale: 0.86 },
+  { left: '52.7%', top: '60.4%', rotate: -22, scale: 0.82 },
+  { left: '55.8%', top: '57.8%', rotate: -24, scale: 0.78 },
+  { left: '63.6%', top: '50.6%', rotate: -20, scale: 0.72 },
+  { left: '66.2%', top: '48.4%', rotate: -23, scale: 0.68 },
+] as const
+
+function PawPrint({ size }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 44" aria-hidden focusable="false">
+      <path d="M20 18 C 27 18, 33 23, 33 30 C 33 37, 27 41, 20 41 C 13 41, 7 37, 7 30 C 7 23, 13 18, 20 18 Z" fill="#fff4cf" />
+      <ellipse cx="9.5" cy="14" rx="5.2" ry="6.4" fill="#fff4cf" transform="rotate(-24 9.5 14)" />
+      <ellipse cx="20" cy="9.5" rx="5.4" ry="6.6" fill="#fff4cf" />
+      <ellipse cx="30.5" cy="14" rx="5.2" ry="6.4" fill="#fff4cf" transform="rotate(24 30.5 14)" />
+    </svg>
+  )
+}
 
 function StonePedestal({ warm }: { warm: boolean }) {
   const body = warm ? '#d9d2c2' : '#b4bfca'
@@ -124,23 +148,61 @@ export function MapScreen() {
           )}
         </div>
 
+        <div className="ss-map-trail" aria-hidden>
+          {TRAIL_STEPS.map((step, i) => (
+            <span
+              key={i}
+              className="ss-map-trail-step"
+              style={
+                {
+                  left: step.left,
+                  top: step.top,
+                  rotate: `${step.rotate}deg`,
+                  '--trail-scale': step.scale,
+                } as CSSProperties
+              }
+            >
+              <PawPrint />
+            </span>
+          ))}
+        </div>
+
         {lesson && Preview && (
           <button
             type="button"
             className="ss-map-node ss-map-node--open"
-            style={{ left: NODE_POSITIONS[0].left, top: NODE_POSITIONS[0].top }}
+            style={
+              {
+                left: NODE_POSITIONS[0].left,
+                top: NODE_POSITIONS[0].top,
+                '--node-scale': NODE_POSITIONS[0].scale,
+              } as CSSProperties
+            }
             aria-label={`第 1 关：${mapAria}`}
             onClick={startLesson}
           >
             <span className="ss-map-node-art">
               <MapHalo />
               <Preview className="ss-map-node-preview" />
+              <span className="ss-map-node-shine" aria-hidden>
+                <span />
+                <span />
+                <span />
+              </span>
             </span>
             <StonePedestal warm />
-            <span className="ss-map-node-stars" data-earned={stars > 0 ? 'true' : 'false'}>
+            <span className="ss-map-node-stars">
               {[1, 2, 3].map((n) => (
-                <StarIcon key={n} size={44} />
+                <span
+                  key={n}
+                  className="ss-map-star"
+                  data-earned={n <= stars ? 'true' : 'false'}
+                  style={{ '--star-index': n - 1 } as CSSProperties}
+                >
+                  <StarIcon size={44} />
+                </span>
               ))}
+              {stars > 0 && <SparkleBurst playKey={`${lesson.content.id}-${stars}`} count={10} className="ss-map-star-burst" />}
             </span>
           </button>
         )}
@@ -153,7 +215,14 @@ export function MapScreen() {
               key={`locked-${index}`}
               type="button"
               className="ss-map-node ss-map-node--locked"
-              style={{ left: pos.left, top: pos.top }}
+              data-hint={hint ? 'true' : 'false'}
+              style={
+                {
+                  left: pos.left,
+                  top: pos.top,
+                  '--node-scale': pos.scale,
+                } as CSSProperties
+              }
               aria-label="未开放的关卡"
               onClick={showLockedHint}
             >
@@ -178,7 +247,10 @@ export function MapScreen() {
           >
             <span className="ss-map-card-char">{lesson.content.char}</span>
             <Preview className="ss-map-card-preview" />
-            <span className="ss-map-card-word">{firstWord}</span>
+            <span className="ss-map-card-text">
+              <span className="ss-map-card-word">{firstWord}</span>
+              <span className="ss-map-card-pinyin">{lesson.content.pinyin}</span>
+            </span>
             <button
               type="button"
               className="ss-orange-btn ss-map-card-speaker"
