@@ -4,6 +4,7 @@ import { SpeakerIcon } from '@/art/icons'
 import type { LearnState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
+import { HanziDemo } from '@/screens/stages/HanziDemo'
 import { Apple } from '../art/Apple'
 
 export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
@@ -17,8 +18,14 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
       <div
         className="ss-card ss-learn-card"
         data-ready={canAdvance ? 'true' : 'false'}
+        role="button"
+        tabIndex={0}
+        aria-label={`认识汉字${lesson.content.char}，${lesson.content.pinyin}，${word}${canAdvance ? '，点一下继续' : ''}`}
         onClick={() => {
           if (canAdvance) driver.dispatch({ type: 'next' })
+        }}
+        onKeyDown={(e) => {
+          if (canAdvance && (e.key === 'Enter' || e.key === ' ')) driver.dispatch({ type: 'next' })
         }}
       >
         <button
@@ -33,10 +40,16 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
         >
           <SpeakerIcon size={40} />
         </button>
-        <div className="ss-learn-char" key={phase === 'assembling' ? 'in' : 'show'}>
-          {lesson.content.char}
+
+        <div className="ss-learn-pinyin">{lesson.content.pinyin}</div>
+        <HanziDemo lesson={lesson} playing={phase !== 'assembling'} />
+
+        <div className="ss-learn-word-row">
+          <Apple className="ss-learn-apple" detailed={false} />
+          <span className="ss-learn-word">{word}</span>
         </div>
-        <Apple className="ss-learn-apple" />
+
+        {canAdvance && <span className="ss-learn-next">点一下继续</span>}
       </div>
 
       <Fox pose="wave" className="ss-lesson-fox ss-learn-fox" />

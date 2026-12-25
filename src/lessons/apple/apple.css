@@ -140,9 +140,8 @@
 }
 
 .ss-learn-apple {
-  width: calc(222 * var(--k));
+  width: calc(84 * var(--k));
   height: auto;
-  margin-top: calc(-8 * var(--k));
   filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(80, 40, 20, 0.25));
 }
 
