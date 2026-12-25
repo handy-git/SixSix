@@ -77,8 +77,4 @@ export interface LoadedLesson {
   hanzi: HanziStrokeData
 }
 
-export interface Curriculum {
-  lessons: string[]
-}
-
 export const STAGE_TYPES: readonly StageType[] = ['play', 'learn', 'practice', 'write', 'speak', 'result']

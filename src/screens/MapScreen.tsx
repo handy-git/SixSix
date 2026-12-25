@@ -4,31 +4,36 @@ import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
 import { BackArrow, LockGlyph, SpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
+import type { LessonPackage } from '@/lessons/types'
 import { useAppStore } from '@/store/useAppStore'
 import { SparkleBurst } from '@/ui/SparkleBurst'
 import { StageShell } from '@/ui/StageShell'
 
-/** 未开放关卡的带锁石台占位数量（不伪造其他开放汉字） */
-const LOCKED_PLACEHOLDERS = 3
-
 /** 石台位置（左上角百分比）：按原型沿小路从左下向右上排开 */
 const NODE_POSITIONS = [
-  { left: '23.8%', top: '48.5%', scale: 1.08 },
-  { left: '41.2%', top: '49.4%', scale: 0.92 },
-  { left: '55.2%', top: '43.2%', scale: 0.82 },
-  { left: '67.6%', top: '37.4%', scale: 0.72 },
+  { left: '23.8%', top: '38.2%', scale: 1.08 },
+  { left: '41.2%', top: '33.8%', scale: 0.92 },
+  { left: '55.2%', top: '29.8%', scale: 0.82 },
+  { left: '67.6%', top: '24.2%', scale: 0.72 },
 ] as const
+
+/** 一页 4 个石台；字包超过 4 个时翻页，绝不把节点挤在一起 */
+const MAP_PAGE_SIZE = NODE_POSITIONS.length
+
+type MapSlot =
+  | { kind: 'lesson'; lesson: LessonPackage; lessonIndex: number }
+  | { kind: 'locked'; slotIndex: number }
 
 /** 小路脚印：从近处石台一路走向远处城堡 */
 const TRAIL_STEPS = [
-  { left: '33.2%', top: '76%', rotate: -16, scale: 1 },
-  { left: '36.2%', top: '72.6%', rotate: -20, scale: 0.96 },
-  { left: '39.2%', top: '69.4%', rotate: -23, scale: 0.92 },
-  { left: '49.6%', top: '63.2%', rotate: -19, scale: 0.86 },
-  { left: '52.7%', top: '60.4%', rotate: -22, scale: 0.82 },
-  { left: '55.8%', top: '57.8%', rotate: -24, scale: 0.78 },
-  { left: '63.6%', top: '50.6%', rotate: -20, scale: 0.72 },
-  { left: '66.2%', top: '48.4%', rotate: -23, scale: 0.68 },
+  { left: '33.2%', top: '66%', rotate: -16, scale: 1 },
+  { left: '36.2%', top: '62.6%', rotate: -20, scale: 0.96 },
+  { left: '39.2%', top: '59.4%', rotate: -23, scale: 0.92 },
+  { left: '49.6%', top: '53.2%', rotate: -19, scale: 0.86 },
+  { left: '52.7%', top: '50.4%', rotate: -22, scale: 0.82 },
+  { left: '55.8%', top: '47.8%', rotate: -24, scale: 0.78 },
+  { left: '63.6%', top: '40.6%', rotate: -20, scale: 0.72 },
+  { left: '66.2%', top: '38.4%', rotate: -23, scale: 0.68 },
 ] as const
 
 function PawPrint({ size }: { size?: number }) {
@@ -95,15 +100,25 @@ export function MapScreen() {
   const openLesson = useAppStore((s) => s.openLesson)
   const soundEnabled = useAppStore((s) => s.soundEnabled)
   const [hint, setHint] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [page, setPage] = useState(0)
   const hintTimer = useRef<number | null>(null)
 
-  const lesson = lessons[0]
-  const stars = lesson ? (progress[lesson.content.id]?.stars ?? 0) : 0
-  const Preview = lesson?.art.preview
-  const firstWord = lesson?.content.learn.words[0]?.text ?? lesson?.content.char ?? ''
-  const mapLine = lesson?.content.map.line ?? ''
-  const lockedLine = lesson?.content.map.lockedLine ?? '这一关还没开放'
-  const mapAria = lesson?.content.map.ariaLabel ?? ''
+  const totalSlots = Math.max(MAP_PAGE_SIZE, Math.ceil(lessons.length / MAP_PAGE_SIZE) * MAP_PAGE_SIZE)
+  const lockedCount = totalSlots - lessons.length
+  const slots: MapSlot[] = [
+    ...lessons.map((lesson, lessonIndex): MapSlot => ({ kind: 'lesson', lesson, lessonIndex })),
+    ...Array.from({ length: lockedCount }, (_, k): MapSlot => ({ kind: 'locked', slotIndex: lessons.length + k })),
+  ]
+  const pageCount = Math.max(1, Math.ceil(slots.length / MAP_PAGE_SIZE))
+  const safePage = Math.min(page, pageCount - 1)
+  const pageSlots = slots.slice(safePage * MAP_PAGE_SIZE, (safePage + 1) * MAP_PAGE_SIZE)
+  const pageLessons = pageSlots.flatMap((slot) => (slot.kind === 'lesson' ? [slot.lesson] : []))
+  const selected = pageLessons.find((item) => item.content.id === selectedId) ?? pageLessons[0]
+  const SelectedPreview = selected?.art.preview
+  const firstWord = selected?.content.learn.words[0]?.text ?? selected?.content.char ?? ''
+  const mapLine = selected?.content.map.line ?? ''
+  const lockedLine = selected?.content.map.lockedLine ?? '这一关还没开放'
 
   useEffect(
     () => () => {
@@ -119,11 +134,20 @@ export function MapScreen() {
     hintTimer.current = window.setTimeout(() => setHint(false), 2200)
   }
 
-  const startLesson = (): void => {
-    if (!lesson) return
+  const startLesson = (lesson: LessonPackage): void => {
     sfx.unlock()
     sfx.play('pop')
     void openLesson(lesson.content.id)
+  }
+
+  const goPage = (next: number): void => {
+    const target = Math.max(0, Math.min(pageCount - 1, next))
+    if (target === safePage) return
+    sfx.play('tap')
+    setHint(false)
+    setPage(target)
+    const firstLesson = slots.slice(target * MAP_PAGE_SIZE, (target + 1) * MAP_PAGE_SIZE).find((slot) => slot.kind === 'lesson')
+    setSelectedId(firstLesson?.kind === 'lesson' ? firstLesson.lesson.content.id : null)
   }
 
   return (
@@ -167,55 +191,42 @@ export function MapScreen() {
           ))}
         </div>
 
-        {lesson && Preview && (
-          <button
-            type="button"
-            className="ss-map-node ss-map-node--open"
-            style={
-              {
-                left: NODE_POSITIONS[0].left,
-                top: NODE_POSITIONS[0].top,
-                '--node-scale': NODE_POSITIONS[0].scale,
-              } as CSSProperties
-            }
-            aria-label={`第 1 关：${mapAria}`}
-            onClick={startLesson}
-          >
-            <span className="ss-map-node-art">
-              <MapHalo />
-              <Preview className="ss-map-node-preview" />
-              <span className="ss-map-node-shine" aria-hidden>
-                <span />
-                <span />
-                <span />
-              </span>
-            </span>
-            <StonePedestal warm />
-            <span className="ss-map-node-stars">
-              {[1, 2, 3].map((n) => (
-                <span
-                  key={n}
-                  className="ss-map-star"
-                  data-earned={n <= stars ? 'true' : 'false'}
-                  style={{ '--star-index': n - 1 } as CSSProperties}
-                >
-                  <StarIcon size={44} />
+        {pageSlots.map((slot, index) => {
+          const pos = NODE_POSITIONS[index]!
+          if (slot.kind === 'locked') {
+            return (
+              <button
+                key={`locked-${slot.slotIndex}`}
+                type="button"
+                className="ss-map-node ss-map-node--locked"
+                data-hint={hint ? 'true' : 'false'}
+                style={
+                  {
+                    left: pos.left,
+                    top: pos.top,
+                    '--node-scale': pos.scale,
+                  } as CSSProperties
+                }
+                aria-label="未开放的关卡"
+                onClick={showLockedHint}
+              >
+                <StonePedestal warm={false} />
+                <span className="ss-map-node-lock">
+                  <LockGlyph size={62} />
                 </span>
-              ))}
-              {stars > 0 && <SparkleBurst playKey={`${lesson.content.id}-${stars}`} count={10} className="ss-map-star-burst" />}
-            </span>
-          </button>
-        )}
+              </button>
+            )
+          }
 
-        {Array.from({ length: LOCKED_PLACEHOLDERS }, (_, k) => {
-          const index = (lesson ? 1 : 0) + k
-          const pos = NODE_POSITIONS[Math.min(index, NODE_POSITIONS.length - 1)]!
+          const { lesson, lessonIndex } = slot
+          const Preview = lesson.art.preview
+          const stars = progress[lesson.content.id]?.stars ?? 0
           return (
             <button
-              key={`locked-${index}`}
+              key={lesson.content.id}
               type="button"
-              className="ss-map-node ss-map-node--locked"
-              data-hint={hint ? 'true' : 'false'}
+              className="ss-map-node ss-map-node--open"
+              data-selected={selected?.content.id === lesson.content.id ? 'true' : 'false'}
               style={
                 {
                   left: pos.left,
@@ -223,34 +234,81 @@ export function MapScreen() {
                   '--node-scale': pos.scale,
                 } as CSSProperties
               }
-              aria-label="未开放的关卡"
-              onClick={showLockedHint}
+              aria-label={`第 ${lessonIndex + 1} 关：${lesson.content.map.ariaLabel}`}
+              onPointerEnter={() => setSelectedId(lesson.content.id)}
+              onFocus={() => setSelectedId(lesson.content.id)}
+              onClick={() => startLesson(lesson)}
             >
-              <StonePedestal warm={false} />
-              <span className="ss-map-node-lock">
-                <LockGlyph size={62} />
+              <span className="ss-map-node-art">
+                <MapHalo />
+                <Preview className="ss-map-node-preview" />
+                <span className="ss-map-node-shine" aria-hidden>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </span>
+              <StonePedestal warm />
+              <span className="ss-map-node-stars">
+                {[1, 2, 3].map((n) => (
+                  <span
+                    key={n}
+                    className="ss-map-star"
+                    data-earned={n <= stars ? 'true' : 'false'}
+                    style={{ '--star-index': n - 1 } as CSSProperties}
+                  >
+                    <StarIcon size={44} />
+                  </span>
+                ))}
+                {stars > 0 && (
+                  <SparkleBurst playKey={`${lesson.content.id}-${stars}`} count={10} className="ss-map-star-burst" />
+                )}
               </span>
             </button>
           )
         })}
 
-        {lesson && Preview && (
-          <div
-            className="ss-map-card"
-            role="button"
-            tabIndex={0}
-            aria-label={`开始学习${firstWord}`}
-            onClick={startLesson}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') startLesson()
-            }}
-          >
-            <span className="ss-map-card-char">{lesson.content.char}</span>
-            <Preview className="ss-map-card-preview" />
-            <span className="ss-map-card-text">
-              <span className="ss-map-card-word">{firstWord}</span>
-              <span className="ss-map-card-pinyin">{lesson.content.pinyin}</span>
+        {pageCount > 1 && (
+          <div className="ss-map-pager" role="group" aria-label="关卡地图分页">
+            <button
+              type="button"
+              className="ss-map-page-btn ss-map-page-prev"
+              aria-label="上一页"
+              disabled={safePage === 0}
+              onClick={() => goPage(safePage - 1)}
+            >
+              <BackArrow size={26} />
+            </button>
+            <span className="ss-map-page-label">
+              {safePage + 1} / {pageCount}
             </span>
+            <button
+              type="button"
+              className="ss-map-page-btn ss-map-page-next"
+              aria-label="下一页"
+              disabled={safePage === pageCount - 1}
+              onClick={() => goPage(safePage + 1)}
+            >
+              <BackArrow size={26} />
+            </button>
+          </div>
+        )}
+
+        {selected && SelectedPreview && (
+          <div className="ss-map-card">
+            <button
+              type="button"
+              className="ss-map-card-main"
+              aria-label={`开始学习${firstWord}`}
+              onClick={() => startLesson(selected)}
+            >
+              <span className="ss-map-card-char">{selected.content.char}</span>
+              <SelectedPreview className="ss-map-card-preview" />
+              <span className="ss-map-card-text">
+                <span className="ss-map-card-word">{firstWord}</span>
+                <span className="ss-map-card-pinyin">{selected.content.pinyin}</span>
+              </span>
+            </button>
             <button
               type="button"
               className="ss-orange-btn ss-map-card-speaker"
@@ -259,7 +317,7 @@ export function MapScreen() {
                 e.stopPropagation()
                 if (!soundEnabled) return
                 sfx.unlock()
-                narrator.say(lesson.content.learn.speech)
+                narrator.say(selected.content.learn.speech)
               }}
             >
               <SpeakerIcon size={36} />

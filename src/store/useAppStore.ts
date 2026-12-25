@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { LessonPackage } from '@/lessons/types'
-import { loadCurriculum, loadLesson } from '@/lessons/registry'
+import { loadAllLessons, loadLesson } from '@/lessons/registry'
 import { progressStore, type LessonProgress } from '@/progress/progressStore'
 import { narrator, sfx } from '@/audio'
 
@@ -20,7 +20,7 @@ interface AppState {
   status: 'booting' | 'error' | 'ready'
   error: string | null
   screen: AppScreen
-  /** 课程目录里的全部真实课时（按目录顺序，地图按它从左到右排开） */
+  /** lessons 下自动发现的全部真实课时（按 order，其次英文 id 排序） */
   lessons: LessonPackage[]
   /** 正在上的课 */
   lesson: LessonPackage | null
@@ -50,9 +50,8 @@ export const useAppStore = create<AppState>()((set) => ({
 
   init: async () => {
     try {
-      const curriculum = await loadCurriculum()
-      if (curriculum.lessons.length === 0) throw new Error('curriculum.json 里没有任何课时')
-      const lessons = await Promise.all(curriculum.lessons.map((id) => loadLesson(id)))
+      const lessons = await loadAllLessons()
+      if (lessons.length === 0) throw new Error('src/lessons/ 里还没有字包')
       set({ lessons, status: 'ready' })
     } catch (error) {
       set({ status: 'error', error: error instanceof Error ? error.message : String(error) })

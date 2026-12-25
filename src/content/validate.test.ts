@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { appleContent as lessonJson, appleHanzi as hanziPing } from '@/lessons/apple'
-import curriculumJson from '@/lessons/curriculum.json'
-import { ContentError, assertCurriculum, assertHanzi, assertLesson, assertLessonMatchesHanzi } from './validate'
+import { listLessonIds, loadAllLessons } from '@/lessons/registry'
+import { ContentError, assertHanzi, assertLesson, assertLessonMatchesHanzi } from './validate'
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
@@ -10,8 +10,15 @@ describe('内容校验', () => {
     const lesson = assertLesson(lessonJson)
     const hanzi = assertHanzi(hanziPing, '苹')
     expect(() => assertLessonMatchesHanzi(lesson, hanzi)).not.toThrow()
-    expect(assertCurriculum(curriculumJson).lessons).toEqual(['apple'])
     expect(lesson.stages).toEqual(['play', 'learn', 'practice', 'write', 'speak', 'result'])
+  })
+
+  it('自动发现 lessons 下的字包，新增目录不用改公共文件', async () => {
+    const ids = listLessonIds()
+    expect(ids).toContain('apple')
+    expect(new Set(ids).size).toBe(ids.length)
+    const lessons = await loadAllLessons()
+    expect(lessons.map((lesson) => lesson.content.id).sort()).toEqual([...ids].sort())
   })
 
   it('笔画名数量和笔画数对不上时报错', () => {

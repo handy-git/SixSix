@@ -1,4 +1,4 @@
-import type { Curriculum, HanziStrokeData, LessonContent, StrokePoint, WordItem } from './types'
+import type { HanziStrokeData, LessonContent, StrokePoint, WordItem } from './types'
 import { STAGE_TYPES } from './types'
 
 /** 内容文件写错时抛出这个错，信息里带上出错的字段路径 */
@@ -136,11 +136,6 @@ export function assertLesson(value: unknown): LessonContent {
 
 function assertWordsLike(value: unknown, where: string): string[] {
   return list(value, where).map((s, i) => str(s, `${where}[${i}]`))
-}
-
-export function assertCurriculum(value: unknown): Curriculum {
-  const data = obj(value, 'curriculum')
-  return { lessons: list(data.lessons, 'curriculum.lessons').map((id, i) => str(id, `curriculum.lessons[${i}]`)) }
 }
 
 /** 课时内容和笔画数据要能对上 */

@@ -17,6 +17,7 @@ export const appleHanzi = assertHanzi(rawHanzi, appleContent.char)
 assertLessonMatchesHanzi(appleContent, appleHanzi)
 
 export const applePackage: LessonPackage = {
+  order: 1,
   content: appleContent,
   hanzi: appleHanzi,
   art: {
@@ -32,3 +33,5 @@ export const applePackage: LessonPackage = {
     result: ResultScene,
   },
 }
+
+export default applePackage
