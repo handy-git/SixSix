@@ -122,8 +122,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
                 <span className="ss-option-char">{charName}</span>
                 {state === 'correct' && (
                   <span className="ss-option-stamp" aria-hidden>
-                    <CheckGlyph size={30} />
-                    <b>对啦</b>
+                    <CheckGlyph size={34} />
                   </span>
                 )}
               </button>
