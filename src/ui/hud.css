@@ -1544,39 +1544,36 @@
   filter: none;
 }
 
-/* 练：听音找字的喇叭题面 */
+/* 练：听音找字的题面——直接亮出本字的插图，不放喇叭；点图或点下面的提示都能重听 */
 .ss-practice-listen {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: clamp(2px, calc(4 * var(--k)), 4px);
-  height: calc(144 * var(--k));
+  height: calc(150 * var(--k));
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-/* 听音题的题面：保留点按面积，但用纸面淡色而不是高饱和橙按钮 */
-.ss-practice-listen-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(56px, calc(84 * var(--k)), 84px);
-  height: clamp(56px, calc(84 * var(--k)), 84px);
-  border: calc(3 * var(--k)) solid #e2b877;
-  border-radius: 50%;
-  background: #fff6e3;
-  box-shadow:
-    0 calc(4 * var(--k)) 0 rgba(160, 110, 50, 0.28),
-    0 0 0 clamp(4px, calc(7 * var(--k)), 7px) rgba(255, 246, 227, 0.65);
-  color: #b06f1e;
+.ss-practice-listen-art {
+  display: block;
+  width: clamp(76px, calc(108 * var(--k)), 108px);
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(80, 40, 20, 0.22));
+  animation: ss-practice-listen-bob 2.4s ease-in-out infinite;
 }
 
-.ss-practice-listen-btn svg {
-  width: 52%;
-  height: 52%;
+@keyframes ss-practice-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
 }
 
 .ss-practice-listen-tip {
@@ -3522,6 +3519,8 @@
   touch-action: pan-y;
 }
 
+.ss-practice-listen-art,
+.ss-water-listen-drop,
 .ss-play-apple svg,
 .ss-play-apple-ring,
 .ss-write-hand,

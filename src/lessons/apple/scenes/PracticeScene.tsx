@@ -50,9 +50,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
 
         {task?.kind === 'listen' && (
           <button type="button" className="ss-practice-listen" aria-label="点一下，再听一遍题目" onClick={replayTask}>
-            <span className="ss-practice-listen-btn" aria-hidden>
-              <ReplaySpeakerIcon size={42} />
-            </span>
+            <Apple className="ss-practice-listen-art" />
             <span className="ss-practice-listen-tip" aria-hidden>
               点我听一听
             </span>

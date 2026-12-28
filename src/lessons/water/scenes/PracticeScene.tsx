@@ -58,10 +58,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             onClick={replayTask}
           >
             <span className="ss-water-listen-drop" aria-hidden>
-              <WaterDrop detailed={false} />
-            </span>
-            <span className="ss-water-listen-btn" aria-hidden>
-              <ReplaySpeakerIcon size={40} />
+              <WaterDrop />
             </span>
             <span className="ss-water-listen-rings" aria-hidden>
               <i />
