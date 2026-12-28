@@ -680,10 +680,10 @@
 }
 
 .ss-map-bubble {
-  top: 21.5%;
-  left: 12.5%;
-  width: calc(336 * var(--k));
-  padding: calc(18 * var(--k)) calc(24 * var(--k));
+  top: 13.5%;
+  left: 2.2%;
+  width: calc(286 * var(--k));
+  padding: calc(16 * var(--k)) calc(22 * var(--k));
 }
 
 .ss-map-bubble p {
@@ -786,15 +786,41 @@
   animation: ss-halo-pulse 1.8s ease-in-out infinite;
 }
 
-.ss-map-node-preview {
+/* 石台上方的大字圆牌：每个关卡直接亮出要学的字 */
+.ss-map-node-char {
   position: absolute;
   top: 46%;
   left: 50%;
-  width: calc(132 * var(--k));
-  height: auto;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 calc(7 * var(--k)) calc(10 * var(--k)) rgba(60, 30, 10, 0.34));
-  animation: ss-apple-float 2.6s ease-in-out infinite;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(140 * var(--k));
+  height: calc(140 * var(--k));
+  border: calc(6 * var(--k)) solid #fff3c0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fffdf4 0%, #ffefc2 46%, #f7c65a 100%);
+  box-shadow:
+    inset 0 calc(-6 * var(--k)) 0 rgba(170, 110, 30, 0.22),
+    0 calc(8 * var(--k)) 0 #c98a2b,
+    0 calc(14 * var(--k)) calc(20 * var(--k)) rgba(90, 56, 16, 0.3);
+  color: #4a2d12;
+  font-family: var(--font-kai);
+  font-size: calc(88 * var(--k));
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(255, 255, 255, 0.7);
+  translate: -50% -50%;
+  animation: ss-map-char-float 2.6s ease-in-out infinite;
+}
+
+@keyframes ss-map-char-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-7 * var(--k)));
+  }
 }
 
 .ss-map-node-shine span {
@@ -896,91 +922,6 @@
 
 .ss-map-node--locked[data-hint='true'] .ss-map-node-lock svg {
   animation: ss-lock-shake 460ms ease both;
-}
-
-.ss-map-card {
-  position: absolute;
-  right: 3%;
-  bottom: 7%;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: calc(14 * var(--k));
-  height: calc(176 * var(--k));
-  padding: 0 calc(26 * var(--k));
-  border: calc(10 * var(--k)) solid #b87b44;
-  border-radius: calc(34 * var(--k));
-  background:
-    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 42%),
-    linear-gradient(180deg, #fffaf0 0%, #f9ead0 100%);
-  box-shadow:
-    0 0 0 calc(4 * var(--k)) #7a4a24,
-    inset 0 0 0 calc(4 * var(--k)) rgba(255, 255, 255, 0.6),
-    0 calc(8 * var(--k)) 0 rgba(96, 58, 24, 0.45),
-    0 calc(16 * var(--k)) calc(28 * var(--k)) rgba(40, 60, 30, 0.28);
-  animation: ss-pop-in 460ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
-  transition: transform 140ms ease;
-}
-
-.ss-map-card:hover {
-  transform: translateY(calc(-3 * var(--k)));
-}
-
-.ss-map-card-main {
-  display: flex;
-  align-items: center;
-  gap: calc(14 * var(--k));
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ss-map-card-char {
-  font-family: var(--font-kai);
-  font-size: calc(116 * var(--k));
-  line-height: 1;
-  font-weight: 700;
-  color: #3a2818;
-}
-
-.ss-map-card-preview {
-  width: calc(114 * var(--k));
-  height: auto;
-  margin-top: calc(-8 * var(--k));
-  filter: drop-shadow(0 calc(5 * var(--k)) calc(6 * var(--k)) rgba(80, 40, 20, 0.25));
-}
-
-.ss-map-card-word {
-  font-family: var(--font-title);
-  font-size: calc(46 * var(--k));
-  letter-spacing: 2px;
-  color: #4a3423;
-  text-shadow: 0 calc(2 * var(--k)) 0 rgba(255, 255, 255, 0.8);
-}
-
-.ss-map-card-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: calc(2 * var(--k));
-}
-
-.ss-map-card-pinyin {
-  font-family: var(--font-body);
-  font-size: calc(22 * var(--k));
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #9a7048;
-}
-
-.ss-map-card-speaker {
-  flex: 0 0 auto;
-  margin-left: calc(6 * var(--k));
 }
 
 .ss-map-pager {
@@ -3432,7 +3373,6 @@
 
 /* 设计基准的正文下限，避免 667×375 时 --k 把儿童提示压到 11–12px。 */
 .ss-bubble p,
-.ss-map-card-pinyin,
 .ss-map-page-label,
 .ss-write-count,
 .ss-write-hint,
@@ -3454,7 +3394,6 @@
   color: var(--ss-ink-900);
 }
 
-.ss-map-card-pinyin,
 .ss-write-count,
 .ss-speak-feedback,
 .ss-speak-tip,
@@ -3507,11 +3446,6 @@
   right: max(3%, calc(var(--ss-safe-right) + 12px));
 }
 
-.ss-map-card {
-  right: max(3%, calc(var(--ss-safe-right) + 12px));
-  bottom: max(7%, calc(var(--ss-safe-bottom) + 12px));
-}
-
 .ss-result-actions {
   bottom: max(calc(24 * var(--k)), calc(var(--ss-safe-bottom) + 12px));
 }
@@ -3528,7 +3462,7 @@
 .ss-start-btn,
 .ss-home-sparkle,
 .ss-map-halo,
-.ss-map-node-preview,
+.ss-map-node-char,
 .ss-map-node-shine span,
 .ss-result-star,
 .ss-result-rays,

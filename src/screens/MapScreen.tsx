@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { narrator, sfx } from '@/audio'
+import { sfx } from '@/audio'
 import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
-import { BackArrow, LockGlyph, ReplaySpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
+import { BackArrow, LockGlyph, StarIcon, TreeGlyph } from '@/art/icons'
 import type { LessonPackage } from '@/lessons/types'
 import { useAppStore } from '@/store/useAppStore'
 import { SparkleBurst } from '@/ui/SparkleBurst'
@@ -98,10 +98,15 @@ export function MapScreen() {
   const progress = useAppStore((s) => s.progress)
   const goHome = useAppStore((s) => s.goHome)
   const openLesson = useAppStore((s) => s.openLesson)
-  const soundEnabled = useAppStore((s) => s.soundEnabled)
   const [hint, setHint] = useState(false)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [page, setPage] = useState(0)
+  // 进入选字页时，焦点落在第一个还没拿满 3 星的字上；全都 3 星就回到第一关
+  const [focusId] = useState<string | null>(() => {
+    const firstUnfinished = lessons.find((item) => (progress[item.content.id]?.stars ?? 0) < 3)
+    return (firstUnfinished ?? lessons[0])?.content.id ?? null
+  })
+  const focusIndex = lessons.findIndex((item) => item.content.id === focusId)
+  const [selectedId, setSelectedId] = useState<string | null>(focusId)
+  const [page, setPage] = useState(() => (focusIndex >= 0 ? Math.floor(focusIndex / MAP_PAGE_SIZE) : 0))
   const hintTimer = useRef<number | null>(null)
 
   const totalSlots = Math.max(MAP_PAGE_SIZE, Math.ceil(lessons.length / MAP_PAGE_SIZE) * MAP_PAGE_SIZE)
@@ -115,8 +120,6 @@ export function MapScreen() {
   const pageSlots = slots.slice(safePage * MAP_PAGE_SIZE, (safePage + 1) * MAP_PAGE_SIZE)
   const pageLessons = pageSlots.flatMap((slot) => (slot.kind === 'lesson' ? [slot.lesson] : []))
   const selected = pageLessons.find((item) => item.content.id === selectedId) ?? pageLessons[0]
-  const SelectedPreview = selected?.art.preview
-  const firstWord = selected?.content.learn.words[0]?.text ?? selected?.content.char ?? ''
   const mapLine = selected?.content.map.line ?? ''
   const lockedLine = selected?.content.map.lockedLine ?? '这一关还没开放'
 
@@ -219,7 +222,6 @@ export function MapScreen() {
           }
 
           const { lesson, lessonIndex } = slot
-          const Preview = lesson.art.preview
           const stars = progress[lesson.content.id]?.stars ?? 0
           return (
             <button
@@ -241,7 +243,9 @@ export function MapScreen() {
             >
               <span className="ss-map-node-art">
                 <MapHalo />
-                <Preview className="ss-map-node-preview" />
+                <span className="ss-map-node-char" aria-hidden>
+                  {lesson.content.char}
+                </span>
                 <span className="ss-map-node-shine" aria-hidden>
                   <span />
                   <span />
@@ -294,36 +298,6 @@ export function MapScreen() {
           </div>
         )}
 
-        {selected && SelectedPreview && (
-          <div className="ss-map-card">
-            <button
-              type="button"
-              className="ss-map-card-main"
-              aria-label={`开始学习${firstWord}`}
-              onClick={() => startLesson(selected)}
-            >
-              <span className="ss-map-card-char">{selected.content.char}</span>
-              <SelectedPreview className="ss-map-card-preview" />
-              <span className="ss-map-card-text">
-                <span className="ss-map-card-word">{firstWord}</span>
-                <span className="ss-map-card-pinyin">{selected.content.pinyin}</span>
-              </span>
-            </button>
-            <button
-              type="button"
-              className="ss-replay-btn ss-map-card-speaker"
-              aria-label="朗读汉字"
-              onClick={(e) => {
-                e.stopPropagation()
-                if (!soundEnabled) return
-                sfx.unlock()
-                narrator.say(selected.content.learn.speech)
-              }}
-            >
-              <ReplaySpeakerIcon size={22} />
-            </button>
-          </div>
-        )}
       </div>
     </StageShell>
   )

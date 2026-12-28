@@ -15,7 +15,7 @@ import { StepProgress, STEP_LABELS } from '@/ui/StepProgress'
 export function LessonScreen() {
   const { lesson, driver } = useLessonRuntime()
   const { stage, stepIndex } = useLessonSnapshot()
-  const goHome = useAppStore((s) => s.goHome)
+  const openMap = useAppStore((s) => s.openMap)
   const [confirmExit, setConfirmExit] = useState(false)
   const Scene = lesson.scenes[stage.type]
   const Backdrop = lesson.art.backdrops?.[stage.type] ?? (stage.type === 'result' ? ResultBackdrop : LessonBackdrop)
@@ -45,7 +45,7 @@ export function LessonScreen() {
           </span>
         </>
       }
-      overlay={<ExitModal open={confirmExit} onCancel={() => setConfirmExit(false)} onConfirm={goHome} />}
+      overlay={<ExitModal open={confirmExit} onCancel={() => setConfirmExit(false)} onConfirm={openMap} />}
     >
       {Scene && <Scene stage={stage} lesson={lesson} driver={driver} />}
     </StageShell>
