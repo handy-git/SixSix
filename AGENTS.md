@@ -15,7 +15,7 @@
 - 页面：`src/screens/`
 - 通用素材与森林背景：`src/art/`
 - 学习引擎：`src/engine/`
-- 音频与语音识别：`src/audio/`
+- 音频、预生成旁白与语音识别：`src/audio/`（共用语音在 `src/audio/voice/system/`，字包语音在 `src/lessons/<id>/voice/`）
 - 公共样式：`src/ui/hud.css`、`src/ui/motion.css`
 - 通用舞台：`src/ui/StageShell.tsx`
 - 字包：`src/lessons/`
@@ -68,6 +68,38 @@ src/lessons/<id>/
 - 单个字包加载失败时，`registry.ts` 应给出可定位到目录或字段的错误。
 - 云同步只走 `cloud-functions/`：前端不直连数据库、不打包 `SIX_SECRET_KEY`；云函数用 `context.env.SIX_URL` / `SIX_SECRET_KEY`；数据库变化写进 `db/migrations/*.sql` 且保持幂等。
 - 星星只增不减：登录/同步时同一关取较大星星数；重置记录要连同云端当前用户进度一起清空；云同步失败时静默降级，本机 localStorage 进度必须照常可用。
+
+## 语音与音效
+
+### 旁白生成口径
+
+- 儿童听到的固定旁白统一使用预生成的狐狸老师音频，不允许在场景或引擎里直接调用 `speechSynthesis`。浏览器系统语音只作为音频缺失、解码失败时的兜底。
+- 统一音色提示词模板：
+
+  ```text
+  儿童识字 App 的狐狸老师配音：温柔亲切的年轻女声，语速稍慢，咬字清晰，语气按场景填写（鼓励 / 开心 / 温和提醒），安静录音，无背景音乐和音效。只朗读下面这句话，不要添加任何其他内容：<最终朗读文本>
+  ```
+
+- 单字音频要明确“只朗读这个汉字”，必要时注明声调；答错类提示必须温和、不批评。
+- 朗读文本保持简洁，不擅自增加前缀、后缀或解释。例如拖字反馈只读 `水。`，不要读成 `这是「水」字。`；产品文案改了，必须同步重新生成对应音频，避免旧音频读旧文案。
+- 提交前音频使用 WAV、单声道、44.1kHz、16-bit；可用 ffmpeg 转换：`ffmpeg -i input.wav -ac 1 -ar 44100 -sample_fmt s16 output.wav`。
+
+### 文件与映射
+
+- 字包专属语音放在 `src/lessons/<id>/voice/`，命名为 `<id>-<场景>-<用途>.wav`，例如 `water-practice-wrong-listen.wav`、`apple-speak-sentence.wav`。
+- 跨字包共用语音放在 `src/audio/voice/system/`，命名为 `common-<用途>.wav`，例如 `common-wrong.wav`、`common-success.wav`。
+- 每个语音目录维护 `index.ts`，导出 `VoiceClip[]`；`id` 与文件名一致，`texts` 列出所有能命中该音频的运行时原文。
+- `src/audio/voice/index.ts` 只负责汇总 system 和各字包清单，并用 `voiceKey()` 忽略空白、引号和句末标点。不要做模糊包含匹配；动态拼接的长句必须按最终完整字符串生成和登记，例如 `水。乌鸦喝水！拼好啦！`。
+- 同一句话的展示形式和朗读形式不同（如 `请说 水` / `请说 水。`、带不带 `「」`）时，在同一个 clip 的 `texts` 中列全。
+- 新增、删除或修改旁白时，同步更新 `src/audio/voice/coverage.test.ts`；引擎动态拼出且无法只遍历 `content.ts` 得到的句子，要在覆盖测试中显式构造断言。测试通过只能证明有映射，新增音频仍需实际试听并确认没有多读内容、情绪正确。
+
+### 播放与流程
+
+- 引擎通过 `{ kind: 'say', text }` 效果发旁白；界面重听按钮可以调用 `narrator.say(text)`，其余流程不要另建播放器。
+- `Narrator` 优先播放本地 clip，音频 `ended` 后触发语音结束回调；只有系统 TTS 兜底时才依赖浏览器语音事件。需要“说完再推进”的环节（如认完成、说结算）必须等待结束回调或保留无回调超时兜底，不能只用固定短定时器截断长音频。
+- 音效（`pop`、`correct`、`wrong`、`strokeDone`、礼花等）继续走 `sfx.play(name)`，不要把短音效生成成人声，也不要把整句旁白塞进音效系统。
+- 练环节答错统一播放温和的 `答错了。` 人声和 `wrong` 音效；题目木牌仍保留原题提示，但答错时不重复朗读题干。
+- 音频二进制直接提交到对应包目录；前端不保存 TTS 密钥，不在运行时请求第三方 TTS。
 
 ## 学习流程
 
