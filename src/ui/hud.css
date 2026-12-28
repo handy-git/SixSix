@@ -3008,6 +3008,127 @@
   color: #8a735d;
 }
 
+/* ---------- 账号同步弹窗 ---------- */
+
+.ss-sync-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ss-sync-status {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #6e5844;
+}
+
+.ss-sync-status[data-status='offline'] {
+  color: #a35a2a;
+}
+
+.ss-sync-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ss-sync-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ss-sync-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ss-sync-field > span {
+  font-size: 16px;
+  font-weight: 700;
+  color: #4a3626;
+}
+
+.ss-sync-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid #e7d3b4;
+  border-radius: 14px;
+  background: #fffdf7;
+  color: #4a3626;
+  outline: none;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.ss-sync-input::placeholder {
+  color: #a8937c;
+}
+
+.ss-sync-input:focus-visible {
+  border-color: #c58b48;
+  box-shadow: 0 0 0 3px rgba(197, 139, 72, 0.22);
+}
+
+.ss-sync-hint {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #7b6652;
+}
+
+.ss-sync-error {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: #b43c2c;
+}
+
+.ss-sync-ok {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: #2f7d3a;
+}
+
+.ss-sync-account-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #ecdcc5;
+  border-radius: 14px;
+  background: #fff8eb;
+}
+
+.ss-sync-account-label {
+  font-size: 16px;
+  color: #7b6652;
+}
+
+.ss-sync-account-name {
+  font-size: 22px;
+  color: #4a3626;
+  word-break: break-all;
+}
+
+.ss-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ss-sync-submit {
+  width: 100%;
+  justify-content: center;
+}
+
 /* ---------- 动画 ---------- */
 
 @keyframes ss-bubble-in {

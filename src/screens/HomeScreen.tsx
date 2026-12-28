@@ -6,7 +6,7 @@ import { ForestAmbient } from '@/art/ForestAmbient'
 import { BookGlyph, GearGlyph, GlowStar, PawGlyph, StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
 import { StageShell } from '@/ui/StageShell'
-import { LearningReportModal, SettingsModal } from './HomeModals'
+import { CloudAccountModal, LearningReportModal, SettingsModal } from './HomeModals'
 
 function WoodLogo() {
   const uid = useId().replace(/:/g, '')
@@ -68,7 +68,7 @@ export function HomeScreen() {
   const lessons = useAppStore((s) => s.lessons)
   const progress = useAppStore((s) => s.progress)
   const totalStars = lessons.reduce((sum, l) => sum + (progress[l.content.id]?.stars ?? 0), 0)
-  const [modal, setModal] = useState<'report' | 'settings' | null>(null)
+  const [modal, setModal] = useState<'report' | 'settings' | 'account' | null>(null)
 
   return (
     <StageShell
@@ -82,6 +82,12 @@ export function HomeScreen() {
             open={modal === 'settings'}
             onClose={() => setModal(null)}
             onOpenReport={() => setModal('report')}
+            onOpenAccount={() => setModal('account')}
+          />
+          <CloudAccountModal
+            open={modal === 'account'}
+            onClose={() => setModal(null)}
+            onBack={() => setModal('settings')}
           />
           <LearningReportModal open={modal === 'report'} onClose={() => setModal(null)} />
         </>

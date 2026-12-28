@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@edgeone/makers-pg':
+        specifier: ^0.0.2
+        version: 0.0.2
       '@fontsource/zcool-kuaile':
         specifier: 5.3.1
         version: 5.3.1
@@ -47,6 +50,10 @@ importers:
         version: 5.1.2(vite@8.4.6)
 
 packages:
+
+  '@edgeone/makers-pg@0.0.2':
+    resolution: {integrity: sha512-TSzCPrzMKwI83BPnZB9f1XyaTOEi9RitpCQZMCc4LPRQFT8ZzW0J4i/RSnGboFu7QCDo7z/LqVT+NUCL/LDfng==}
+    engines: {node: '>=18.0.0'}
 
   '@fontsource/zcool-kuaile@5.3.1':
     resolution: {integrity: sha512-bu6Lk4hQE42fC/Ub0i02kHRqFe48jvW3KSwkmGJC73ieFXqCtcr0tI2TFDLJK/atDVgo78rE/wb4lcKYvjQZ7Q==}
@@ -658,6 +665,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@edgeone/makers-pg@0.0.2': {}
 
   '@fontsource/zcool-kuaile@5.3.1': {}
 

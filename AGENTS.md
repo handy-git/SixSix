@@ -19,6 +19,8 @@
 - 公共样式：`src/ui/hud.css`、`src/ui/motion.css`
 - 通用舞台：`src/ui/StageShell.tsx`
 - 字包：`src/lessons/`
+- 学习进度：`src/progress/progressStore.ts`、`src/progress/cloudSync.ts`、`src/store/useAppStore.ts`
+- 云同步后端：`cloud-functions/api/`（接口）、`cloud-functions/_shared.js`（公共逻辑）、`db/migrations/`（幂等建表迁移，由 `edgeone.json` 在部署时执行）
 
 ## 新增一个字
 
@@ -64,6 +66,8 @@ src/lessons/<id>/
 - 弹窗和按钮优先使用 `animal-island-ui`；描红使用 `hanzi-writer`。
 - 没有明确收益不引入新框架、状态库或 3D 引擎。
 - 单个字包加载失败时，`registry.ts` 应给出可定位到目录或字段的错误。
+- 云同步只走 `cloud-functions/`：前端不直连数据库、不打包 `SIX_SECRET_KEY`；云函数用 `context.env.SIX_URL` / `SIX_SECRET_KEY`；数据库变化写进 `db/migrations/*.sql` 且保持幂等。
+- 星星只增不减：登录/同步时同一关取较大星星数；重置记录要连同云端当前用户进度一起清空；云同步失败时静默降级，本机 localStorage 进度必须照常可用。
 
 ## 学习流程
 

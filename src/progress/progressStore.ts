@@ -3,6 +3,11 @@ export interface LessonProgress {
   learnedAt: number
 }
 
+export interface CloudProgressItem {
+  lesson_id: string
+  stars: number
+}
+
 const KEY = 'sixsix.progress.v1'
 
 function read(): Record<string, LessonProgress> {
@@ -14,6 +19,44 @@ function read(): Record<string, LessonProgress> {
   } catch {
     return {}
   }
+}
+
+function write(data: Record<string, LessonProgress>): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data))
+  } catch {
+    // 隐私模式下写不进去，不影响这次使用
+  }
+}
+
+/** 把本地进度整理成云端格式（只上报 1–3 星的记录） */
+export function toCloudProgressItems(progress: Record<string, LessonProgress>): CloudProgressItem[] {
+  return Object.entries(progress)
+    .filter(([, item]) => Number.isInteger(item?.stars) && item.stars > 0 && item.stars <= 3)
+    .map(([lesson_id, item]) => ({ lesson_id, stars: item.stars }))
+}
+
+/** 合并云端进度：同一关取较大星星数；不认识的数据直接忽略 */
+export function mergeCloudProgress(
+  local: Record<string, LessonProgress>,
+  remote: unknown,
+  now = Date.now(),
+): Record<string, LessonProgress> {
+  const merged: Record<string, LessonProgress> = { ...local }
+  if (!Array.isArray(remote)) return merged
+  for (const raw of remote) {
+    if (!raw || typeof raw !== 'object') continue
+    const { lesson_id: lessonId, stars } = raw as { lesson_id?: unknown; stars?: unknown }
+    if (typeof lessonId !== 'string' || !lessonId) continue
+    if (!Number.isInteger(stars) || (stars as number) < 1 || (stars as number) > 3) continue
+    const previous = merged[lessonId]
+    if (!previous) {
+      merged[lessonId] = { stars: stars as number, learnedAt: now }
+    } else if ((stars as number) > (previous.stars ?? 0)) {
+      merged[lessonId] = { ...previous, stars: stars as number }
+    }
+  }
+  return merged
 }
 
 /** 学习进度存在 localStorage 里 */
@@ -28,11 +71,16 @@ export const progressStore = {
       stars: Math.max(stars, previous?.stars ?? 0),
       learnedAt: Date.now(),
     }
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data))
-    } catch {
-      // 隐私模式下写不进去，不影响这次使用
-    }
+    write(data)
+  },
+  /** 把云端进度并入本地（只增不减），返回合并后的完整进度 */
+  merge(remote: unknown): Record<string, LessonProgress> {
+    const merged = mergeCloudProgress(read(), remote)
+    write(merged)
+    return merged
+  },
+  toCloudItems(): CloudProgressItem[] {
+    return toCloudProgressItems(read())
   },
   clear(): void {
     try {
