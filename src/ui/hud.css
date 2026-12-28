@@ -2125,7 +2125,7 @@
 
 .ss-hw-box {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   border-radius: calc(22 * var(--k));
   background:
     radial-gradient(circle at 16% 22%, rgba(166, 122, 68, 0.09) 0 calc(1 * var(--k)), transparent calc(2 * var(--k))),
@@ -2205,17 +2205,24 @@
   animation: ss-dot-pulse 1.4s ease-in-out infinite;
 }
 
-.ss-write-hand {
+/* 写：小手跟着当前笔画的红色起笔点，而不是停在纸角 */
+.ss-hw-hand {
   position: absolute;
-  right: 0.5%;
-  bottom: 1%;
-  z-index: 3;
-  width: 24%;
-  height: auto;
+  z-index: 4;
   pointer-events: none;
   filter: drop-shadow(0 calc(4 * var(--k)) calc(5 * var(--k)) rgba(60, 30, 10, 0.28));
-  animation: ss-hand-tap 1.7s ease-in-out infinite;
-  transform-origin: 70% 80%;
+  transform-origin: 49% 7%;
+  animation: ss-hw-hand-tap 1.7s ease-in-out infinite;
+}
+
+@keyframes ss-hw-hand-tap {
+  0%,
+  100% {
+    transform: translate(-49%, -7%) translateY(calc(3 * var(--k))) scale(1);
+  }
+  50% {
+    transform: translate(-49%, -7%) translateY(calc(-5 * var(--k))) scale(1.04);
+  }
 }
 
 .ss-write-burst {
@@ -3539,16 +3546,6 @@
   }
 }
 
-@keyframes ss-hand-tap {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate(calc(-6 * var(--k)), calc(4 * var(--k))) rotate(-4deg) scale(1.04);
-  }
-}
-
 @keyframes ss-learn-slot-ready {
   0%,
   100% {
@@ -3866,7 +3863,7 @@
 .ss-water-listen-drop,
 .ss-play-apple svg,
 .ss-play-apple-ring,
-.ss-write-hand,
+.ss-hw-hand,
 .ss-hw-start-dot,
 .ss-ambient-beam--right,
 .ss-ambient-speck,

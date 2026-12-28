@@ -275,7 +275,7 @@
 }
 
 /* ---------------------------------------------------------------- 练：听音找字题面
-   中间放本字插图苹果，右下角一只点动的小手提示“点一下再听”，不再用喇叭抢画面 */
+   中间放本字插图苹果，小手贴在苹果右下角，提示“点一下再听” */
 
 .ss-apple-listen {
   position: relative;
@@ -283,8 +283,8 @@
 
 .ss-apple-listen-tap {
   position: absolute;
-  bottom: calc(2 * var(--k));
-  left: calc(100% + 2px);
+  top: 66%;
+  left: 66%;
   width: clamp(36px, calc(46 * var(--k)), 46px);
   height: auto;
   pointer-events: none;

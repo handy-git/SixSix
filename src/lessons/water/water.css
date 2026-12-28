@@ -159,11 +159,11 @@
   filter: drop-shadow(0 calc(10 * var(--k)) calc(12 * var(--k)) rgba(20, 70, 110, 0.28));
 }
 
-/* 瓶子旁的小手指：还没丢第一颗石子时提示把石子放到瓶子里 */
+/* 第一颗石子边的小手指：指尖落在石子上，提示从这里开始 */
 .ss-water-play-hint {
   position: absolute;
-  top: 55%;
-  left: 66%;
+  top: calc(62% - 3 * var(--k));
+  left: calc(36% - 24 * var(--k));
   z-index: 6;
   width: clamp(36px, calc(48 * var(--k)), 48px);
   pointer-events: none;
@@ -532,11 +532,12 @@
   animation-delay: 0.9s;
 }
 
-/* 点我小手放在水滴右下角，点着水滴（不用文字） */
+/* 点我小手贴在水滴右下角，指尖落在水滴上（不用文字） */
 .ss-water-listen .ss-water-listen-tap {
   right: auto;
-  bottom: calc(14 * var(--k));
-  left: calc(50% + 30 * var(--k));
+  bottom: auto;
+  left: 49%;
+  top: 57%;
 }
 
 @keyframes ss-water-ripple {

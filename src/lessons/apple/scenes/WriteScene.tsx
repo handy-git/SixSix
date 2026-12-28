@@ -86,7 +86,6 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
           <i className="ss-write-nail ss-write-nail--bl" aria-hidden />
           <i className="ss-write-nail ss-write-nail--br" aria-hidden />
           <HanziWriterCard lesson={lesson} stage={writeStage} driver={driver} />
-          {!done && <HandPointer className="ss-write-hand" size={110} />}
           {completed > 0 && (
             <span className="ss-write-burst" aria-hidden>
               <SparkleBurst key={completed} playKey={completed} count={done ? 14 : 9} />
