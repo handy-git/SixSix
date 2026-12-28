@@ -12,9 +12,8 @@ const LEVEL_LABEL: Record<SpeakLevelKind, string> = { char: '字', word: '词', 
 
 /**
  * 说（苹果字包）：苹 → 苹果 → 苹果红红的，甜甜的
- * 中间只有一个话筒，和输入法语音输入一样：按住说话、松手就完成判定。
- * 匹配成功撒礼花；没匹配上抖一下重新读；不显示文字副标题，也没有「我读好了」按钮。
- * 浏览器不支持语音识别时，按住松手也直接过这一级，不让孩子卡住。
+ * 中间只有一个话筒：手机点一下开始说，再点一下结束；键盘仍支持按住说话。
+ * 匹配成功撒礼花；没匹配上抖一下重新读；语音服务不可用时保留「我读好了」兜底。
  */
 export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
   const speakStage = asStage<SpeakState>(stage)
@@ -52,13 +51,13 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
   const pressedRef = useRef(false)
   const settledRef = useRef(false)
   const pendingRef = useRef<{ matched: boolean; transcript?: string; error?: string } | null>(null)
-  const lastTouchAt = useRef(0)
   // 本地按住状态：直接驱动话筒的按下效果，按住期间识别提前结束也不会让效果中断
   const [holding, setHolding] = useState(false)
   // 没匹配上 / 取消后，把这次识别到的字显示在狐狸气泡里，方便看孩子读成了什么
   const [heard, setHeard] = useState('')
   // 没听清或语音服务不可用时，狐狸气泡里的提示语
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => (supported ? '' : '这台手机暂不支持语音识别，请点“我读好了”继续'))
+  const [speechUnavailable, setSpeechUnavailable] = useState(!supported)
   const talk = useRef({ begin: () => undefined, end: () => undefined, cancel: () => undefined })
 
   const dispatchResult = (result: { matched: boolean; transcript?: string; error?: string } | null): void => {
@@ -66,25 +65,27 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
     settledRef.current = true
     pendingRef.current = null
     if (result === null) {
-      // 浏览器没有语音识别：按住松手直接算读完这一级
       setHeard('')
-      setNotice('')
-      driver.dispatch({ type: 'speakFallback' })
+      setSpeechUnavailable(true)
+      setNotice('这台手机暂不支持语音识别，请点“我读好了”继续')
+      driver.dispatch({ type: 'speakResult', matched: false })
       return
     }
     const transcript = result.transcript?.trim() ?? ''
     if (result.error) console.warn('[speak] speech recognition error:', result.error)
     if (isSpeechUnavailable(result.error)) {
-      // 网络、权限、麦克风等不可用：提示一句后直接放行，不让孩子卡在这一步
+      // 网络、权限、麦克风等不可用：回到当前级，给孩子明确的手动兜底
+      setSpeechUnavailable(true)
       setHeard(transcript)
       setNotice(
         result.error === 'not-allowed' || result.error === 'audio-capture'
-          ? '麦克风没打开，先往下读吧'
-          : '这里听不到声音，先往下读吧',
+          ? '麦克风没有打开，请允许权限后再试，或点“我读好了”'
+          : '手机没有返回语音结果，请再试一次，或点“我读好了”',
       )
-      driver.dispatch({ type: 'speakFallback' })
+      driver.dispatch({ type: 'speakResult', matched: false, transcript: transcript || undefined })
       return
     }
+    setSpeechUnavailable(false)
     setHeard(result.matched ? '' : transcript)
     setNotice(result.matched || transcript ? '' : '没听清，再读一次')
     driver.dispatch({ type: 'speakResult', matched: result.matched, transcript: transcript || undefined })
@@ -105,12 +106,19 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       pressedRef.current = true
       settledRef.current = false
       pendingRef.current = null
+      setSpeechUnavailable(false)
       setHolding(true)
       setHeard('')
       setNotice('')
       sfx.unlock()
       driver.dispatch({ type: 'speakStart' })
-      if (!supported) return
+      if (!supported) {
+        setHolding(false)
+        setSpeechUnavailable(true)
+        setNotice('这台手机暂不支持语音识别，请点“我读好了”继续')
+        driver.dispatch({ type: 'speakResult', matched: false })
+        return
+      }
       const targets = current?.accept ? [target, ...current.accept] : [target]
       handleRef.current = listenForCharacter(
         targets,
@@ -131,10 +139,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       if (!pressedRef.current) return
       pressedRef.current = false
       setHolding(false)
-      if (!supported) {
-        submitPending(true)
-        return
-      }
+      if (!supported) return
       if (pendingRef.current) {
         submitPending()
         return
@@ -154,6 +159,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       if (!settledRef.current) {
         settledRef.current = true
         setHeard(transcript)
+        setSpeechUnavailable(false)
         driver.dispatch({ type: 'speakResult', matched: false, transcript: transcript || undefined })
       }
     },
@@ -169,53 +175,15 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       pendingRef.current = null
       setHolding(false)
       setHeard('')
+      setSpeechUnavailable(!supported)
     }
   }, [level])
 
-  // 按住说话：原生 touch + mouse（iPad / Safari 最稳），松手即完成
+  // 页面失焦时取消识别，避免切到权限提示或其他应用后继续占用麦克风
   useEffect(() => {
-    const btn = micRef.current
-    if (!btn || levelDone) return
-    const onTouchStart = (event: TouchEvent): void => {
-      lastTouchAt.current = Date.now()
-      if (event.touches.length !== 1) return
-      if (event.cancelable) event.preventDefault()
-      talk.current.begin()
-    }
-    const onTouchEnd = (event: TouchEvent): void => {
-      lastTouchAt.current = Date.now()
-      if (event.cancelable) event.preventDefault()
-      talk.current.end()
-    }
-    const onTouchCancel = (): void => {
-      lastTouchAt.current = Date.now()
-      talk.current.cancel()
-    }
-    const onMouseDown = (event: MouseEvent): void => {
-      if (Date.now() - lastTouchAt.current < 800 || event.button !== 0) return
-      event.preventDefault()
-      talk.current.begin()
-    }
-    btn.addEventListener('touchstart', onTouchStart, { passive: false })
-    btn.addEventListener('touchend', onTouchEnd)
-    btn.addEventListener('touchcancel', onTouchCancel)
-    btn.addEventListener('mousedown', onMouseDown)
-    return () => {
-      btn.removeEventListener('touchstart', onTouchStart)
-      btn.removeEventListener('touchend', onTouchEnd)
-      btn.removeEventListener('touchcancel', onTouchCancel)
-      btn.removeEventListener('mousedown', onMouseDown)
-    }
-  }, [levelDone])
-
-  // 鼠标在按钮外面松开也算松手；窗口失焦就取消本次按住
-  useEffect(() => {
-    const onMouseUp = (): void => talk.current.end()
     const onBlur = (): void => talk.current.cancel()
-    window.addEventListener('mouseup', onMouseUp)
     window.addEventListener('blur', onBlur)
     return () => {
-      window.removeEventListener('mouseup', onMouseUp)
       window.removeEventListener('blur', onBlur)
     }
   }, [])
@@ -279,7 +247,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
             <i key={i} />
           ))}
         </span>
-        <div className="ss-speak-controls">
+        <div className="ss-speak-controls" data-fallback={speechUnavailable ? 'true' : 'false'}>
           {levelDone ? (
             <span className="ss-speak-pass" aria-hidden>
               <CheckGlyph size={50} />
@@ -291,8 +259,14 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
                 type="button"
                 className="ss-orange-btn ss-speak-mic"
                 data-listening={holding ? 'true' : 'false'}
-                aria-label={holding ? `正在听你读：${target}` : `按住话筒读「${target}」，松手完成`}
+                aria-label={holding ? `正在听你读：${target}，点一下结束` : `点话筒开始读「${target}」，读完再点一下`}
                 onContextMenu={(event) => event.preventDefault()}
+                onClick={(event) => {
+                  // 键盘 Enter / Space 由下面的 keydown / keyup 处理，避免 click 再开一遍识别。
+                  if (event.detail === 0) return
+                  if (holding) talk.current.end()
+                  else talk.current.begin()
+                }}
                 onKeyDown={(event) => {
                   if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
                     event.preventDefault()
@@ -309,8 +283,23 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
               >
                 <MicGlyph size={56} />
               </button>
-              {!holding && <HandPointer className="ss-speak-mic-hint" size={44} />}
+              {!holding && !speechUnavailable && <HandPointer className="ss-speak-mic-hint" size={44} />}
             </div>
+          )}
+          {speechUnavailable && (
+            <button
+              type="button"
+              className="ss-pill-btn ss-speak-fallback"
+              onClick={() => {
+                setSpeechUnavailable(false)
+                setNotice('')
+                setHeard('')
+                driver.dispatch({ type: 'speakFallback' })
+              }}
+            >
+              <CheckGlyph size={22} />
+              <span>我读好了</span>
+            </button>
           )}
         </div>
 
@@ -334,7 +323,9 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
             ? `正在听你读「${target}」`
             : heard
               ? `听到「${heard}」，再读一次「${target}」`
-              : `按住话筒读「${target}」，松手完成`}
+              : speechUnavailable
+                ? '语音识别不可用，可以点“我读好了”继续'
+                : `点话筒开始读「${target}」，读完再点一下`}
       </span>
     </>
   )

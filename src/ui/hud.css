@@ -2479,7 +2479,13 @@
   margin-top: calc(4 * var(--k));
 }
 
-/* 说：中间只有一颗话筒，按住说话、松手完成 */
+.ss-speak-controls[data-fallback='true'] {
+  height: auto;
+  flex-direction: column;
+  gap: calc(8 * var(--k));
+}
+
+/* 说：手机点一下开始、再点一下结束，键盘仍可按住说话 */
 .ss-speak-mic-wrap {
   position: relative;
   display: grid;
@@ -2569,6 +2575,21 @@
   pointer-events: none;
   filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(80, 40, 10, 0.28));
   animation: ss-listen-tap 1.3s ease-in-out infinite;
+}
+
+.ss-speak-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--k));
+  min-height: 48px;
+  height: clamp(48px, calc(58 * var(--k)), 58px);
+  padding: 0 calc(22 * var(--k));
+  color: #5a3d24;
+  font-size: max(16px, calc(25 * var(--k)));
+}
+
+.ss-speak-fallback svg {
+  flex: 0 0 auto;
 }
 
 .ss-pill-btn {
