@@ -56,6 +56,8 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
   const lastTouchAt = useRef(0)
   // 本地按住状态：直接驱动话筒的按下效果，按住期间识别提前结束也不会让效果中断
   const [holding, setHolding] = useState(false)
+  // 没匹配上 / 取消后，把这次识别到的字显示在狐狸气泡里，方便看孩子读成了什么
+  const [heard, setHeard] = useState('')
   const talk = useRef({ begin: () => undefined, end: () => undefined, cancel: () => undefined })
 
   const dispatchResult = (result: { matched: boolean; transcript?: string } | null): void => {
@@ -64,10 +66,13 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
     pendingRef.current = null
     if (result === null) {
       // 浏览器没有语音识别：按住松手直接算读完这一级
+      setHeard('')
       driver.dispatch({ type: 'speakFallback' })
       return
     }
-    driver.dispatch({ type: 'speakResult', matched: result.matched, transcript: result.transcript || undefined })
+    const transcript = result.transcript?.trim() ?? ''
+    setHeard(result.matched ? '' : transcript)
+    driver.dispatch({ type: 'speakResult', matched: result.matched, transcript: transcript || undefined })
   }
 
   const submitPending = (fallback = false): void => {
@@ -86,6 +91,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       settledRef.current = false
       pendingRef.current = null
       setHolding(true)
+      setHeard('')
       sfx.unlock()
       driver.dispatch({ type: 'speakStart' })
       if (!supported) return
@@ -122,10 +128,13 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       const handle = handleRef.current
       handleRef.current = null
       handle?.cancel()
+      // 取消时如果已经识别出一部分字，也显示在狐狸气泡里
+      const transcript = pendingRef.current?.transcript?.trim() ?? ''
       pendingRef.current = null
       if (!settledRef.current) {
         settledRef.current = true
-        driver.dispatch({ type: 'speakResult', matched: false })
+        setHeard(transcript)
+        driver.dispatch({ type: 'speakResult', matched: false, transcript: transcript || undefined })
       }
     },
   }
@@ -139,6 +148,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       settledRef.current = false
       pendingRef.current = null
       setHolding(false)
+      setHeard('')
     }
   }, [level])
 
@@ -196,7 +206,9 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       : '三级都读完啦！'
     : holding
       ? `正在听你读「${target}」`
-      : (current?.line ?? '')
+      : heard
+        ? `听到「${heard}」`
+        : (current?.line ?? '')
 
   return (
     <>
@@ -298,7 +310,9 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
           ? `读完了：${target}`
           : holding
             ? `正在听你读「${target}」`
-            : `按住话筒读「${target}」，松手完成`}
+            : heard
+              ? `听到「${heard}」，再读一次「${target}」`
+              : `按住话筒读「${target}」，松手完成`}
       </span>
     </>
   )
