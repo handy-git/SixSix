@@ -38,44 +38,15 @@
 
 .ss-play-apple-ring {
   position: absolute;
-  inset: -40%;
-  border: calc(7 * var(--k)) solid #ffe45c;
+  inset: -9%;
+  border: calc(6 * var(--k)) solid #ffe45c;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 246, 168, 0.55) 0%, rgba(255, 225, 77, 0.28) 52%, rgba(255, 225, 77, 0) 72%);
+  background: radial-gradient(circle, rgba(255, 246, 168, 0.5) 0%, rgba(255, 225, 77, 0.22) 55%, rgba(255, 225, 77, 0) 74%);
   box-shadow:
-    0 0 calc(24 * var(--k)) calc(6 * var(--k)) rgba(255, 228, 92, 0.9),
-    inset 0 0 calc(18 * var(--k)) rgba(255, 240, 150, 0.85);
+    0 0 calc(14 * var(--k)) calc(3 * var(--k)) rgba(255, 228, 92, 0.85),
+    inset 0 0 calc(12 * var(--k)) rgba(255, 240, 150, 0.8);
   pointer-events: none;
   animation: ss-ring-pulse 1.6s ease-in-out infinite;
-}
-
-/* 苹果上的「苹」字贴纸：玩环节反复看见这个字 */
-.ss-play-apple-char {
-  position: absolute;
-  top: 55%;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 46%;
-  aspect-ratio: 1;
-  border: calc(3 * var(--k)) solid #f0c987;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 30%, #fffdf2, #ffefc8 78%);
-  box-shadow:
-    inset 0 calc(-2 * var(--k)) 0 rgba(180, 120, 60, 0.18),
-    0 1px 2px rgba(90, 30, 10, 0.25);
-  color: #c2291f;
-  font-family: var(--font-kai);
-  font-size: max(18px, calc(34 * var(--k)));
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-  transform: translate(-50%, -50%) rotate(-4deg);
-}
-
-.ss-play-apple[data-big='true'] .ss-play-apple-char {
-  top: 57%;
-  font-size: max(22px, calc(44 * var(--k)));
 }
 
 .ss-play-scene {

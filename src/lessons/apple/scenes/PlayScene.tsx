@@ -101,14 +101,11 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
             data-collected={isCollected ? 'true' : 'false'}
             data-next={nextIndex === i ? 'true' : 'false'}
             style={{ left: apple.left, top: apple.top, '--float-delay': `${i * -0.8}s` } as CSSProperties}
-            aria-label={`带「${lesson.content.char}」字的苹果 ${i + 1}`}
+            aria-label={`第 ${i + 1} 个苹果`}
             onClick={(e) => pick(i, e)}
           >
             {nextIndex === i && <span className="ss-play-apple-ring" aria-hidden />}
             <Apple />
-            <span className="ss-play-apple-char" aria-hidden>
-              {lesson.content.char}
-            </span>
           </button>
         )
       })}
