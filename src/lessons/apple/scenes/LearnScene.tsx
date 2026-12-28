@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
-} from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
 import { ReplaySpeakerIcon } from '@/art/icons'
@@ -43,7 +36,7 @@ function computeLayout(count: number, width: number, height: number): PuzzleLayo
   const gap = Math.round(Math.max(8, 12 * k))
   const total = count * size + (count - 1) * gap
   const rowCx = width * 0.565
-  const rowCy = Math.max(height * 0.2, 56)
+  const rowCy = Math.max(height * 0.24, 68)
   const slots = Array.from({ length: count }, (_, i) => ({
     x: rowCx - total / 2 + size / 2 + i * (size + gap),
     y: rowCy,
@@ -141,74 +134,144 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
     return best
   }
 
-  const tryDrop = (tile: number, slot: number): void => {
-    if (usedTiles.includes(tile) || filled[slot]) return
-    const ch = sentenceChars[tile]
-    if (ch === undefined) return
-    if (sentenceChars[slot] === ch) {
-      setUsedTiles((prev) => (prev.includes(tile) ? prev : [...prev, tile]))
-    }
-    setSelected(null)
-    driver.dispatch({ type: 'learnDrop', slot, char: ch })
-  }
-
-  // 拖拽期间在 window 上监听移动/松手：不依赖 setPointerCapture，鼠标、触屏、Safari 都稳
+  /**
+   * 拖拽统一走原生 Touch Events（iPad / Safari 最稳）和 Mouse Events（桌面），
+   * 不用 Pointer Events 也不依赖 setPointerCapture。轻点字块再点虚位同样能放置。
+   */
   useEffect(() => {
     if (!inPuzzle) return
-    const onMove = (event: PointerEvent): void => {
+    const el = puzzleRef.current
+    if (!el) return
+    let lastTouchAt = 0
+
+    const tileIndexFrom = (target: EventTarget | null): number | null => {
+      const box = (target as Element | null)?.closest?.('.ss-learn-tile') as HTMLElement | null
+      const idx = box ? Number(box.getAttribute('data-tile')) : NaN
+      return Number.isInteger(idx) ? idx : null
+    }
+    const slotIndexFrom = (target: EventTarget | null): number | null => {
+      const box = (target as Element | null)?.closest?.('.ss-learn-slot') as HTMLElement | null
+      const idx = box ? Number(box.getAttribute('data-slot')) : NaN
+      return Number.isInteger(idx) ? idx : null
+    }
+    const drop = (tile: number, slot: number): void => {
+      if (!canDrag || usedTiles.includes(tile) || filled[slot]) return
+      const ch = sentenceChars[tile]
+      if (ch === undefined) return
+      if (sentenceChars[slot] === ch) {
+        setUsedTiles((prev) => (prev.includes(tile) ? prev : [...prev, tile]))
+      }
+      setSelected(null)
+      driver.dispatch({ type: 'learnDrop', slot, char: ch })
+    }
+    const begin = (tile: number, x: number, y: number): void => {
+      if (!canDrag || !layout || usedTiles.includes(tile)) return
+      sfx.unlock()
+      dragRef.current = { tile, startX: x, startY: y, rect: el.getBoundingClientRect(), moved: false }
+    }
+    const move = (x: number, y: number): void => {
       const info = dragRef.current
       if (!info) return
-      const dx = event.clientX - info.startX
-      const dy = event.clientY - info.startY
+      const dx = x - info.startX
+      const dy = y - info.startY
       if (!info.moved) {
         if (Math.hypot(dx, dy) < 8) return
         info.moved = true
       }
-      event.preventDefault()
-      setDrag({ tile: info.tile, dx, dy, over: findSlotAt(event.clientX, event.clientY, info.rect) })
+      setDrag({ tile: info.tile, dx, dy, over: findSlotAt(x, y, info.rect) })
     }
-    const onUp = (event: PointerEvent): void => {
+    const finish = (x: number, y: number, cancelled: boolean): void => {
       const info = dragRef.current
       if (!info) return
       dragRef.current = null
       setDrag(null)
+      if (cancelled) return
       if (!info.moved) {
-        // 没有拖动就当成轻点：选中字块，再点虚位也能放进去
+        // 没有拖动：当成轻点选中，再点虚位也能放进去
         sfx.play('tap')
         setSelected((cur) => (cur === info.tile ? null : info.tile))
         return
       }
-      const slot = findSlotAt(event.clientX, event.clientY, info.rect)
-      if (slot !== null) tryDrop(info.tile, slot)
+      const slot = findSlotAt(x, y, info.rect)
+      if (slot !== null) drop(info.tile, slot)
     }
-    const onCancel = (): void => {
-      dragRef.current = null
-      setDrag(null)
-    }
-    window.addEventListener('pointermove', onMove, { passive: false })
-    window.addEventListener('pointerup', onUp)
-    window.addEventListener('pointercancel', onCancel)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onUp)
-      window.removeEventListener('pointercancel', onCancel)
-    }
-  }, [inPuzzle, layout, filled, usedTiles, sentenceChars, driver])
 
-  const startDrag = (tile: number, event: ReactPointerEvent<HTMLButtonElement>): void => {
-    if (!canDrag || !layout || !puzzleRef.current) return
-    if (usedTiles.includes(tile)) return
-    if (event.pointerType === 'mouse' && event.button !== 0) return
-    event.preventDefault()
-    sfx.unlock()
-    dragRef.current = {
-      tile,
-      startX: event.clientX,
-      startY: event.clientY,
-      rect: puzzleRef.current.getBoundingClientRect(),
-      moved: false,
+    const onTouchStart = (event: TouchEvent): void => {
+      lastTouchAt = Date.now()
+      const slot = slotIndexFrom(event.target)
+      if (slot !== null) {
+        if (selected !== null && canDrag) {
+          if (event.cancelable) event.preventDefault()
+          drop(selected, slot)
+        }
+        return
+      }
+      if (event.touches.length !== 1) return
+      const tile = tileIndexFrom(event.target)
+      if (tile === null) return
+      // 阻止页面滚动和长按选字，否则拖动会被系统手势吃掉
+      if (event.cancelable) event.preventDefault()
+      const touch = event.touches[0]!
+      begin(tile, touch.clientX, touch.clientY)
     }
-  }
+    const onTouchMove = (event: TouchEvent): void => {
+      if (!dragRef.current) return
+      if (event.cancelable) event.preventDefault()
+      const touch = event.touches[0]
+      if (touch) move(touch.clientX, touch.clientY)
+    }
+    const onTouchEnd = (event: TouchEvent): void => {
+      lastTouchAt = Date.now()
+      if (!dragRef.current) return
+      const touch = event.changedTouches[0]
+      finish(touch ? touch.clientX : 0, touch ? touch.clientY : 0, false)
+    }
+    const onTouchCancel = (): void => {
+      lastTouchAt = Date.now()
+      finish(0, 0, true)
+    }
+
+    const onMouseDown = (event: MouseEvent): void => {
+      if (Date.now() - lastTouchAt < 800 || event.button !== 0) return
+      const slot = slotIndexFrom(event.target)
+      if (slot !== null) {
+        if (selected !== null && canDrag) {
+          event.preventDefault()
+          drop(selected, slot)
+        }
+        return
+      }
+      const tile = tileIndexFrom(event.target)
+      if (tile === null) return
+      event.preventDefault()
+      begin(tile, event.clientX, event.clientY)
+    }
+    const onMouseMove = (event: MouseEvent): void => {
+      if (Date.now() - lastTouchAt < 800) return
+      move(event.clientX, event.clientY)
+    }
+    const onMouseUp = (event: MouseEvent): void => {
+      if (Date.now() - lastTouchAt < 800) return
+      finish(event.clientX, event.clientY, false)
+    }
+
+    el.addEventListener('touchstart', onTouchStart, { passive: false })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd)
+    el.addEventListener('touchcancel', onTouchCancel)
+    el.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('mousemove', onMouseMove)
+    window.addEventListener('mouseup', onMouseUp)
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchCancel)
+      el.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('mouseup', onMouseUp)
+    }
+  }, [inPuzzle, layout, filled, usedTiles, sentenceChars, driver, canDrag, selected])
 
   const bubbleText =
     phase === 'writing'
@@ -271,6 +334,7 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
                   <div
                     key={wrongSlot === slot ? `slot-${slot}-w${wrongTick}` : `slot-${slot}`}
                     className="ss-learn-slot"
+                    data-slot={slot}
                     data-filled={filledSlot ? 'true' : 'false'}
                     data-wrong={wrongSlot === slot ? 'true' : 'false'}
                     data-ready={selected !== null && !filledSlot && canDrag ? 'true' : 'false'}
@@ -279,9 +343,6 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
                       top: layout.slots[slot]!.y,
                       width: layout.size,
                       height: layout.size,
-                    }}
-                    onClick={() => {
-                      if (selected !== null && canDrag) tryDrop(selected, slot)
                     }}
                   >
                     <span className="ss-learn-slot-char">{ch}</span>
@@ -317,13 +378,13 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
                     type="button"
                     className="ss-learn-tile"
                     style={style}
+                    data-tile={tile}
                     data-dragging={dragging ? 'true' : 'false'}
                     data-selected={isSelected ? 'true' : 'false'}
                     data-over={dragging && drag?.over != null ? 'true' : 'false'}
                     disabled={!canDrag}
                     aria-label={`字块「${ch}」，拖到句子里或点一下再点虚位`}
                     aria-pressed={isSelected}
-                    onPointerDown={(e) => startDrag(tile, e)}
                     onClick={(e) => {
                       // 键盘回车/空格触发的 click detail 为 0，用同一个选中逻辑兜底
                       if (e.detail === 0 && canDrag) setSelected((cur) => (cur === tile ? null : tile))

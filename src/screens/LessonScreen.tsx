@@ -6,11 +6,11 @@ import { useLessonRuntime, useLessonSnapshot } from '@/lesson/LessonRuntime'
 import { useAppStore } from '@/store/useAppStore'
 import { ExitModal } from '@/ui/Hud'
 import { StageShell } from '@/ui/StageShell'
-import { StepPlaque, StepTrail, STEP_META } from '@/ui/StepTrail'
+import { StepProgress, STEP_LABELS } from '@/ui/StepProgress'
 
 /**
- * 五步学习与结算：公共课程壳负责背景、暂停、五步进度条（玩→认→练→写→说）和渲染字包提供的场景。
- * 每一步都在左上角亮出「第 N 步 · 字」，右侧五步小路同步点亮。
+ * 五步学习与结算：公共课程壳负责背景、暂停、左上角聚合的步骤条（玩 认 练 写 说）和渲染字包提供的场景。
+ * 进行到哪一步，左上角的那颗小圆牌就亮起来；不显示「第 N 步」字样。
  */
 export function LessonScreen() {
   const { lesson, driver } = useLessonRuntime()
@@ -30,21 +30,18 @@ export function LessonScreen() {
       hud={
         <>
           {!isResult && (
-            <>
-              <button
-                type="button"
-                className="ss-round-btn ss-pause-btn"
-                aria-label="暂停并退出"
-                onClick={() => setConfirmExit(true)}
-              >
-                <PauseGlyph size={38} />
-              </button>
-              <StepPlaque step={stage.type} index={stepIndex} />
-            </>
+            <button
+              type="button"
+              className="ss-round-btn ss-pause-btn"
+              aria-label="暂停并退出"
+              onClick={() => setConfirmExit(true)}
+            >
+              <PauseGlyph size={38} />
+            </button>
           )}
-          <StepTrail current={stepIndex} />
+          <StepProgress current={stepIndex} afterPause={!isResult} />
           <span className="ss-sr-only" aria-live="polite">
-            {isResult ? '五步全部完成' : `第 ${stepIndex + 1} 步，共 5 步：${STEP_META[stage.type].label}`}
+            {isResult ? '全部学完啦' : `当前步骤：${STEP_LABELS[stage.type]}`}
           </span>
         </>
       }

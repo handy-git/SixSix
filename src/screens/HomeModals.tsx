@@ -101,7 +101,7 @@ export function SettingsModal({ open, onClose, onOpenReport }: SettingsModalProp
           学习报告
         </Button>
       </div>
-      <p className="ss-modal-note">课程按玩、认、练、写、说五步进行；说的环节不支持语音识别时可点“我读好了”继续</p>
+      <p className="ss-modal-note">课程按 玩 → 认 → 练 → 写 → 说 进行；说的环节不支持语音识别时可点“我读好了”继续</p>
     </Modal>
   )
 }
