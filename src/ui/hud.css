@@ -1458,12 +1458,12 @@
 }
 
 .ss-practice-card {
-  top: 10.5%;
+  top: 17.4%;
   left: 54.5%;
   justify-content: center;
-  gap: calc(10 * var(--k));
+  gap: calc(18 * var(--k));
   width: calc(560 * var(--k));
-  height: calc(620 * var(--k));
+  height: calc(470 * var(--k));
   padding: calc(20 * var(--k)) calc(28 * var(--k)) calc(24 * var(--k));
   transform: translateX(-50%);
 }
@@ -1671,8 +1671,8 @@
 
 .ss-practice-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(12 * var(--k));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(10 * var(--k));
   width: 100%;
 }
 
@@ -1682,17 +1682,17 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: calc(118 * var(--k));
+  height: calc(104 * var(--k));
   padding: 0;
   border: calc(5 * var(--k)) solid #d9c8b0;
-  border-radius: calc(26 * var(--k));
+  border-radius: calc(24 * var(--k));
   background: linear-gradient(180deg, #fffdf8 0%, #fbf1de 100%);
   box-shadow:
     inset 0 calc(-4 * var(--k)) 0 rgba(170, 130, 80, 0.15),
     0 calc(5 * var(--k)) 0 #e3d2bb;
   color: #3f2c1e;
   font-family: var(--font-kai);
-  font-size: calc(64 * var(--k));
+  font-size: calc(58 * var(--k));
   font-weight: 700;
   cursor: pointer;
   transition: transform 120ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
