@@ -84,6 +84,13 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       driver.dispatch({ type: 'speakResult', matched: false, transcript: transcript || undefined })
       return
     }
+    if (result.error === 'no-speech' && !transcript) {
+      setSpeechUnavailable(true)
+      setHeard('')
+      setNotice('没有听到声音，请检查麦克风后再试，或点“我读好了”')
+      driver.dispatch({ type: 'speakResult', matched: false })
+      return
+    }
     setSpeechUnavailable(false)
     setHeard(result.matched ? '' : transcript)
     setNotice(result.matched || transcript ? '' : '没听清，再读一次')

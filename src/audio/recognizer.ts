@@ -132,7 +132,6 @@ export function listenForCharacter(
   let stopTimer = 0
   let restartTimer = 0
   let graceTimer = 0
-  let restarts = 0
   let sessionSeq = 0
 
   const clearTimers = (): void => {
@@ -168,16 +167,11 @@ export function listenForCharacter(
 
   const scheduleRestart = (): void => {
     if (settled || cancelled || released) return
-    restarts += 1
-    if (restarts > 4) {
-      finish(outcome('no-speech'))
-      return
-    }
     if (restartTimer) return
     restartTimer = window.setTimeout(() => {
       restartTimer = 0
       startSession()
-    }, 60)
+    }, 140)
   }
 
   const startSession = (): void => {
@@ -192,7 +186,8 @@ export function listenForCharacter(
     }
     recognition = rec
     rec.lang = 'zh-CN'
-    rec.continuous = hold
+    // 移动端对 continuous=true 的实现不一致，单次会话结束后手动续听更稳定。
+    rec.continuous = false
     // 打开中间结果：既能在按住期间尽早拿到文字，也方便收尾时按已有内容兜底
     rec.interimResults = true
     rec.maxAlternatives = 3

@@ -115,9 +115,10 @@ describe('按住说话识别流程', () => {
     const outcomes: RecognitionOutcome[] = []
     const handle = listenForCharacter('苹果', (outcome) => outcomes.push(outcome), { hold: true })
     const first = FakeRecognition.instances[0]!
+    expect(first.continuous).toBe(false)
     first.emitResult('苹')
     first.end()
-    await wait(120)
+    await wait(220)
     expect(FakeRecognition.instances).toHaveLength(2)
     const second = FakeRecognition.instances[1]!
     second.emitResult('果')
@@ -133,6 +134,20 @@ describe('按住说话识别流程', () => {
     const handle = listenForCharacter('水', (outcome) => outcomes.push(outcome), { hold: true })
     handle.stop()
     FakeRecognition.instances[0]!.emitError('no-speech')
+    await wait(20)
+    expect(outcomes).toEqual([{ matched: false, transcript: '', error: 'no-speech' }])
+  })
+
+  it('按住时 no-speech 会继续续听，直到孩子松手', async () => {
+    installFakeSpeech()
+    const outcomes: RecognitionOutcome[] = []
+    const handle = listenForCharacter('水', (outcome) => outcomes.push(outcome), { hold: true })
+    FakeRecognition.instances[0]!.emitError('no-speech')
+    await wait(220)
+    expect(FakeRecognition.instances).toHaveLength(2)
+    expect(outcomes).toEqual([])
+    handle.stop()
+    FakeRecognition.instances[1]!.emitError('no-speech')
     await wait(20)
     expect(outcomes).toEqual([{ matched: false, transcript: '', error: 'no-speech' }])
   })
