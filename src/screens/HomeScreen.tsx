@@ -103,27 +103,29 @@ export function HomeScreen() {
           <span className="ss-home-fox-shadow" aria-hidden />
           <Fox pose="wave" className="ss-home-fox" />
 
-          <div className="ss-bubble ss-home-bubble">
-            <p>
-              和我一起
-              <br />
-              在森林里学习汉字吧！
-            </p>
-            <PawGlyph size={34} className="ss-home-paw" />
-          </div>
+          <div className="ss-home-cta">
+            <div className="ss-bubble ss-home-bubble">
+              <p>
+                和我一起
+                <br />
+                在森林里学习汉字吧！
+              </p>
+              <PawGlyph size={34} className="ss-home-paw" />
+            </div>
 
-          <button
-            type="button"
-            className="ss-start-btn"
-            aria-label="开始冒险"
-            onClick={() => {
-              sfx.unlock()
-              sfx.play('pop')
-              openMap()
-            }}
-          >
-            <StartButtonArt />
-          </button>
+            <button
+              type="button"
+              className="ss-start-btn"
+              aria-label="开始冒险"
+              onClick={() => {
+                sfx.unlock()
+                sfx.play('pop')
+                openMap()
+              }}
+            >
+              <StartButtonArt />
+            </button>
+          </div>
           <GlowStar className="ss-home-sparkle ss-home-sparkle--a" size={32} />
           <GlowStar className="ss-home-sparkle ss-home-sparkle--b" size={22} />
       </div>

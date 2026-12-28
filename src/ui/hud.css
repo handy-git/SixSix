@@ -516,10 +516,22 @@
   filter: blur(calc(5 * var(--k)));
 }
 
-.ss-home-bubble {
-  top: 34.5%;
+/* 狐狸的话 + 开始冒险按钮：上下居中对齐成一列 */
+.ss-home-cta {
+  position: absolute;
+  top: 33.5%;
   left: 52.5%;
-  max-width: calc(470 * var(--k));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(38 * var(--k));
+  width: calc(470 * var(--k));
+}
+
+.ss-home-bubble {
+  position: relative;
+  max-width: 100%;
   padding: calc(22 * var(--k)) calc(30 * var(--k)) calc(22 * var(--k)) calc(30 * var(--k));
   border-radius: calc(34 * var(--k));
 }
@@ -547,9 +559,7 @@
 }
 
 .ss-start-btn {
-  position: absolute;
-  right: 9%;
-  bottom: 11%;
+  position: relative;
   z-index: 6;
   width: calc(268 * var(--k));
   padding: 0;
@@ -609,13 +619,13 @@
 }
 
 .ss-home-sparkle--a {
-  right: 20.5%;
-  bottom: 30%;
+  right: 14.5%;
+  bottom: 34%;
 }
 
 .ss-home-sparkle--b {
-  right: 5.8%;
-  bottom: 24%;
+  bottom: 21%;
+  left: 57.5%;
   animation-delay: 0.8s;
 }
 
