@@ -18,15 +18,6 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
       <div
         className="ss-card ss-learn-card"
         data-ready={canAdvance ? 'true' : 'false'}
-        role="button"
-        tabIndex={0}
-        aria-label={`认识汉字${lesson.content.char}，${lesson.content.pinyin}，${word}${canAdvance ? '，点一下继续' : ''}`}
-        onClick={() => {
-          if (canAdvance) driver.dispatch({ type: 'next' })
-        }}
-        onKeyDown={(e) => {
-          if (canAdvance && (e.key === 'Enter' || e.key === ' ')) driver.dispatch({ type: 'next' })
-        }}
       >
         <button
           type="button"
@@ -41,15 +32,23 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
           <SpeakerIcon size={40} />
         </button>
 
-        <div className="ss-learn-pinyin">{lesson.content.pinyin}</div>
-        <HanziDemo lesson={lesson} playing={phase !== 'assembling'} />
+        <button
+          type="button"
+          className="ss-learn-card-main"
+          disabled={!canAdvance}
+          aria-label={`认识汉字${lesson.content.char}，${lesson.content.pinyin}，${word}${canAdvance ? '，点一下继续' : ''}`}
+          onClick={() => driver.dispatch({ type: 'next' })}
+        >
+          <div className="ss-learn-pinyin">{lesson.content.pinyin}</div>
+          <HanziDemo lesson={lesson} playing={phase !== 'assembling'} />
 
-        <div className="ss-learn-word-row">
-          <Apple className="ss-learn-apple" detailed={false} />
-          <span className="ss-learn-word">{word}</span>
-        </div>
+          <div className="ss-learn-word-row">
+            <Apple className="ss-learn-apple" detailed={false} />
+            <span className="ss-learn-word">{word}</span>
+          </div>
 
-        {canAdvance && <span className="ss-learn-next">点一下继续</span>}
+          {canAdvance && <span className="ss-learn-next">点一下继续</span>}
+        </button>
       </div>
 
       <Fox pose="wave" className="ss-lesson-fox ss-learn-fox" />

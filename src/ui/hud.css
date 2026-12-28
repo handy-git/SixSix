@@ -1100,8 +1100,34 @@
   width: calc(540 * var(--k));
   height: calc(620 * var(--k));
   padding: calc(24 * var(--k)) calc(26 * var(--k)) calc(18 * var(--k));
-  cursor: pointer;
   transform: translateX(-50%);
+}
+
+.ss-learn-card-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--k));
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+
+.ss-learn-card-main:not(:disabled) {
+  cursor: pointer;
+}
+
+.ss-learn-card-main:disabled {
+  opacity: 1;
 }
 
 .ss-learn-card::before {
@@ -3177,6 +3203,11 @@
 .ss-ambient-speck,
 .ss-ambient-leaf {
   opacity: 0.4;
+}
+
+.ss-learn-card[data-ready='true'],
+.ss-learn-card[data-ready='true'] .ss-learn-demo {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

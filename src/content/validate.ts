@@ -83,7 +83,27 @@ export function assertLesson(value: unknown): LessonContent {
     return type as LessonContent['stages'][number]
   })
 
+  if (stages.length !== STAGE_TYPES.length || stages.some((stage, index) => stage !== STAGE_TYPES[index])) {
+    throw new ContentError(`lesson.stages 必须固定为 ${STAGE_TYPES.join(' → ')}`)
+  }
+
   const strokeNames = write.strokeNames == null ? undefined : assertWordsLike(write.strokeNames, 'lesson.write.strokeNames')
+
+  if (play.apples != null && play.apples > 3) {
+    throw new ContentError('lesson.play.apples 目前最多支持 3 个苹果')
+  }
+
+  const distractors = (list(practice.distractors, 'lesson.practice.distractors') as unknown[]).map((d, i) => {
+    const c = str(d, `lesson.practice.distractors[${i}]`)
+    if (c === char) throw new ContentError(`lesson.practice.distractors[${i}] 不能是目标字本身`)
+    return c
+  })
+  if (new Set(distractors).size !== distractors.length) {
+    throw new ContentError('lesson.practice.distractors 不能有重复汉字')
+  }
+  if (practice.perRound > distractors.length + 1) {
+    throw new ContentError('lesson.practice.perRound 不能超过干扰字数量加目标字')
+  }
 
   return {
     id: str(lesson.id, 'lesson.id'),
@@ -109,11 +129,7 @@ export function assertLesson(value: unknown): LessonContent {
       speech: str(practice.speech, 'lesson.practice.speech'),
       rounds: int(practice.rounds, 'lesson.practice.rounds'),
       perRound: int(practice.perRound, 'lesson.practice.perRound'),
-      distractors: (list(practice.distractors, 'lesson.practice.distractors') as unknown[]).map((d, i) => {
-        const c = str(d, `lesson.practice.distractors[${i}]`)
-        if (c === char) throw new ContentError(`lesson.practice.distractors[${i}] 不能是目标字本身`)
-        return c
-      }),
+      distractors,
     },
     write: {
       line: str(write.line, 'lesson.write.line'),

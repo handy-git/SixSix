@@ -39,6 +39,18 @@ describe('内容校验', () => {
     expect(() => assertLesson(lesson)).toThrow('magic')
   })
 
+  it('环节顺序必须固定为玩认练写说结算', () => {
+    const lesson = clone(lessonJson)
+    lesson.stages = ['learn', 'play', 'practice', 'write', 'speak', 'result'] as typeof lesson.stages
+    expect(() => assertLesson(lesson)).toThrow('必须固定为')
+  })
+
+  it('练习每轮选项数量不能超过可用汉字数量', () => {
+    const lesson = clone(lessonJson)
+    lesson.practice.perRound = 5
+    expect(() => assertLesson(lesson)).toThrow('perRound')
+  })
+
   it('轮廓和骨架线数量不一致时报错', () => {
     const hanzi = clone(hanziPing)
     hanzi.medians.pop()
