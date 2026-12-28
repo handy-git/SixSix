@@ -174,7 +174,7 @@ describe('LessonSession', () => {
     // 拖错：不算完成，只记一次 wrongSlot，同时说出拖动的字
     expect(session.dispatch({ type: 'learnDrop', slot: 1, char: chars[0]! }, time + 1)).toEqual([
       { kind: 'sfx', name: 'wrong' },
-      { kind: 'say', text: `这是「${chars[0]}」。` },
+      { kind: 'say', text: `${chars[0]}。` },
     ])
     expect(stageState<LearnState>(learn)).toMatchObject({ matched: 0, wrongSlot: 1, wrongTick: 1 })
 
@@ -185,12 +185,12 @@ describe('LessonSession', () => {
       if (slot === chars.length - 1) {
         expect(effects).toEqual([
           { kind: 'sfx', name: 'correct' },
-          { kind: 'say', text: `这是「${chars[slot]}」。${lessonJson.learn.doneSpeech}` },
+          { kind: 'say', text: `${chars[slot]}。${lessonJson.learn.doneSpeech}` },
         ])
       } else {
         expect(effects).toEqual([
           { kind: 'sfx', name: 'pop' },
-          { kind: 'say', text: `这是「${chars[slot]}」。` },
+          { kind: 'say', text: `${chars[slot]}。` },
         ])
       }
     }
@@ -490,11 +490,11 @@ describe('LessonSession', () => {
     session.update(playingAt)
     expect(session.dispatch({ type: 'learnDrop', slot: 0, char: chars[0]! }, playingAt + 1)).toEqual([
       { kind: 'sfx', name: 'pop' },
-      { kind: 'say', text: `这是「${chars[0]}」。` },
+      { kind: 'say', text: `${chars[0]}。` },
     ])
     expect(session.dispatch({ type: 'learnDrop', slot: 1, char: chars[0]! }, playingAt + 2)).toEqual([
       { kind: 'sfx', name: 'wrong' },
-      { kind: 'say', text: `这是「${chars[0]}」。` },
+      { kind: 'say', text: `${chars[0]}。` },
     ])
     expect(session.dispatch({ type: 'learnDrop', slot: 0, char: chars[0]! }, playingAt + 3)).toEqual([])
     expect(stageState<LearnState>(learn)).toMatchObject({ matched: 1, wrongSlot: 1 })

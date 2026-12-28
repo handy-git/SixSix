@@ -190,7 +190,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
           this.set({ wrongSlot: slot, wrongTick: this.state.wrongTick + 1 })
           return [
             { kind: 'sfx', name: 'wrong' },
-            { kind: 'say', text: `这是「${char}」。` },
+            { kind: 'say', text: `${char}。` },
           ]
         }
         const filled = this.state.filled.map((done, i) => (i === slot ? true : done))
@@ -200,13 +200,13 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
           this.set({ filled, matched, wrongSlot: null, phase: 'done' })
           return [
             { kind: 'sfx', name: 'correct' },
-            { kind: 'say', text: `这是「${char}」。${doneSpeech ?? `${sentence}。拼好啦！`}` },
+            { kind: 'say', text: `${char}。${doneSpeech ?? `${sentence}。拼好啦！`}` },
           ]
         }
         this.set({ filled, matched, wrongSlot: null })
         return [
           { kind: 'sfx', name: 'pop' },
-          { kind: 'say', text: `这是「${char}」。` },
+          { kind: 'say', text: `${char}。` },
         ]
       }
       default:
