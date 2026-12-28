@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import { appleContent } from '@/lessons/apple/content'
+import { waterContent } from '@/lessons/water/content'
+import { ordinal } from '@/engine/stages'
+import type { LessonContent } from '@/content/types'
+import { findVoiceClip } from './index'
+
+function collectSpokenTexts(content: LessonContent): string[] {
+  const texts = new Set<string>()
+  const add = (text: string | undefined | null): void => {
+    if (text) texts.add(text)
+  }
+
+  add(content.char)
+  add(`${content.char}。`)
+
+  add(content.play.speech)
+  add(content.play.doneSpeech)
+
+  add(`${content.learn.line}。${content.learn.speech}`)
+  add(`记住这句话：${content.learn.sentence}。`)
+  const lastChar = [...content.learn.sentence].at(-1)
+  add(`${lastChar}。${content.learn.doneSpeech ?? `${content.learn.sentence}。拼好啦！`}`)
+  add('把字拖回原位。')
+  for (const word of content.learn.words) add(word.text)
+
+  for (const task of content.practice.tasks) {
+    add(task.speech)
+    add(task.line)
+  }
+  add(`答对了，这是「${content.char}」字。`)
+
+  add(content.write.speech ?? content.write.line)
+  add(content.write.doneLine)
+  content.write.strokeNames?.forEach((name, i) => add(`${ordinal(i + 1)}笔，${name}`))
+
+  add(content.speak.speech)
+  for (const level of content.speak.levels) {
+    add(level.speech)
+    add(level.text)
+  }
+  add(content.speak.successLine)
+
+  add(content.result.speech)
+
+  return [...texts]
+}
+
+describe.each([appleContent, waterContent])('$id 预生成语音覆盖', (content) => {
+  it('引擎和场景实际会朗读的固定文案都有音频', () => {
+    const missing = collectSpokenTexts(content).filter((text) => !findVoiceClip(text))
+    expect(missing).toEqual([])
+  })
+})
