@@ -130,7 +130,7 @@ export function ResultScene({ stage, lesson, driver }: StageSceneProps) {
       </div>
 
       <span className="ss-sr-only" aria-live="polite">
-        太棒了，你已经认识了{word}，获得 {stars} 颗星
+        太棒了，你已经认识了{lesson.content.char}，会读{word}，获得 {stars} 颗星
       </span>
     </>
   )

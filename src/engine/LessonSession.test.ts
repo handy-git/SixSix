@@ -205,14 +205,23 @@ describe('LessonSession', () => {
       const right = options.indexOf('苹')
       const wrong = (right + 1) % options.length
       if (round === 0) {
-        expect(session.dispatch({ type: 'choose', index: wrong }, time)).toEqual([{ kind: 'sfx', name: 'wrong' }])
+        expect(session.dispatch({ type: 'choose', index: wrong }, time)).toEqual([
+          { kind: 'sfx', name: 'wrong' },
+          { kind: 'say', text: tasks[round]!.line },
+        ])
         expect(stageState<PracticeState>(practice)).toMatchObject({ mistakes: 1, wrongIndex: wrong })
-        expect(session.dispatch({ type: 'choose', index: wrong }, time + 1)).toEqual([{ kind: 'sfx', name: 'wrong' }])
+        expect(session.dispatch({ type: 'choose', index: wrong }, time + 1)).toEqual([
+          { kind: 'sfx', name: 'wrong' },
+          { kind: 'say', text: tasks[round]!.line },
+        ])
         session.update(time + 1 + TIMING.wrongResetMs)
         expect(stageState<PracticeState>(practice).wrongIndex).toBeNull()
         time += 1 + TIMING.wrongResetMs
       }
-      expect(session.dispatch({ type: 'choose', index: right }, time)).toEqual([{ kind: 'sfx', name: 'correct' }])
+      expect(session.dispatch({ type: 'choose', index: right }, time)).toEqual([
+        { kind: 'sfx', name: 'correct' },
+        { kind: 'say', text: '答对了，这是「苹」字。' },
+      ])
       time += TIMING.chooseRoundMs
       session.update(time)
     }

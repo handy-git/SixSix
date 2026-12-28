@@ -60,7 +60,7 @@ export const appleContent = {
   // 写：按笔顺描红，感受上「艹」下「平」的结构
   write: {
     line: '按住红点，跟着笔顺写一写',
-    speech: '上面是草字头，下面是平。按住红点，跟着笔顺写一写吧。',
+    speech: '记住苹果的“苹”：上面是草字头，下面是平。按住红点，跟着笔顺写一写吧。',
     doneLine: '「苹」写出来了',
     strokeNames: ['横', '竖', '竖', '横', '点', '撇', '横', '竖'],
   },
@@ -94,8 +94,8 @@ export const appleContent = {
     successLine: '从单字到词语，再到句子，都读对啦！',
   },
   result: {
-    line: '你已经认识了「苹果」！',
-    speech: '太棒了！你已经认识了苹果！',
+    line: '你已经认识了「苹」！会读「苹果」',
+    speech: '太棒了！你已经认识了苹果的“苹”字，还会读苹果啦！',
   },
   stages: ['play', 'learn', 'practice', 'write', 'speak', 'result'],
 } satisfies LessonContent

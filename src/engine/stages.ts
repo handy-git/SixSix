@@ -386,14 +386,21 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
     if (action.type !== 'choose' || this.state.phase !== 'asking') return []
     const chosen = this.state.options[action.index]
     if (chosen === undefined) return []
+    const task = this.lesson.content.practice.tasks[this.state.round]
     if (chosen === this.lesson.content.char) {
       this.correctAt = now
       this.set({ phase: 'correct', correctTick: this.state.correctTick + 1 })
-      return [{ kind: 'sfx', name: 'correct' }]
+      return [
+        { kind: 'sfx', name: 'correct' },
+        { kind: 'say', text: `答对了，这是「${this.lesson.content.char}」字。` },
+      ]
     }
     this.wrongAt = now
     this.set({ mistakes: this.state.mistakes + 1, wrongTick: this.state.wrongTick + 1, wrongIndex: action.index })
-    return [{ kind: 'sfx', name: 'wrong' }]
+    return [
+      { kind: 'sfx', name: 'wrong' },
+      { kind: 'say', text: task?.line ?? `再找找「${this.lesson.content.char}」字。` },
+    ]
   }
 
   isDone(): boolean {

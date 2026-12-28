@@ -85,6 +85,10 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
         <span className="ss-play-counter-icon">
           <Apple detailed={false} />
         </span>
+        <span className="ss-play-counter-target" aria-label={`目标字${lesson.content.char}`}>
+          <strong>{lesson.content.char}</strong>
+          <small>{lesson.content.pinyin}</small>
+        </span>
         <strong key={steps} className="ss-play-counter-num">
           {Math.min(steps, goal)}/{goal}
         </strong>
@@ -128,7 +132,7 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
 
       {done && (
         <span className="ss-play-celebrate" aria-live="polite">
-          <span className="ss-play-celebrate-text">苹果摘完啦！</span>
+          <span className="ss-play-celebrate-text">摘完啦！记住「苹」</span>
           <span className="ss-play-confetti" aria-hidden>
             {Array.from({ length: 14 }, (_, i) => (
               <i key={i} style={{ '--confetti-i': i } as CSSProperties} />

@@ -18,6 +18,7 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
   const [shakeTick, setShakeTick] = useState(0)
   const prevMistakes = useRef(0)
   const shape = lesson.content.learn.shape
+  const word = lesson.content.learn.words[0]?.text ?? lesson.content.char
   const strokeNames = lesson.content.write.strokeNames ?? []
   const currentStrokeName = strokeNames[Math.min(strokeIndex, Math.max(0, strokeCount - 1))]
 
@@ -36,12 +37,13 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="听汉字读音"
             onClick={() => {
               sfx.unlock()
-              narrator.say(lesson.content.char)
+              narrator.say(lesson.content.write.speech ?? lesson.content.write.line)
             }}
           >
             <ReplaySpeakerIcon size={22} />
           </button>
           <span className="ss-write-tab-char">{lesson.content.char}</span>
+          <span className="ss-write-tab-label">{word}的{lesson.content.char}</span>
           <span className="ss-write-meter">
             <span className="ss-write-count">
               {Math.min(completed, strokeCount)}/{strokeCount} 笔

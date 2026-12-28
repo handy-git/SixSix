@@ -19,4 +19,12 @@ describe('apple lesson practice tasks', () => {
       expect(task.distractors.length + 1).toBeGreaterThanOrEqual(appleContent.practice.perRound)
     }
   })
+
+  it('五步和结算始终把苹果和目标字“苹”连在一起', () => {
+    expect(appleContent.play.speech).toContain('苹果的「苹」')
+    expect(appleContent.learn.speech).toContain('苹果的苹')
+    expect(appleContent.write.speech).toContain('苹果的“苹”')
+    expect(appleContent.result.line).toContain('「苹」')
+    expect(appleContent.result.speech).toContain('“苹”字')
+  })
 })
