@@ -44,26 +44,23 @@ export function StepProgress({ current, afterPause = false, onJump }: StepProgre
               data-state={state}
               aria-current={state === 'current' ? 'step' : undefined}
             >
-              {onJump ? (
-                <button
-                  type="button"
-                  className="ss-step-token ss-step-jump"
-                  aria-label={`跳到「${label}」${state === 'current' ? '（当前）' : ''}`}
-                  onClick={() => onJump(index)}
-                >
-                  {label}
-                </button>
-              ) : (
-                <span className="ss-step-token" aria-hidden>
-                  {label}
-                </span>
-              )}
+              <span className="ss-step-token" aria-hidden>
+                {label}
+              </span>
               {state === 'done' && (
                 <span className="ss-step-check" aria-hidden>
                   <CheckGlyph size={14} />
                 </span>
               )}
-              {!onJump && (
+              {onJump ? (
+                // 透明点击层盖在圆牌上：视觉完全沿用原来的 span，不把 button 混进圆牌样式
+                <button
+                  type="button"
+                  className="ss-step-jump"
+                  aria-label={`跳到「${label}」${state === 'current' ? '（当前）' : ''}`}
+                  onClick={() => onJump(index)}
+                />
+              ) : (
                 <span className="ss-sr-only">
                   {label}
                   {state === 'current' ? '，当前' : state === 'done' ? '，已完成' : ''}
