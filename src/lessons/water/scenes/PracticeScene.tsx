@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
 import { CheckGlyph, CrossGlyph, HandPointer, ReplaySpeakerIcon } from '@/art/icons'
@@ -21,10 +22,31 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
   const { char, practice } = lesson.content
   const task = practice.tasks[Math.min(round, practice.tasks.length - 1)] ?? practice.tasks[0]
   const completed = phase === 'done' ? totalRounds : round + (phase === 'correct' ? 1 : 0)
+  const replayTimer = useRef<number | null>(null)
+
+  // 进入“听滴水声”这道题时先真的滴一声水，再读题目
+  useEffect(() => {
+    if (task?.kind !== 'listen') return
+    sfx.unlock()
+    sfx.play('drip')
+  }, [round, task?.kind])
+
+  useEffect(
+    () => () => {
+      if (replayTimer.current) window.clearTimeout(replayTimer.current)
+    },
+    [],
+  )
 
   const replayTask = (): void => {
     if (!task) return
     sfx.unlock()
+    if (task.kind === 'listen') {
+      sfx.play('drip')
+      if (replayTimer.current) window.clearTimeout(replayTimer.current)
+      replayTimer.current = window.setTimeout(() => narrator.say(task.speech), 620)
+      return
+    }
     narrator.say(task.speech)
   }
 

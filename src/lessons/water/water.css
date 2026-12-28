@@ -159,6 +159,24 @@
   filter: drop-shadow(0 calc(10 * var(--k)) calc(12 * var(--k)) rgba(20, 70, 110, 0.28));
 }
 
+/* 瓶子旁的小手指：还没丢第一颗石子时提示把石子放到瓶子里 */
+.ss-water-play-hint {
+  position: absolute;
+  top: 55%;
+  left: 66%;
+  z-index: 6;
+  width: clamp(36px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(20, 50, 70, 0.3));
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+}
+
+.ss-water-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .ss-water-play-stone {
   position: absolute;
   z-index: 5;

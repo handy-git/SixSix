@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { narrator, sfx } from '@/audio'
 import { listenForCharacter, supportsSpeechRecognition, type ListenHandle } from '@/audio/recognizer'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph, MicGlyph, ReplaySpeakerIcon } from '@/art/icons'
+import { CheckGlyph, HandPointer, MicGlyph, ReplaySpeakerIcon } from '@/art/icons'
 import type { SpeakState } from '@/engine'
 import type { SpeakLevelKind } from '@/content/types'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
@@ -11,7 +11,7 @@ import type { StageSceneProps } from '@/lessons/types'
 const LEVEL_LABEL: Record<SpeakLevelKind, string> = { char: '字', word: '词', sentence: '句' }
 
 /**
- * 说（苹果字包）：苹果 → 苹果树 → 苹果红红的，甜甜的
+ * 说（苹果字包）：苹 → 苹果 → 苹果红红的，甜甜的
  * 中间只有一个话筒，和输入法语音输入一样：按住说话、松手就完成判定。
  * 匹配成功撒礼花；没匹配上抖一下重新读；不显示文字副标题，也没有「我读好了」按钮。
  * 浏览器不支持语音识别时，按住松手也直接过这一级，不让孩子卡住。
@@ -286,6 +286,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
               >
                 <MicGlyph size={56} />
               </button>
+              {!holding && <HandPointer className="ss-speak-mic-hint" size={44} />}
             </div>
           )}
         </div>

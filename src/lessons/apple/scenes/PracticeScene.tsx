@@ -49,9 +49,14 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
         </div>
 
         {task?.kind === 'listen' && (
-          <button type="button" className="ss-practice-listen" aria-label="点一下，再听一遍题目" onClick={replayTask}>
+          <button
+            type="button"
+            className="ss-practice-listen ss-apple-listen"
+            aria-label="点一下，再听一遍题目"
+            onClick={replayTask}
+          >
             <Apple className="ss-practice-listen-art" />
-            <HandPointer className="ss-practice-listen-tap" size={56} />
+            <HandPointer className="ss-apple-listen-tap" size={48} />
           </button>
         )}
 

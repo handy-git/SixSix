@@ -94,7 +94,7 @@ export const appleContent = {
     successLine: '从单字到词语，再到句子，都读对啦！',
   },
   result: {
-    line: '你已经认识了 苹果！',
+    line: '你已经认识了「苹果」！',
     speech: '太棒了！你已经认识了苹果！',
   },
   stages: ['play', 'learn', 'practice', 'write', 'speak', 'result'],

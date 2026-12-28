@@ -65,7 +65,7 @@ export const waterContent = {
         pinyin: 'shuǐ',
         line: '读单字：水',
         speech: '先读单字：水。',
-        accept: ['谁', '睡', '说'],
+        accept: ['谁', '睡', '税'],
       },
       {
         kind: 'word',
@@ -85,7 +85,7 @@ export const waterContent = {
     successLine: '从单字到词语，再到句子，都读对啦！',
   },
   result: {
-    line: '你已经认识了 水！',
+    line: '你已经认识了「水」！',
     speech: '太棒了！你已经认识了水！',
   },
   stages: ['play', 'learn', 'practice', 'write', 'speak', 'result'],

@@ -273,3 +273,21 @@
     transform: rotate(0.3deg);
   }
 }
+
+/* ---------------------------------------------------------------- 练：听音找字题面
+   中间放本字插图苹果，右下角一只点动的小手提示“点一下再听”，不再用喇叭抢画面 */
+
+.ss-apple-listen {
+  position: relative;
+}
+
+.ss-apple-listen-tap {
+  position: absolute;
+  bottom: calc(2 * var(--k));
+  left: calc(100% + 2px);
+  width: clamp(36px, calc(46 * var(--k)), 46px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(80, 40, 10, 0.28));
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+}

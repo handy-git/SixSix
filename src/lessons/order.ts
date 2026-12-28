@@ -7,6 +7,6 @@
  */
 // prettier-ignore
 export const LESSON_ORDER: readonly string[] = [
-  'apple',
   'water',
+  'apple',
 ]

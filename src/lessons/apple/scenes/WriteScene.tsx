@@ -18,6 +18,8 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
   const [shakeTick, setShakeTick] = useState(0)
   const prevMistakes = useRef(0)
   const shape = lesson.content.learn.shape
+  const strokeNames = lesson.content.write.strokeNames ?? []
+  const currentStrokeName = strokeNames[Math.min(strokeIndex, Math.max(0, strokeCount - 1))]
 
   useEffect(() => {
     if (mistakes > prevMistakes.current) setShakeTick((tick) => tick + 1)
@@ -49,6 +51,11 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
                 <i key={i} data-done={i < completed ? 'true' : 'false'} />
               ))}
             </span>
+            {!done && currentStrokeName && (
+              <span className="ss-write-stroke-name">
+                第 {Math.min(strokeIndex + 1, strokeCount)} 笔 · {currentStrokeName}
+              </span>
+            )}
           </span>
           {shape && (
             <span className="ss-write-shape" role="img" aria-label={`字形：${shape.tip}`}>
@@ -106,7 +113,9 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
         <p>{lesson.content.write.line}</p>
       </div>
       <span className="ss-sr-only" aria-live="polite">
-        {done ? `${lesson.content.char}写出来了` : `正在写第 ${strokeIndex + 1} 笔`}
+        {done
+          ? `${lesson.content.char}写出来了`
+          : `正在写第 ${strokeIndex + 1} 笔${currentStrokeName ? `：${currentStrokeName}` : ''}`}
       </span>
     </>
   )

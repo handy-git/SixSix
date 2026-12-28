@@ -63,6 +63,11 @@ export class Sfx {
         this.tone(1568, t + 0.5, 0.3, { gain: 0.1 })
         this.tone(2093, t + 0.62, 0.34, { gain: 0.08 })
         break
+      case 'drip':
+        // 水滴落进水面的“滴答”：一声短促上扬的水泡音 + 一点轻轻的回响
+        this.tone(640, t, 0.14, { sweep: 1480, gain: 0.22 })
+        this.tone(980, t + 0.14, 0.18, { sweep: 1720, gain: 0.09 })
+        break
     }
   }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { narrator, sfx } from '@/audio'
 import { listenForCharacter, supportsSpeechRecognition, type ListenHandle } from '@/audio/recognizer'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph, MicGlyph, ReplaySpeakerIcon } from '@/art/icons'
+import { CheckGlyph, HandPointer, MicGlyph, ReplaySpeakerIcon } from '@/art/icons'
 import type { SpeakState } from '@/engine'
 import type { SpeakLevelKind } from '@/content/types'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
@@ -286,6 +286,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
               >
                 <MicGlyph size={56} />
               </button>
+              {!holding && <HandPointer className="ss-speak-mic-hint" size={44} />}
             </div>
           )}
         </div>

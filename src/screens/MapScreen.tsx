@@ -4,6 +4,7 @@ import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
 import { BackArrow, LockGlyph, StarIcon, TreeGlyph } from '@/art/icons'
+import { CHAPTER_TITLE } from '@/lessons/chapter'
 import type { LessonPackage } from '@/lessons/types'
 import { useAppStore } from '@/store/useAppStore'
 import { SparkleBurst } from '@/ui/SparkleBurst'
@@ -162,7 +163,7 @@ export function MapScreen() {
 
         <div className="ss-wood-banner ss-map-plaque">
           <TreeGlyph size={44} />
-          <span>第一章：森林探险</span>
+          <span>{CHAPTER_TITLE}</span>
         </div>
 
         <Fox pose="point" className="ss-map-fox" />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { narrator, sfx } from '@/audio'
-import { ReplaySpeakerIcon } from '@/art/icons'
+import { HandPointer, ReplaySpeakerIcon } from '@/art/icons'
 import type { PlayState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -186,6 +186,11 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
       <div className="ss-water-play-bottle-wrap">
         <Bottle className="ss-water-play-bottle" level={waterLevel} />
       </div>
+      {!done && steps === 0 && !drag && (
+        <span className="ss-water-play-hint" aria-hidden>
+          <HandPointer size={54} />
+        </span>
+      )}
 
       {STONES.map((stone, i) => {
         const isCollected = collected.includes(i)

@@ -16,7 +16,7 @@ export type StageAction =
   | { type: 'speakFallback' }
   | { type: 'speechEnd' }
 
-export type SfxName = 'tap' | 'pop' | 'correct' | 'wrong' | 'strokeDone' | 'fanfare'
+export type SfxName = 'tap' | 'pop' | 'correct' | 'wrong' | 'strokeDone' | 'fanfare' | 'drip'
 
 /** 引擎发给外界的旁白/音效请求，由音频层执行 */
 export type StageEffect =
