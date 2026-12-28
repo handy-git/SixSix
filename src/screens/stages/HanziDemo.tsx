@@ -9,7 +9,7 @@ interface HanziDemoProps {
 }
 
 function demoSize(): number {
-  return Math.round(Math.min(window.innerHeight * 0.42, window.innerWidth * 0.21, 340))
+  return Math.round(Math.min(window.innerHeight * 0.38, window.innerWidth * 0.19, 320))
 }
 
 /** 认字卡里的只读笔顺演示：循环播放 hanzi-writer 的逐笔书写 */
@@ -34,7 +34,8 @@ export function HanziDemo({ lesson, playing }: HanziDemoProps) {
       showCharacter: true,
       outlineColor: '#d8c9b5',
       strokeColor: '#3d2b1d',
-      radicalColor: '#3d2b1d',
+      // 草字头等部首用暖橙色，和「认」卡上的拆解字牌一一对应
+      radicalColor: '#c9781a',
       highlightColor: '#ffbe38',
       strokeWidth: 5,
       outlineWidth: 2.5,
@@ -44,6 +45,7 @@ export function HanziDemo({ lesson, playing }: HanziDemoProps) {
       charDataLoader: async () => ({
         strokes: lesson.hanzi.strokes,
         medians: lesson.hanzi.medians.map((stroke) => stroke.map((p) => [p[0], p[1]])),
+        radStrokes: lesson.hanzi.radStrokes ?? undefined,
       }),
     })
     writerRef.current = writer

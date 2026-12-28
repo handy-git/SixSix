@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
 import { HandPointer, SpeakerIcon, StarIcon } from '@/art/icons'
@@ -17,6 +17,7 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
   const mistakes = useStageValue(writeStage, (s) => s.mistakes)
   const [shakeTick, setShakeTick] = useState(0)
   const prevMistakes = useRef(0)
+  const shape = lesson.content.learn.shape
 
   useEffect(() => {
     if (mistakes > prevMistakes.current) setShakeTick((tick) => tick + 1)
@@ -49,6 +50,22 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
               ))}
             </span>
           </span>
+          {shape && (
+            <span className="ss-write-shape" role="img" aria-label={`字形：${shape.tip}`}>
+              {shape.parts.map((part, i) => (
+                <Fragment key={`${part.text}-${i}`}>
+                  {i > 0 && (
+                    <i className="ss-write-shape-op" aria-hidden>
+                      +
+                    </i>
+                  )}
+                  <b data-radical={part.radical ? 'true' : 'false'} aria-hidden>
+                    {part.text}
+                  </b>
+                </Fragment>
+              ))}
+            </span>
+          )}
         </div>
         <div
           className="ss-write-card"
@@ -85,6 +102,9 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
         </button>
       </div>
       <Fox pose="look" className="ss-lesson-fox ss-write-fox" />
+      <div className="ss-bubble ss-write-bubble">
+        <p>{lesson.content.write.line}</p>
+      </div>
       <span className="ss-sr-only" aria-live="polite">
         {done ? `${lesson.content.char}写出来了` : `正在写第 ${strokeIndex + 1} 笔`}
       </span>

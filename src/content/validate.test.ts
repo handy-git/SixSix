@@ -39,10 +39,18 @@ describe('内容校验', () => {
     expect(() => assertLesson(lesson)).toThrow('magic')
   })
 
-  it('环节顺序必须固定为玩认练写说结算', () => {
-    const lesson = clone(lessonJson)
-    lesson.stages = ['learn', 'play', 'practice', 'write', 'speak', 'result'] as typeof lesson.stages
-    expect(() => assertLesson(lesson)).toThrow('必须固定为')
+  it('环节顺序必须固定为玩认练写说结算，不能调换或缺少', () => {
+    const swapped = clone(lessonJson)
+    swapped.stages = ['learn', 'play', 'practice', 'write', 'speak', 'result'] as typeof lessonJson.stages
+    expect(() => assertLesson(swapped)).toThrow('必须固定为')
+
+    const missing = clone(lessonJson)
+    missing.stages = ['play', 'learn', 'practice', 'write', 'result'] as unknown as typeof missing.stages
+    expect(() => assertLesson(missing)).toThrow('必须固定为')
+
+    const duplicated = clone(lessonJson)
+    duplicated.stages = ['play', 'play', 'practice', 'write', 'speak', 'result']
+    expect(() => assertLesson(duplicated)).toThrow('必须固定为')
   })
 
   it('练习每轮选项数量不能超过可用汉字数量', () => {
@@ -59,7 +67,17 @@ describe('内容校验', () => {
 
   it('目标字不能是自己的干扰字', () => {
     const lesson = clone(lessonJson)
-    lesson.practice.distractors.push('苹')
+    lesson.practice.tasks[0]!.distractors.push('苹')
     expect(() => assertLesson(lesson)).toThrow('目标字')
+  })
+
+  it('练的题型和说的级别必须是已知类型', () => {
+    const badTask = clone(lessonJson)
+    badTask.practice.tasks[0]!.kind = 'magic' as unknown as typeof badTask.practice.tasks[0]['kind']
+    expect(() => assertLesson(badTask)).toThrow('未知题型')
+
+    const badLevel = clone(lessonJson)
+    badLevel.speak.levels[0]!.kind = 'poem' as unknown as typeof badLevel.speak.levels[0]['kind']
+    expect(() => assertLesson(badLevel)).toThrow('未知级别')
   })
 })

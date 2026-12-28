@@ -56,14 +56,43 @@ export function supportsSpeechRecognition(): boolean {
 }
 
 export function normalizeSpeech(text: string): string {
-  return text.replace(/[\s，。！？、,.!?]/g, '')
+  return text
+    .replace(/[\s，。！？、,.!?]/g, '')
+    .toLowerCase()
 }
 
-export function transcriptMatches(transcript: string, char: string): boolean {
-  return normalizeSpeech(transcript).includes(char)
+/** 一段话是否命中某个目标说法：完整包含算过；三字以上的短句允许漏一两个字 */
+function matchesOne(said: string, target: string): boolean {
+  if (!target) return false
+  if (said.includes(target)) return true
+  if (target.length < 3) return false
+  let hits = 0
+  const pool = [...said]
+  for (const ch of target) {
+    const index = pool.indexOf(ch)
+    if (index >= 0) {
+      hits += 1
+      pool.splice(index, 1)
+    }
+  }
+  return hits / target.length >= 0.7
 }
 
-export function listenForCharacter(char: string, onResult: (outcome: RecognitionOutcome) => void): () => void {
+/**
+ * 识别结果是否匹配目标。目标可以是一个字/词，也可以是若干近音说法；
+ * 说的内容是短句时，孩子漏一两个字也算通过。
+ */
+export function transcriptMatches(transcript: string, target: string | readonly string[]): boolean {
+  const said = normalizeSpeech(transcript)
+  if (!said) return false
+  const targets = typeof target === 'string' ? [target] : target
+  return targets.some((item) => matchesOne(said, normalizeSpeech(item)))
+}
+
+export function listenForCharacter(
+  target: string | readonly string[],
+  onResult: (outcome: RecognitionOutcome) => void,
+): () => void {
   const Constructor = recognitionConstructor()
   if (!Constructor) {
     onResult({ matched: false, transcript: '', error: 'unsupported' })
@@ -94,7 +123,7 @@ export function listenForCharacter(char: string, onResult: (outcome: Recognition
       const result = event.results[i]
       return result?.[0]?.transcript ?? ''
     }).join(' ')
-    finish({ matched: transcriptMatches(transcript, char), transcript })
+    finish({ matched: transcriptMatches(transcript, target), transcript })
   }
   recognition.onerror = (event) => finish({ matched: false, transcript: '', error: event.error })
   recognition.onend = () => finish({ matched: false, transcript: '' })

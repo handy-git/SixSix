@@ -53,10 +53,22 @@ export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState
 
   dispatch(action: StageAction): StageEffect[] {
     if (action.type !== 'playTap' || this.state.done) return []
+    const { char, play } = this.lesson.content
     const taps = Math.min(this.state.total, this.state.taps + 1)
     const done = taps >= this.state.total
     this.set({ taps, done })
-    return [{ kind: 'sfx', name: done ? 'strokeDone' : 'pop' }]
+    if (done) {
+      // 摘完最后一只是玩环节的小高潮，顺势把「苹」再说一遍
+      return [
+        { kind: 'sfx', name: 'strokeDone' },
+        { kind: 'say', text: play.doneSpeech ?? char },
+      ]
+    }
+    // 每摘一只都读一遍这个字，玩里就建立初步印象
+    return [
+      { kind: 'sfx', name: 'pop' },
+      { kind: 'say', text: char },
+    ]
   }
 
   isDone(): boolean {
@@ -151,7 +163,7 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
   private readonly names: string[]
   private lastInteraction = 0
 
-  constructor(lesson: LoadedLesson) {
+  constructor(private readonly lesson: LoadedLesson) {
     super({
       strokeIndex: 0,
       strokeCount: lesson.hanzi.strokes.length,
@@ -165,7 +177,8 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
 
   enter(now: number): StageEffect[] {
     this.lastInteraction = now
-    return this.strokeAnnouncement(0)
+    const { write } = this.lesson.content
+    return [{ kind: 'say', text: write.speech ?? write.line }]
   }
 
   update(now: number): StageEffect[] {
@@ -193,7 +206,7 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
         const nextIndex = Math.min(this.state.strokeCount, this.state.strokeCount - Math.max(0, action.remaining))
         const effects: StageEffect[] = [{ kind: 'sfx', name: 'strokeDone' }]
         if (finished) {
-          effects.push({ kind: 'say', text: '全都写对啦' })
+          effects.push({ kind: 'say', text: this.lesson.content.write.doneLine ?? '全都写对啦' })
         } else {
           effects.push(...this.strokeAnnouncement(nextIndex))
         }
@@ -263,7 +276,7 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
   ) {
     super({
       round: 0,
-      totalRounds: lesson.content.practice.rounds,
+      totalRounds: lesson.content.practice.tasks.length,
       options: [],
       phase: 'asking',
       mistakes: 0,
@@ -323,8 +336,10 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
 
   private buildRound(round: number): PracticeState {
     const { char, practice } = this.lesson.content
-    const count = Math.min(practice.perRound, practice.distractors.length + 1)
-    const picked = shuffle(practice.distractors, this.random).slice(0, count - 1)
+    const task = practice.tasks[round]
+    if (!task) throw new Error(`练第 ${round + 1} 题缺少题目内容`)
+    const count = Math.min(practice.perRound, task.distractors.length + 1)
+    const picked = shuffle(task.distractors, this.random).slice(0, count - 1)
     return {
       ...this.state,
       round,
@@ -335,17 +350,21 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
   }
 
   private prompt(): StageEffect {
-    return { kind: 'say', text: this.lesson.content.practice.speech }
+    const task = this.lesson.content.practice.tasks[this.state.round]
+    return { kind: 'say', text: task?.speech ?? this.lesson.content.practice.tasks[0]?.speech ?? this.lesson.content.char }
   }
 }
 
 // ---------------------------------------------------------------- 说
 
 export interface SpeakState {
+  /** 当前读到第几级：0 单字 → 1 词语 → 2 短句 */
+  level: number
+  levelCount: number
   phase: 'prompt' | 'listening' | 'done'
   /** 识别失败次数 */
   wrongTick: number
-  /** 是否通过语音识别完成；兜底完成时为 false */
+  /** 最后一级是否通过语音识别完成；兜底完成时为 false */
   matched: boolean
 }
 
@@ -353,11 +372,11 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
   readonly type = 'speak' as const
 
   constructor(private readonly lesson: LoadedLesson) {
-    super({ phase: 'prompt', wrongTick: 0, matched: false })
+    super({ level: 0, levelCount: lesson.content.speak.levels.length, phase: 'prompt', wrongTick: 0, matched: false })
   }
 
   enter(): StageEffect[] {
-    this.set({ phase: 'prompt', wrongTick: 0, matched: false })
+    this.set({ level: 0, phase: 'prompt', wrongTick: 0, matched: false })
     return [{ kind: 'say', text: this.lesson.content.speak.speech }]
   }
 
@@ -374,8 +393,7 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
     }
 
     if (action.type === 'speakFallback') {
-      this.set({ phase: 'done', matched: false })
-      return [{ kind: 'sfx', name: 'pop' }]
+      return this.passLevel(false)
     }
 
     if (action.type !== 'speakResult' || this.state.phase !== 'listening') return []
@@ -383,11 +401,23 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
       this.set({ phase: 'prompt', wrongTick: this.state.wrongTick + 1 })
       return [{ kind: 'sfx', name: 'wrong' }]
     }
+    return this.passLevel(true)
+  }
 
-    this.set({ phase: 'done', matched: true })
-    const effects: StageEffect[] = [{ kind: 'sfx', name: 'correct' }]
-    const successLine = this.lesson.content.speak.successLine
-    if (successLine) effects.push({ kind: 'say', text: successLine })
+  /** 过了一级：还有下一级就换内容接着读，最后一级读完才进入 done */
+  private passLevel(byVoice: boolean): StageEffect[] {
+    const { levels, successLine } = this.lesson.content.speak
+    const nextLevel = this.state.level + 1
+    if (nextLevel >= levels.length) {
+      this.set({ phase: 'done', matched: byVoice })
+      const effects: StageEffect[] = [{ kind: 'sfx', name: byVoice ? 'correct' : 'pop' }]
+      if (byVoice && successLine) effects.push({ kind: 'say', text: successLine })
+      return effects
+    }
+    this.set({ level: nextLevel, phase: 'prompt', matched: byVoice })
+    const effects: StageEffect[] = [{ kind: 'sfx', name: byVoice ? 'correct' : 'pop' }]
+    const next = levels[nextLevel]
+    if (next) effects.push({ kind: 'say', text: next.speech })
     return effects
   }
 

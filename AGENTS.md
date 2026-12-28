@@ -69,6 +69,9 @@ assertLessonMatchesHanzi(lesson, hanzi)
 ## 学习流程
 
 - 五步顺序固定：`play → learn → practice → write → speak`，`result` 是结算页。
+- `lesson.stages` 必须严格等于 `play → learn → practice → write → speak → result`，`assertLesson` 会拒绝调换或缺步。
+- 五步在界面上必须始终可见：左上角 `StepPlaque` 显示「第 N 步 · 字」，右侧 `StepTrail` 点亮五步小路；字包场景不要绕开这两个公共组件。
+- 每一步的职责：玩（趣味互动引入汉字）→ 认（字形 + 字义）→ 练（听音/看图/看字形找字）→ 写（笔顺 + 结构）→ 说（单字 → 词语 → 短句）。
 - 只有真实课程可以出现在地图；没有课程数据时不要硬编码开放关卡。
 - 语音识别失败必须保留「我读好了」兜底；说字不扣星。
 - 结算星星按已有计分规则计算，奖励反馈不能阻塞下一步操作。

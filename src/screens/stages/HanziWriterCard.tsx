@@ -13,6 +13,7 @@ interface HanziWriterCardProps {
 }
 
 const HW_PADDING = 12
+const RADICAL_COLOR = '#c9781a'
 
 function boardSizeForViewport(): number {
   return Math.round(Math.min(window.innerHeight * 0.6, window.innerWidth * 0.36, 440))
@@ -21,10 +22,14 @@ function boardSizeForViewport(): number {
 /**
  * 写环节卡片：直接使用开源 hanzi-writer 的 quiz 做笔顺描红判定与提示动画，
  * 字包里的笔画数据通过 charDataLoader 喂给库（1024 制 strokes + medians 原生兼容）。
+ *
+ * 注意：hanzi-writer 的 animateStroke / animateCharacter 会主动取消 quiz，
+ * 所以每次演示笔画后必须用 quizStartStrokeNum 从当前笔画重新开始描红。
  */
 export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const writerRef = useRef<HanziWriter | null>(null)
+  const demoCurrentStrokeRef = useRef<(index: number) => void>(() => undefined)
   const [size, setSize] = useState(boardSizeForViewport)
 
   const strokeIndex = useStageValue(stage, (s) => s.strokeIndex)
@@ -38,6 +43,9 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
     const initialSize = boardSizeForViewport()
     setSize(initialSize)
 
+    let alive = true
+    let demoToken = 0
+
     const writer = HanziWriter.create(el, lesson.content.char, {
       width: initialSize,
       height: initialSize,
@@ -47,7 +55,8 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
       showCharacter: true,
       outlineColor: '#cfc7ba',
       strokeColor: '#3d2b1d',
-      radicalColor: '#3d2b1d',
+      // 草字头用暖橙色，写的时候也能看出「上艹下平」的结构
+      radicalColor: RADICAL_COLOR,
       highlightColor: '#ffbe38',
       drawingColor: '#3d2b1d',
       drawingWidth: 30,
@@ -58,29 +67,46 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
       charDataLoader: async () => ({
         strokes: lesson.hanzi.strokes,
         medians: lesson.hanzi.medians.map((stroke) => stroke.map((p) => [p[0], p[1]])),
+        radStrokes: lesson.hanzi.radStrokes ?? undefined,
       }),
     })
     writerRef.current = writer
 
-    writer.quiz({
-      leniency: 1.3,
-      showHintAfterMisses: 2,
-      highlightOnComplete: true,
-      onMistake: () => {
-        driver.dispatch({ type: 'writerMistake' })
-      },
-      onCorrectStroke: (data) => {
-        driver.dispatch({ type: 'writerStrokeDone', remaining: data.strokesRemaining })
-      },
-    })
+    const startQuizAt = (index: number): void => {
+      if (!alive || writerRef.current !== writer) return
+      writer.quiz({
+        quizStartStrokeNum: index,
+        leniency: 1.3,
+        showHintAfterMisses: 2,
+        highlightOnComplete: true,
+        onMistake: () => {
+          driver.dispatch({ type: 'writerMistake' })
+        },
+        onCorrectStroke: (data) => {
+          driver.dispatch({ type: 'writerStrokeDone', remaining: data.strokesRemaining })
+        },
+      })
+    }
 
-    // 首次进入先自动演示一遍，孩子可以直接观察方向，再开始描红。
-    const demoTimer = window.setTimeout(() => {
-      void writer.animateCharacter()
-    }, 180)
+    // 演示一笔：animateStroke 会取消 quiz，播完必须从这一笔重新开始描红
+    const demoStroke = (index: number): void => {
+      if (!alive || writerRef.current !== writer) return
+      const token = ++demoToken
+      void writer.animateStroke(index, {
+        onComplete: () => {
+          if (!alive || token !== demoToken) return
+          startQuizAt(index)
+        },
+      })
+    }
+    demoCurrentStrokeRef.current = demoStroke
+
+    // 首次进入先演示第一笔的方向，紧接着开始描红
+    demoStroke(0)
 
     return () => {
-      window.clearTimeout(demoTimer)
+      alive = false
+      demoCurrentStrokeRef.current = () => undefined
       writer.cancelQuiz()
       writerRef.current = null
       el.replaceChildren()
@@ -98,15 +124,16 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // 久不动时用库自带的高亮笔画提示当前要写的笔画
+  // 点了「看一遍」或久不动：演示当前这一笔，然后接着描红
   const seenHint = useRef(hintTick)
   useEffect(() => {
     if (hintTick === seenHint.current) return
     seenHint.current = hintTick
+    if (done) return
     const count = lesson.hanzi.strokes.length
     const index = Math.min(stage.getState().strokeIndex, count - 1)
-    void writerRef.current?.highlightStroke(index)
-  }, [hintTick, lesson.hanzi.strokes.length, stage])
+    demoCurrentStrokeRef.current(Math.max(0, index))
+  }, [hintTick, done, lesson.hanzi.strokes.length, stage])
 
   // 当前笔画的红色起笔圆点（严格按 hanzi-writer Positioner 公式：bounds y 从 -124 起算，yOffset = 124*scale + padding）
   const hwScale = (size - HW_PADDING * 2) / 1024

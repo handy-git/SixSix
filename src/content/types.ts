@@ -1,5 +1,53 @@
-/** 一节课里的环节类型；新增玩法时在这里登记 */
-export type StageType = 'play' | 'learn' | 'practice' | 'write' | 'speak' | 'result'
+/** 核心学习五步：玩 → 认 → 练 → 写 → 说；顺序固定，不允许增删或调换 */
+export const LESSON_STEPS = ['play', 'learn', 'practice', 'write', 'speak'] as const
+export type LessonStep = (typeof LESSON_STEPS)[number]
+
+/** 一节课里的环节类型；结算固定排在五步之后 */
+export const STAGE_TYPES = [...LESSON_STEPS, 'result'] as const
+export type StageType = (typeof STAGE_TYPES)[number]
+
+/** 练的题型：听音找字 / 看图找字 / 看字形找字 */
+export type PracticeTaskKind = 'listen' | 'picture' | 'shape'
+
+export interface PracticeTask {
+  kind: PracticeTaskKind
+  /** 顶部木牌上的提示 */
+  line: string
+  /** 进入这一题时朗读的引导语 */
+  speech: string
+  /** 这一题的干扰字，不含目标字本身 */
+  distractors: string[]
+}
+
+/** 说的三级：单字 → 词语 → 短句 */
+export type SpeakLevelKind = 'char' | 'word' | 'sentence'
+
+export interface SpeakLevel {
+  kind: SpeakLevelKind
+  /** 要读的内容：单字 / 词语 / 短句 */
+  text: string
+  pinyin?: string
+  /** 狐狸气泡里的提示 */
+  line: string
+  /** 进入这一级时朗读的引导语 */
+  speech: string
+  /** 语音识别额外认可的近音说法，例如单字「苹」也接受「平」 */
+  accept?: string[]
+}
+
+/** 字形拆解的一个部件，例如「艹 · 草字头」 */
+export interface ShapePart {
+  text: string
+  name: string
+  /** 偏旁部首，笔顺演示时用部首色突出 */
+  radical?: boolean
+}
+
+export interface LearnShape {
+  /** 字形口诀，例如「草字头 + 平 = 苹」 */
+  tip: string
+  parts: ShapePart[]
+}
 
 /**
  * hanzi-writer-data 的原始格式。
@@ -28,47 +76,61 @@ export interface LessonContent {
     lockedLine: string
     ariaLabel: string
   }
+  /** 玩：趣味互动引入汉字，建立初步印象 */
   play: {
     /** 引导语，显示在对话框里 */
     line: string
     /** 旁白，读出来的内容可以和显示的不一样 */
     speech: string
-    /** 玩环节要找到的苹果数量，不写默认 3 个 */
+    /** 要找到的苹果数量，不写默认 3 个 */
     apples?: number
+    /** 摘完后的收尾播报 */
+    doneSpeech?: string
   }
+  /** 认：讲解字形与字义，帮助理解 */
   learn: {
     /** 引导语，显示在对话框里 */
     line: string
-    /** 旁白，读出来的内容可以和显示的不一样 */
+    /** 旁白：字形 + 字义一起讲 */
     speech: string
     words: WordItem[]
+    /** 字形拆解；有部首数据时笔顺演示会给部首着色 */
+    shape?: LearnShape
+    /** 字义短句，例如「红红的、甜甜的水果」 */
+    meaning?: string
   }
+  /** 练：通过辨认字形、听音找字等任务进行巩固 */
   practice: {
-    line: string
-    speech: string
-    rounds: number
+    /** 每题几个字牌 */
     perRound: number
-    distractors: string[]
+    /** 按顺序进行的题目，每一题可以是不同题型 */
+    tasks: PracticeTask[]
   }
+  /** 写：体验运笔与笔画顺序，感受汉字结构 */
   write: {
+    /** 引导语，显示在对话框里 */
     line: string
+    /** 旁白；不写则朗读 line */
+    speech?: string
     /** 全部写完后说的话 */
     doneLine?: string
     /** 每一笔的名称，按笔顺排列；数量需与笔画数一致 */
     strokeNames?: string[]
   }
+  /** 说：从单字延伸到词语和短句，练习口语表达 */
   speak: {
-    line: string
+    /** 进入「说」时的引导播报 */
     speech: string
-    /** 说一说环节显示的拼音，不写则退回单字拼音 */
-    pinyin?: string
-    /** 识别成功后的鼓励语 */
+    /** 按顺序读：单字 → 词语 → 短句 */
+    levels: SpeakLevel[]
+    /** 全部读完后的鼓励语 */
     successLine?: string
   }
   result: {
     line: string
     speech: string
   }
+  /** 必须严格是 玩→认→练→写→说→结算 */
   stages: StageType[]
 }
 
@@ -76,5 +138,3 @@ export interface LoadedLesson {
   content: LessonContent
   hanzi: HanziStrokeData
 }
-
-export const STAGE_TYPES: readonly StageType[] = ['play', 'learn', 'practice', 'write', 'speak', 'result']

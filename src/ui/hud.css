@@ -1020,6 +1020,228 @@
   filter: drop-shadow(0 calc(12 * var(--k)) calc(16 * var(--k)) rgba(30, 50, 20, 0.3));
 }
 
+/* ---------- 五步学习路线：右侧五步小路 + 左上步骤牌 ---------- */
+
+.ss-step-trail {
+  --trail-token: clamp(38px, calc(52 * var(--k)), 52px);
+  position: absolute;
+  top: 50%;
+  right: max(1.8%, calc(var(--ss-safe-right) + 10px));
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, calc(10 * var(--k)), 12px);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ss-step-trail-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border: 2px solid #7a4a24;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #cf9157, #9a5c2c);
+  box-shadow: 0 2px 0 #5f3415;
+  color: #fff8e8;
+  font-family: var(--font-title);
+  font-size: clamp(14px, calc(20 * var(--k)), 20px);
+  letter-spacing: 2px;
+  line-height: 1.25;
+  text-shadow: 0 1px 0 #6b3a12;
+}
+
+.ss-step-trail ol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, calc(12 * var(--k)), 14px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 连接五个石阶的虚线小路 */
+.ss-step-trail ol::before {
+  position: absolute;
+  top: calc(var(--trail-token) / 2);
+  bottom: calc(var(--trail-token) / 2);
+  left: 50%;
+  border-left: 3px dashed rgba(122, 74, 36, 0.42);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.ss-step-trail li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--trail-token);
+  height: var(--trail-token);
+}
+
+.ss-step-token {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: clamp(2px, calc(3.5 * var(--k)), 3.5px) solid #b18a58;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fffaf0 0%, #f7e7c8 100%);
+  box-shadow:
+    inset 0 -2px 0 rgba(160, 120, 70, 0.22),
+    0 2px 0 rgba(110, 72, 34, 0.28);
+  color: #8a735d;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(29 * var(--k)), 29px);
+  line-height: 1;
+}
+
+/* 已完成：金色印章 */
+.ss-step-trail li[data-state='done'] .ss-step-token {
+  border-color: #a96a21;
+  background: linear-gradient(180deg, #ffe98d 0%, #f6b531 100%);
+  color: #6d3d0d;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 214, 0.7),
+    0 2px 0 #8a5216;
+}
+
+/* 当前：放大发光 + 弹入一下 */
+.ss-step-trail li[data-state='current'] {
+  z-index: 1;
+}
+
+.ss-step-trail li[data-state='current'] .ss-step-token {
+  border-color: #c07a1f;
+  background: linear-gradient(180deg, #fff5b8 0%, #ffd24a 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 235, 0.85),
+    0 0 0 clamp(2px, calc(3 * var(--k)), 3px) rgba(255, 244, 190, 0.95),
+    0 0 0 clamp(4px, calc(7 * var(--k)), 7px) rgba(255, 205, 60, 0.45),
+    0 3px 0 #a96a21;
+  color: #4a2a08;
+  font-size: clamp(24px, calc(34 * var(--k)), 34px);
+  transform: scale(1.06);
+  animation: ss-step-pop 520ms var(--ss-ease-pop) both;
+}
+
+/* 还没到：淡淡的等待 */
+.ss-step-trail li[data-state='todo'] .ss-step-token {
+  opacity: 0.72;
+}
+
+.ss-step-check {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: inline-flex;
+  width: clamp(16px, calc(22 * var(--k)), 22px);
+  height: clamp(16px, calc(22 * var(--k)), 22px);
+}
+
+.ss-step-check svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 左上角当前步骤牌 */
+.ss-step-plaque {
+  position: absolute;
+  top: calc(max(3.5%, calc(var(--ss-safe-top) + 8px)) + max(calc(84 * var(--k)), 48px) / 2);
+  left: calc(
+    max(2.5%, calc(var(--ss-safe-left) + 12px)) + max(calc(84 * var(--k)), 48px) +
+      clamp(8px, calc(14 * var(--k)), 14px)
+  );
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(8 * var(--k)), 8px);
+  height: clamp(38px, calc(62 * var(--k)), 62px);
+  padding: 0 clamp(10px, calc(16 * var(--k)), 16px) 0 clamp(6px, calc(8 * var(--k)), 8px);
+  border: clamp(3px, calc(4.5 * var(--k)), 4.5px) solid #7a4a24;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 228, 186, 0.32) 0%, rgba(255, 228, 186, 0) 42%),
+    linear-gradient(180deg, #cf9157 0%, #b0703c 48%, #93582c 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 230, 190, 0.35),
+    0 clamp(3px, calc(5 * var(--k)), 5px) 0 #5f3415,
+    0 8px 16px rgba(40, 26, 10, 0.26);
+  color: #fff8e8;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  animation: ss-step-plaque-in 420ms var(--ss-ease-pop) both;
+}
+
+.ss-step-plaque-num {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(70, 38, 12, 0.32);
+  font-family: var(--font-body);
+  font-size: clamp(16px, calc(19 * var(--k)), 19px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ss-step-plaque-label {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(30px, calc(42 * var(--k)), 42px);
+  height: clamp(30px, calc(42 * var(--k)), 42px);
+  border: 2px solid #a96a21;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff5b8 0%, #ffd24a 100%);
+  color: #4a2a08;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(26 * var(--k)), 26px);
+  line-height: 1;
+}
+
+.ss-step-plaque-hint {
+  font-family: var(--font-title);
+  font-size: clamp(16px, calc(24 * var(--k)), 24px);
+  letter-spacing: 1px;
+  line-height: 1;
+  text-shadow: 0 2px 0 #6b3a12;
+}
+
+/* 小横屏空间紧，步骤牌只保留「第 N 步 + 字」，部件名交给语音和讲解 */
+@media (max-width: 900px) {
+  .ss-step-plaque-hint,
+  .ss-learn-part-name,
+  .ss-practice-part i {
+    display: none;
+  }
+}
+
+@keyframes ss-step-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ss-step-plaque-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-10px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+}
+
 /* 玩 */
 
 .ss-play-banner {
@@ -1228,6 +1450,69 @@
   color: #4a3423;
 }
 
+/* 认：字形拆解（艹 + 平 = 苹）与字义短句 */
+.ss-learn-shape {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 8px);
+}
+
+.ss-learn-shape-op {
+  color: #a58a68;
+  font-family: var(--font-title);
+  font-size: clamp(18px, calc(26 * var(--k)), 26px);
+  line-height: 1;
+}
+
+.ss-learn-part {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(3px, calc(5 * var(--k)), 5px);
+  padding: 2px clamp(6px, calc(10 * var(--k)), 10px) 2px clamp(4px, calc(6 * var(--k)), 6px);
+  border: 2px solid #ead4b2;
+  border-radius: calc(12 * var(--k));
+  background: #fff6e4;
+  line-height: 1;
+}
+
+.ss-learn-part[data-radical='true'] {
+  border-color: #e3a04a;
+  background: #fff1d6;
+}
+
+.ss-learn-part-char {
+  font-family: var(--font-kai);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  font-weight: 700;
+  color: #4a3423;
+}
+
+.ss-learn-part[data-radical='true'] .ss-learn-part-char {
+  color: #c9781a;
+}
+
+.ss-learn-part-name {
+  font-style: normal;
+  font-size: clamp(16px, calc(18 * var(--k)), 18px);
+  font-weight: 700;
+  color: #8a735d;
+}
+
+.ss-learn-shape-result {
+  font-family: var(--font-kai);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  font-weight: 700;
+  color: #4a3423;
+}
+
+.ss-learn-meaning {
+  font-size: clamp(16px, calc(21 * var(--k)), 21px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  color: #8a735d;
+}
+
 .ss-learn-next {
   position: absolute;
   bottom: calc(-24 * var(--k));
@@ -1368,6 +1653,145 @@
   width: 68%;
   height: 68%;
   filter: none;
+}
+
+/* 练：听音找字的喇叭题面 */
+.ss-practice-listen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(144 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-practice-listen-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(58px, calc(94 * var(--k)), 94px);
+  height: clamp(58px, calc(94 * var(--k)), 94px);
+  border: calc(4 * var(--k)) solid #fff4d4;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ffc44f 0%, #ff9c22 55%, #ef7a0d 100%);
+  box-shadow:
+    inset 0 calc(3 * var(--k)) 0 rgba(255, 255, 255, 0.5),
+    0 calc(5 * var(--k)) 0 #c96a08,
+    0 0 0 clamp(4px, calc(8 * var(--k)), 8px) rgba(255, 214, 90, 0.35);
+  color: #fff;
+}
+
+.ss-practice-listen-btn svg {
+  width: 56%;
+  height: 56%;
+}
+
+.ss-practice-listen-btn i {
+  position: absolute;
+  inset: -14%;
+  border: calc(3 * var(--k)) solid rgba(255, 190, 70, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ss-practice-listen-btn i:last-child {
+  inset: -28%;
+  border-color: rgba(255, 190, 70, 0.28);
+}
+
+.ss-practice-listen-tip {
+  padding: 1px clamp(8px, calc(12 * var(--k)), 12px);
+  border-radius: 999px;
+  background: #fff6e4;
+  color: #7a5a38;
+  font-size: clamp(16px, calc(20 * var(--k)), 20px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* 练：看字形找字的拆解题面 */
+.ss-practice-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-practice-shape .ss-practice-pic-tip {
+  position: static;
+}
+
+.ss-practice-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-practice-shape-op {
+  color: #a58a68;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-practice-part {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(3px, calc(5 * var(--k)), 6px);
+  padding: 2px clamp(8px, calc(12 * var(--k)), 12px) 2px clamp(6px, calc(8 * var(--k)), 8px);
+  border: 3px solid #ead4b2;
+  border-radius: calc(14 * var(--k));
+  background: #fff6e4;
+  line-height: 1;
+}
+
+.ss-practice-part[data-radical='true'] {
+  border-color: #e3a04a;
+  background: #fff1d6;
+}
+
+.ss-practice-part b {
+  font-family: var(--font-kai);
+  font-size: clamp(26px, calc(40 * var(--k)), 40px);
+  font-weight: 700;
+  color: #4a3423;
+}
+
+.ss-practice-part[data-radical='true'] b {
+  color: #c9781a;
+}
+
+.ss-practice-part i {
+  font-style: normal;
+  font-size: clamp(16px, calc(18 * var(--k)), 18px);
+  font-weight: 700;
+  color: #8a735d;
+}
+
+.ss-practice-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #c99a5c;
+  border-radius: calc(14 * var(--k));
+  background: #fffaf0;
+  color: #a56b2f;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
 }
 
 .ss-practice-options {
@@ -1516,6 +1940,36 @@
   line-height: 1;
   font-weight: 700;
   color: #3a2818;
+}
+
+/* 写：顶部小字牌提示「艹 + 平」，和部首色对应 */
+.ss-write-shape {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  padding: 2px clamp(6px, calc(10 * var(--k)), 10px);
+  border: 2px solid #ead4b2;
+  border-radius: 999px;
+  background: #fff6e4;
+  line-height: 1;
+}
+
+.ss-write-shape b {
+  font-family: var(--font-kai);
+  font-size: clamp(18px, calc(26 * var(--k)), 26px);
+  font-weight: 700;
+  color: #4a3423;
+}
+
+.ss-write-shape b[data-radical='true'] {
+  color: #c9781a;
+}
+
+.ss-write-shape-op {
+  font-style: normal;
+  font-size: clamp(16px, calc(20 * var(--k)), 20px);
+  font-weight: 700;
+  color: #a58a68;
 }
 
 .ss-write-meter {
@@ -1805,6 +2259,19 @@
   transform-origin: 50% 100%;
 }
 
+.ss-write-bubble {
+  top: 16.5%;
+  left: 8.5%;
+  width: calc(280 * var(--k));
+  padding: calc(16 * var(--k)) calc(22 * var(--k));
+  border-radius: calc(26 * var(--k));
+}
+
+.ss-write-bubble::after {
+  bottom: calc(-17 * var(--k));
+  left: calc(58 * var(--k));
+}
+
 /* 说 */
 
 .ss-speak-card {
@@ -1816,6 +2283,48 @@
   height: calc(640 * var(--k));
   padding: calc(24 * var(--k)) calc(30 * var(--k)) calc(20 * var(--k));
   transform: translateX(-50%);
+}
+
+/* 说：字 → 词 → 句 三级台阶 */
+.ss-speak-levels {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 8px);
+}
+
+.ss-speak-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: clamp(26px, calc(34 * var(--k)), 34px);
+  padding: 0 clamp(8px, calc(12 * var(--k)), 12px);
+  border: 2px solid #ead4b2;
+  border-radius: 999px;
+  background: #fff6e4;
+  color: #b09a7e;
+  font-family: var(--font-title);
+  font-size: clamp(16px, calc(20 * var(--k)), 20px);
+  line-height: 1;
+}
+
+.ss-speak-level[data-state='done'] {
+  border-color: #a96a21;
+  background: linear-gradient(180deg, #ffe98d 0%, #f6b531 100%);
+  color: #6d3d0d;
+}
+
+.ss-speak-level[data-state='current'] {
+  border-color: #c07a1f;
+  background: linear-gradient(180deg, #fff5b8 0%, #ffd24a 100%);
+  box-shadow: 0 0 0 3px rgba(255, 205, 60, 0.35);
+  color: #4a2a08;
+  transform: scale(1.08);
+}
+
+.ss-speak-level svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 .ss-speak-pinyin {
@@ -1838,6 +2347,20 @@
   line-height: 1;
   font-weight: 700;
   color: #3a2818;
+}
+
+/* 词语稍小一点，短句再小一号并允许折成两行 */
+.ss-speak-word[data-kind='word'] {
+  font-size: clamp(48px, calc(112 * var(--k)), 112px);
+}
+
+.ss-speak-word[data-kind='sentence'] {
+  max-width: 100%;
+  font-size: clamp(30px, calc(40 * var(--k)), 40px);
+  line-height: 1.3;
+  letter-spacing: 1px;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .ss-speak-waves {
