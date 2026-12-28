@@ -154,6 +154,16 @@ export function CheckGlyph({ size = 24, className, style }: IconProps) {
   )
 }
 
+/** 白色叉号（红色圆底），和 CheckGlyph 对称，用在答错的选项徽标里 */
+export function CrossGlyph({ size = 24, className, style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" className={className} style={style} aria-hidden focusable="false">
+      <circle cx="14" cy="14" r="12.5" fill="#d8503a" stroke="#fff" strokeWidth="2.6" />
+      <path d="M9.4 9.4 L 18.6 18.6 M18.6 9.4 L 9.4 18.6" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+    </svg>
+  )
+}
+
 /** 白色播放三角（开始冒险 / 继续学习） */
 export function PlayGlyph({ size = 26, className, style }: IconProps) {
   return (

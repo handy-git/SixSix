@@ -394,6 +394,48 @@
   inset: 0;
 }
 
+/* 首页左下角的小设置入口 */
+.ss-home-settings {
+  position: absolute;
+  left: max(2.2%, calc(var(--ss-safe-left) + 10px));
+  bottom: max(3.2%, calc(var(--ss-safe-bottom) + 10px));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 14px 0 12px;
+  border: 2px solid rgba(122, 74, 36, 0.5);
+  border-radius: 999px;
+  background: rgba(64, 40, 20, 0.3);
+  color: #fff3dc;
+  font-family: var(--font-title);
+  font-size: 18px;
+  letter-spacing: 1px;
+  opacity: 0.82;
+  cursor: pointer;
+  transition:
+    opacity 140ms ease,
+    background 140ms ease,
+    transform 120ms ease;
+}
+
+.ss-home-settings:hover,
+.ss-home-settings:focus-visible {
+  opacity: 1;
+  background: rgba(64, 40, 20, 0.48);
+}
+
+.ss-home-settings:active {
+  transform: scale(0.96);
+}
+
+.ss-home-settings svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
 .ss-home-logo {
   position: absolute;
   top: 2.5%;
@@ -443,62 +485,6 @@
   height: auto;
   transform: rotate(10deg);
   filter: drop-shadow(0 calc(3 * var(--k)) 0 rgba(60, 40, 20, 0.25));
-}
-
-.ss-home-menu {
-  position: absolute;
-  top: 42%;
-  left: 2%;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: calc(14 * var(--k));
-}
-
-.ss-home-menu-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: calc(52 * var(--k));
-  height: calc(52 * var(--k));
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 30%, #fff8e8, #f3ddb6);
-  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(150, 90, 40, 0.25);
-  color: #a55f2c;
-}
-
-.ss-home-menu-btn {
-  animation: ss-fx-rise var(--ss-dur-slow) var(--ss-ease-pop) both;
-}
-
-.ss-home-menu-btn:nth-child(2) {
-  animation-delay: 70ms;
-}
-
-.ss-home-menu-btn:nth-child(3) {
-  animation-delay: 140ms;
-}
-
-.ss-home-menu-btn[data-tone='green'] .ss-home-menu-badge {
-  background: radial-gradient(circle at 40% 30%, #f8ffe8, #cfe9a5);
-  color: #5b9134;
-}
-
-.ss-home-menu-btn[data-tone='blue'] .ss-home-menu-badge {
-  background: radial-gradient(circle at 40% 30%, #f4fcff, #b8ddec);
-  color: #4f8aa1;
-}
-
-.ss-home-menu-btn[data-tone='amber'] .ss-home-menu-badge {
-  background: radial-gradient(circle at 40% 30%, #fff8e8, #f3d28d);
-  color: #ad752b;
-}
-
-.ss-home-menu-badge svg {
-  width: 70%;
-  height: 70%;
 }
 
 .ss-home-stars {
@@ -1898,6 +1884,14 @@
   height: calc(34 * var(--k));
 }
 
+.ss-option-stamp[data-kind='wrong'] {
+  background: radial-gradient(circle at 38% 30%, #f58a6f, #d1432e 72%);
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--k)) rgba(255, 255, 255, 0.35),
+    0 calc(4 * var(--k)) 0 rgba(150, 44, 30, 0.55),
+    0 calc(8 * var(--k)) calc(12 * var(--k)) rgba(90, 30, 20, 0.25);
+}
+
 .ss-practice-fox {
   bottom: -2%;
   left: 2%;
@@ -2733,6 +2727,8 @@
   height: calc(250 * var(--k));
   width: auto;
   filter: drop-shadow(0 calc(14 * var(--k)) calc(16 * var(--k)) rgba(80, 50, 10, 0.28));
+  /* 动画关闭时也保持水平居中（关键帧里同样带 translateX(-50%)） */
+  transform: translateX(-50%);
   animation: ss-fox-cheer 1.3s ease-in-out infinite;
   transform-origin: 50% 100%;
 }
@@ -3635,47 +3631,11 @@
   opacity: 0.64;
 }
 
-.ss-home-menu {
-  top: max(42%, calc(var(--ss-safe-top) + 120px));
-}
-
-.ss-home-menu-btn {
-  opacity: 0.86;
-  transform: scale(0.92);
-  transform-origin: left center;
-}
-
 .ss-parent-shortcuts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
-}
-
-.ss-practice-feedback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 4px 16px;
-  border: 2px solid #e7c487;
-  border-radius: 999px;
-  background: #fff6df;
-  color: var(--ss-ink-700);
-  font-size: max(18px, calc(22 * var(--k)));
-  font-weight: 800;
-}
-
-.ss-practice-feedback span {
-  display: inline-grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--ss-cta);
-  color: var(--ss-cta-ink);
-  font-size: 20px;
 }
 
 .ss-practice-progress-label {

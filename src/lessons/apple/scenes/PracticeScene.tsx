@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph, ReplaySpeakerIcon } from '@/art/icons'
+import { CheckGlyph, CrossGlyph, ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -114,25 +114,24 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
                 className="ss-option-btn"
                 data-state={state}
                 disabled={phase !== 'asking'}
-                aria-label={`选项：${charName}${state === 'correct' ? '，答对了' : ''}`}
+                aria-label={`选项：${charName}${state === 'correct' ? '，答对了' : state === 'wrong' ? '，选错了' : ''}`}
                 onClick={() => driver.dispatch({ type: 'choose', index: i })}
               >
                 <span className="ss-option-char">{charName}</span>
                 {state === 'correct' && (
-                  <span className="ss-option-stamp" aria-hidden>
+                  <span className="ss-option-stamp" data-kind="correct" aria-hidden>
                     <CheckGlyph size={34} />
+                  </span>
+                )}
+                {state === 'wrong' && (
+                  <span className="ss-option-stamp" data-kind="wrong" aria-hidden>
+                    <CrossGlyph size={34} />
                   </span>
                 )}
               </button>
             )
           })}
         </div>
-        {wrongIndex !== null && (
-          <div className="ss-practice-feedback" role="status">
-            <span aria-hidden>↻</span>
-            再看看
-          </div>
-        )}
       </div>
 
       <Fox pose={phase === 'correct' ? 'happy' : 'look'} className="ss-lesson-fox ss-practice-fox" />

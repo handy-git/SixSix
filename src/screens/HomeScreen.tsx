@@ -3,10 +3,10 @@ import { sfx } from '@/audio'
 import { HomeBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
-import { BookGlyph, FoxHeadGlyph, GlowStar, PawGlyph, StarIcon } from '@/art/icons'
+import { BookGlyph, GearGlyph, GlowStar, PawGlyph, StarIcon } from '@/art/icons'
 import { useAppStore } from '@/store/useAppStore'
 import { StageShell } from '@/ui/StageShell'
-import { LearningReportModal, ParentCenterModal, SettingsModal } from './HomeModals'
+import { LearningReportModal, SettingsModal } from './HomeModals'
 
 function WoodLogo() {
   const uid = useId().replace(/:/g, '')
@@ -68,7 +68,7 @@ export function HomeScreen() {
   const lessons = useAppStore((s) => s.lessons)
   const progress = useAppStore((s) => s.progress)
   const totalStars = lessons.reduce((sum, l) => sum + (progress[l.content.id]?.stars ?? 0), 0)
-  const [modal, setModal] = useState<'parent' | 'report' | 'settings' | null>(null)
+  const [modal, setModal] = useState<'report' | 'settings' | null>(null)
 
   return (
     <StageShell
@@ -78,28 +78,22 @@ export function HomeScreen() {
       ambient={<ForestAmbient variant="home" />}
       overlay={
         <>
-          <SettingsModal open={modal === 'settings'} onClose={() => setModal(null)} />
-          <LearningReportModal open={modal === 'report'} onClose={() => setModal(null)} />
-          <ParentCenterModal
-            open={modal === 'parent'}
+          <SettingsModal
+            open={modal === 'settings'}
             onClose={() => setModal(null)}
             onOpenReport={() => setModal('report')}
-            onOpenSettings={() => setModal('settings')}
           />
+          <LearningReportModal open={modal === 'report'} onClose={() => setModal(null)} />
         </>
       }
     >
       <div className="ss-home-ui">
           <WoodLogo />
 
-          <nav className="ss-home-menu" aria-label="家长功能">
-            <button type="button" className="ss-wood-pill ss-home-menu-btn" data-tone="green" onClick={() => setModal('parent')}>
-              <span className="ss-home-menu-badge">
-                <FoxHeadGlyph size={34} />
-              </span>
-              <span>家长入口</span>
-            </button>
-          </nav>
+          <button type="button" className="ss-home-settings" aria-label="设置" onClick={() => setModal('settings')}>
+            <GearGlyph size={20} />
+            <span>设置</span>
+          </button>
 
           <div className="ss-star-pill ss-home-stars" aria-label={`当前共有 ${totalStars} 颗星星`}>
             <StarIcon size={44} />
