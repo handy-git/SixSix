@@ -16,10 +16,12 @@ export const appleContent = {
     apples: 3,
     doneSpeech: '三个苹果都摘到啦！它们都是苹果的苹。',
   },
-  // 认：拆字形（艹 + 平），讲字义（甜甜的苹果）
+  // 认：先看一遍「苹」的笔顺，再把「苹果真好吃」拆开的字拖回原位
   learn: {
-    line: '上面是草字头，下面是平',
-    speech: '苹，苹果的苹。上面是草字头，下面是平。苹果是红红的、甜甜的水果。',
+    line: '看一遍「苹」怎么写',
+    speech: '苹，苹果的苹。上面是草字头，下面是平。',
+    sentence: '苹果真好吃',
+    doneSpeech: '苹果真好吃！拼好啦！',
     words: [{ text: '苹果' }],
     shape: {
       tip: '草字头 + 平 = 苹',
@@ -28,7 +30,6 @@ export const appleContent = {
         { text: '平', name: '平' },
       ],
     },
-    meaning: '红红的、甜甜的水果',
   },
   // 练：听音找字 → 看图找字 → 看字形找字
   practice: {

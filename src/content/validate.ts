@@ -186,6 +186,15 @@ export function assertLesson(value: unknown): LessonContent {
     throw new ContentError('lesson.play.apples 目前最多支持 3 个苹果')
   }
 
+  const sentence = str(learn.sentence, 'lesson.learn.sentence')
+  const sentenceLength = [...sentence].length
+  if (!/^[\u4e00-\u9fff]+$/.test(sentence) || sentenceLength < 4 || sentenceLength > 6) {
+    throw new ContentError(`lesson.learn.sentence 必须是 4–6 个汉字，收到 "${sentence}"`)
+  }
+  if (!sentence.includes(char)) {
+    throw new ContentError(`lesson.learn.sentence 必须包含目标字「${char}」`)
+  }
+
   const perRound = int(practice.perRound, 'lesson.practice.perRound')
   const tasks = list(practice.tasks, 'lesson.practice.tasks').map((task, i) =>
     assertPracticeTask(task, `lesson.practice.tasks[${i}]`, char),
@@ -216,6 +225,8 @@ export function assertLesson(value: unknown): LessonContent {
     learn: {
       line: str(learn.line, 'lesson.learn.line'),
       speech: str(learn.speech, 'lesson.learn.speech'),
+      sentence,
+      doneSpeech: optionalStr(learn.doneSpeech, 'lesson.learn.doneSpeech'),
       words: assertWords(learn.words, 'lesson.learn.words'),
       shape: learn.shape == null ? undefined : assertShape(learn.shape, 'lesson.learn.shape'),
       meaning: optionalStr(learn.meaning, 'lesson.learn.meaning'),

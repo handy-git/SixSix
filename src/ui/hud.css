@@ -1231,7 +1231,6 @@
 /* 小横屏空间紧，步骤牌只保留「第 N 步 + 字」，部件名交给语音和讲解 */
 @media (max-width: 900px) {
   .ss-step-plaque-hint,
-  .ss-learn-part-name,
   .ss-practice-part i {
     display: none;
   }
@@ -1341,33 +1340,6 @@
   transform: translateX(-50%);
 }
 
-.ss-learn-card-main {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(6 * var(--k));
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: default;
-}
-
-.ss-learn-card-main:not(:disabled) {
-  cursor: pointer;
-}
-
-.ss-learn-card-main:disabled {
-  opacity: 1;
-}
-
 .ss-learn-card::before {
   position: absolute;
   top: calc(-24 * var(--k));
@@ -1381,21 +1353,6 @@
   content: '';
   transform: rotate(-34deg);
   pointer-events: none;
-}
-
-.ss-learn-card[data-ready='true'] {
-  border-color: #f1b93c;
-  box-shadow:
-    0 0 0 calc(4 * var(--k)) #a96a21,
-    0 0 0 calc(10 * var(--k)) rgba(255, 219, 92, 0.55),
-    inset 0 0 0 calc(4 * var(--k)) rgba(255, 255, 255, 0.6),
-    0 calc(9 * var(--k)) 0 rgba(96, 58, 24, 0.45),
-    0 0 calc(38 * var(--k)) rgba(255, 220, 92, 0.55);
-  animation: ss-learn-glow 2s ease-in-out infinite;
-}
-
-.ss-learn-card[data-ready='true'] .ss-learn-demo {
-  animation: ss-demo-ready 1.8s ease-in-out infinite;
 }
 
 .ss-learn-pinyin {
@@ -1466,85 +1423,100 @@
   color: #4a3423;
 }
 
-/* 认：字形拆解（艹 + 平 = 苹）与字义短句 */
-.ss-learn-shape {
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(4px, calc(8 * var(--k)), 8px);
-}
-
-.ss-learn-shape-op {
-  color: #a58a68;
-  font-family: var(--font-title);
-  font-size: clamp(18px, calc(26 * var(--k)), 26px);
-  line-height: 1;
-}
-
-.ss-learn-part {
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(3px, calc(5 * var(--k)), 5px);
-  padding: 2px clamp(6px, calc(10 * var(--k)), 10px) 2px clamp(4px, calc(6 * var(--k)), 6px);
-  border: 2px solid #ead4b2;
-  border-radius: calc(12 * var(--k));
-  background: #fff6e4;
-  line-height: 1;
-}
-
-.ss-learn-part[data-radical='true'] {
-  border-color: #e3a04a;
-  background: #fff1d6;
-}
-
-.ss-learn-part-char {
-  font-family: var(--font-kai);
-  font-size: clamp(20px, calc(30 * var(--k)), 30px);
-  font-weight: 700;
-  color: #4a3423;
-}
-
-.ss-learn-part[data-radical='true'] .ss-learn-part-char {
-  color: #c9781a;
-}
-
-.ss-learn-part-name {
-  font-style: normal;
-  font-size: clamp(16px, calc(18 * var(--k)), 18px);
-  font-weight: 700;
-  color: #8a735d;
-}
-
-.ss-learn-shape-result {
-  font-family: var(--font-kai);
-  font-size: clamp(22px, calc(32 * var(--k)), 32px);
-  font-weight: 700;
-  color: #4a3423;
-}
-
-.ss-learn-meaning {
-  font-size: clamp(16px, calc(21 * var(--k)), 21px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 1px;
-  color: #8a735d;
-}
-
-.ss-learn-next {
+/* 认：拼句子（示范一遍笔顺后，把句子里拆开的字拖回虚位） */
+.ss-learn-puzzle {
   position: absolute;
-  bottom: calc(-24 * var(--k));
-  left: 50%;
-  padding: calc(8 * var(--k)) calc(26 * var(--k));
-  border: calc(3 * var(--k)) solid #fff3bb;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffd95e, #f0a527);
-  box-shadow: 0 calc(4 * var(--k)) 0 rgba(150, 92, 16, 0.45);
-  color: #6d3d0d;
-  font-family: var(--font-title);
-  font-size: calc(26 * var(--k));
-  letter-spacing: 2px;
-  transform: translateX(-50%);
-  animation: ss-next-bounce 1.4s ease-in-out infinite;
-  white-space: nowrap;
+  inset: 0;
+  z-index: 4;
+}
+
+.ss-learn-slot,
+.ss-learn-tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: clamp(14px, calc(22 * var(--k)), 22px);
+  font-family: var(--font-kai);
+  font-size: clamp(30px, calc(62 * var(--k)), 62px);
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  user-select: none;
+}
+
+.ss-learn-slot {
+  z-index: 3;
+  border: clamp(2px, calc(3 * var(--k)), 3px) dashed rgba(170, 138, 102, 0.6);
+  background: rgba(255, 249, 236, 0.5);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.ss-learn-slot-char {
+  color: rgba(122, 92, 58, 0.26);
+}
+
+.ss-learn-slot[data-filled='true'] {
+  border-style: solid;
+  border-color: #7cb74a;
+  background: #f4ffe4;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(110, 170, 60, 0.2);
+}
+
+.ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #3d2b1d;
+  animation: ss-slot-pop 360ms var(--ss-ease-pop) both;
+}
+
+.ss-learn-slot[data-wrong='true'] {
+  border-color: #e8704f;
+  background: #fff0eb;
+  animation: ss-learn-slot-shake 420ms ease;
+}
+
+.ss-learn-tile {
+  z-index: 5;
+  border: clamp(3px, calc(4 * var(--k)), 4px) solid #fff3d2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffe9b6 0%, #f4c25c 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #c98a2b,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(90, 56, 16, 0.26);
+  color: #4a2d12;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 620ms cubic-bezier(0.3, 1.15, 0.45, 1),
+    top 620ms cubic-bezier(0.3, 1.15, 0.45, 1),
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 140ms ease;
+}
+
+.ss-learn-tile[data-dragging='true'] {
+  cursor: grabbing;
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #c98a2b,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(70, 42, 10, 0.34);
+  transition: box-shadow 140ms ease;
+}
+
+.ss-learn-tile[data-over='true'] {
+  border-color: #a7dd7b;
+}
+
+.ss-learn-tile:disabled {
+  cursor: default;
+}
+
+.ss-learn-burst {
+  position: absolute;
+  z-index: 8;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
 .ss-learn-fox {
@@ -3261,46 +3233,6 @@
   }
 }
 
-@keyframes ss-learn-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 calc(4 * var(--k)) #a96a21,
-      0 0 0 calc(10 * var(--k)) rgba(255, 219, 92, 0.55),
-      inset 0 0 0 calc(4 * var(--k)) rgba(255, 255, 255, 0.6),
-      0 calc(9 * var(--k)) 0 rgba(96, 58, 24, 0.45),
-      0 0 calc(38 * var(--k)) rgba(255, 220, 92, 0.55);
-  }
-  50% {
-    box-shadow:
-      0 0 0 calc(4 * var(--k)) #a96a21,
-      0 0 0 calc(14 * var(--k)) rgba(255, 226, 118, 0.72),
-      inset 0 0 0 calc(4 * var(--k)) rgba(255, 255, 255, 0.68),
-      0 calc(9 * var(--k)) 0 rgba(96, 58, 24, 0.45),
-      0 0 calc(52 * var(--k)) rgba(255, 224, 104, 0.78);
-  }
-}
-
-@keyframes ss-demo-ready {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(calc(-5 * var(--k))) scale(1.03);
-  }
-}
-
-@keyframes ss-next-bounce {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-  50% {
-    transform: translateX(-50%) translateY(calc(-5 * var(--k))) scale(1.06);
-  }
-}
-
 @keyframes ss-apple-float {
   0%,
   100% {
@@ -3368,6 +3300,25 @@
   }
   50% {
     transform: translate(calc(-6 * var(--k)), calc(4 * var(--k))) rotate(-4deg) scale(1.04);
+  }
+}
+
+@keyframes ss-learn-slot-shake {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+  22% {
+    transform: translate(-50%, -50%) translateX(-7px);
+  }
+  45% {
+    transform: translate(-50%, -50%) translateX(6px);
+  }
+  68% {
+    transform: translate(-50%, -50%) translateX(-4px);
+  }
+  85% {
+    transform: translate(-50%, -50%) translateX(3px);
   }
 }
 
@@ -3681,11 +3632,6 @@
 .ss-ambient-speck,
 .ss-ambient-leaf {
   opacity: 0.4;
-}
-
-.ss-learn-card[data-ready='true'],
-.ss-learn-card[data-ready='true'] .ss-learn-demo {
-  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

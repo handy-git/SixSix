@@ -5,6 +5,8 @@ export type StageAction =
   | { type: 'next' }
   | { type: 'replay' }
   | { type: 'playTap' }
+  | { type: 'learnWritingDone' }
+  | { type: 'learnDrop'; slot: number; char: string }
   | { type: 'writerMistake' }
   | { type: 'writerStrokeDone'; remaining: number }
   | { type: 'hint' }
@@ -79,8 +81,13 @@ export function estimateSpeechMs(text: string, msPerChar = 280, padMs = 500): nu
 
 export const TIMING = {
   playAdvanceMs: 1400,
-  introAssembleMs: 1400,
-  learnAdvanceMs: 1500,
+  /** 认：写字动画的兜底时长（场景没回调 learnWritingDone 时也在这么久之后进入句子） */
+  learnWritingMs: 5200,
+  /** 认：整句展示的最短时长 */
+  learnSentenceMs: 1600,
+  /** 认：字块从句子飞散到四周的动画时长 */
+  learnScatterMs: 700,
+  learnAdvanceMs: 2400,
   writeAdvanceMs: 1600,
   writeIdleHintMs: 5000,
   chooseRoundMs: 900,

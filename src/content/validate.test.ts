@@ -71,6 +71,24 @@ describe('内容校验', () => {
     expect(() => assertLesson(lesson)).toThrow('目标字')
   })
 
+  it('认的句子必须是 4–6 个汉字且包含目标字', () => {
+    const tooShort = clone(lessonJson)
+    tooShort.learn.sentence = '苹果好'
+    expect(() => assertLesson(tooShort)).toThrow('4–6 个汉字')
+
+    const tooLong = clone(lessonJson)
+    tooLong.learn.sentence = '苹果真好吃呀真香'
+    expect(() => assertLesson(tooLong)).toThrow('4–6 个汉字')
+
+    const noChar = clone(lessonJson)
+    noChar.learn.sentence = '香蕉真好吃'
+    expect(() => assertLesson(noChar)).toThrow('必须包含目标字')
+
+    const punctuated = clone(lessonJson)
+    punctuated.learn.sentence = '苹果，真好吃'
+    expect(() => assertLesson(punctuated)).toThrow('4–6 个汉字')
+  })
+
   it('练的题型和说的级别必须是已知类型', () => {
     const badTask = clone(lessonJson)
     badTask.practice.tasks[0]!.kind = 'magic' as unknown as typeof badTask.practice.tasks[0]['kind']

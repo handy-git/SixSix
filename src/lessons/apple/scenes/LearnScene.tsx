@@ -1,4 +1,11 @@
-import { Fragment } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
 import { ReplaySpeakerIcon } from '@/art/icons'
@@ -6,86 +13,301 @@ import type { LearnState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
 import { HanziDemo } from '@/screens/stages/HanziDemo'
+import { SparkleBurst } from '@/ui/SparkleBurst'
 import { Apple } from '../art/Apple'
 
+/** 字块飞散后的落点（按舞台宽高比例），按顺序取用、每次随机分配 */
+const SCATTER_POINTS = [
+  { x: 0.37, y: 0.63 },
+  { x: 0.47, y: 0.79 },
+  { x: 0.63, y: 0.61 },
+  { x: 0.79, y: 0.78 },
+  { x: 0.86, y: 0.45 },
+  { x: 0.36, y: 0.41 },
+] as const
+
+interface Point {
+  x: number
+  y: number
+}
+
+interface PuzzleLayout {
+  size: number
+  slots: Point[]
+  scatter: Point[]
+}
+
+function computeLayout(count: number, width: number, height: number): PuzzleLayout {
+  const k = Math.min(width / 1280, height / 720)
+  const size = Math.round(Math.max(50, Math.min(104, 104 * k)))
+  const gap = Math.round(Math.max(8, 12 * k))
+  const total = count * size + (count - 1) * gap
+  const rowCx = width * 0.565
+  const rowCy = Math.max(height * 0.2, 56)
+  const slots = Array.from({ length: count }, (_, i) => ({
+    x: rowCx - total / 2 + size / 2 + i * (size + gap),
+    y: rowCy,
+  }))
+  const half = size / 2
+  const scatter = SCATTER_POINTS.map((p) => ({
+    x: Math.min(width - half - 6, Math.max(half + 6, width * p.x)),
+    y: Math.min(height - half - 6, Math.max(half + 6, height * p.y)),
+  }))
+  return { size, slots, scatter }
+}
+
+function shuffled(n: number): number[] {
+  const out = Array.from({ length: n }, (_, i) => i)
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[out[i], out[j]] = [out[j]!, out[i]!]
+  }
+  return out
+}
+
 /**
- * 认：讲解字形与字义。
- * 上半张卡看字形（部首着色的笔顺演示 + 艹 + 平 的拆解），
- * 下半张卡懂字义（苹果图片 + 词语 + 一句甜甜的解释）。
+ * 认：先看一遍笔顺（只自动播一遍），再把一句短话拆开的字拖回原位。
+ * 展示整句 → 字块打乱飞散、原地留下虚字 → 拖到虚位（拖对吸附填充，拖错只轻抖）→ 全对播放成功动画和音效。
  */
 export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
   const learnStage = asStage<LearnState>(stage)
   const phase = useStageValue(learnStage, (s) => s.phase)
+  const filled = useStageValue(learnStage, (s) => s.filled)
+  const matched = useStageValue(learnStage, (s) => s.matched)
+  const wrongSlot = useStageValue(learnStage, (s) => s.wrongSlot)
+  const wrongTick = useStageValue(learnStage, (s) => s.wrongTick)
   const { char, pinyin, learn } = lesson.content
   const word = learn.words[0]?.text ?? char
-  const canAdvance = phase === 'ready'
-  const shape = learn.shape
+  const sentenceChars = useMemo(() => [...learn.sentence], [learn.sentence])
+  const inPuzzle = phase !== 'writing'
+  const canDrag = phase === 'playing'
+
+  const puzzleRef = useRef<HTMLDivElement>(null)
+  const [layout, setLayout] = useState<PuzzleLayout | null>(null)
+  const [order, setOrder] = useState<number[]>([])
+  const [usedTiles, setUsedTiles] = useState<number[]>([])
+  const [drag, setDrag] = useState<{ tile: number; dx: number; dy: number; over: number | null } | null>(null)
+  const dragRef = useRef<{ tile: number; startX: number; startY: number; rect: DOMRect } | null>(null)
+
+  // 进入拼句阶段：重置本局状态，随机分配每个字块的飞散落点
+  useEffect(() => {
+    if (!inPuzzle) return
+    setUsedTiles([])
+    setDrag(null)
+    dragRef.current = null
+    setOrder(shuffled(SCATTER_POINTS.length).slice(0, sentenceChars.length))
+  }, [inPuzzle, sentenceChars.length])
+
+  // 量舞台尺寸，计算虚位与飞散落点；窗口变化时重算
+  useEffect(() => {
+    if (!inPuzzle) return
+    const el = puzzleRef.current
+    if (!el) return
+    const measure = (): void => {
+      const rect = el.getBoundingClientRect()
+      setLayout(computeLayout(sentenceChars.length, rect.width, rect.height))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [inPuzzle, sentenceChars.length])
+
+  const findSlotAt = (clientX: number, clientY: number, rect: DOMRect): number | null => {
+    if (!layout) return null
+    let best: number | null = null
+    let bestDist = Infinity
+    layout.slots.forEach((slot, i) => {
+      if (filled[i]) return
+      const dist = Math.hypot(clientX - (rect.left + slot.x), clientY - (rect.top + slot.y))
+      if (dist <= layout.size * 0.72 && dist < bestDist) {
+        best = i
+        bestDist = dist
+      }
+    })
+    return best
+  }
+
+  const startDrag = (tile: number, event: ReactPointerEvent<HTMLButtonElement>): void => {
+    if (!canDrag || !layout || !puzzleRef.current) return
+    if (usedTiles.includes(tile)) return
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    sfx.unlock()
+    sfx.play('tap')
+    dragRef.current = {
+      tile,
+      startX: event.clientX,
+      startY: event.clientY,
+      rect: puzzleRef.current.getBoundingClientRect(),
+    }
+    setDrag({ tile, dx: 0, dy: 0, over: null })
+  }
+
+  const moveDrag = (event: ReactPointerEvent<HTMLButtonElement>): void => {
+    const info = dragRef.current
+    if (!info) return
+    setDrag({
+      tile: info.tile,
+      dx: event.clientX - info.startX,
+      dy: event.clientY - info.startY,
+      over: findSlotAt(event.clientX, event.clientY, info.rect),
+    })
+  }
+
+  const finishDrag = (event: ReactPointerEvent<HTMLButtonElement>): void => {
+    const info = dragRef.current
+    if (!info) return
+    dragRef.current = null
+    const slot = findSlotAt(event.clientX, event.clientY, info.rect)
+    setDrag(null)
+    if (slot === null) return
+    const ch = sentenceChars[info.tile]!
+    if (sentenceChars[slot] === ch) {
+      setUsedTiles((prev) => (prev.includes(info.tile) ? prev : [...prev, info.tile]))
+    }
+    driver.dispatch({ type: 'learnDrop', slot, char: ch })
+  }
+
+  const cancelDrag = (): void => {
+    dragRef.current = null
+    setDrag(null)
+  }
+
+  const bubbleText =
+    phase === 'writing'
+      ? learn.line
+      : phase === 'sentence'
+        ? '记住这句话'
+        : phase === 'done'
+          ? (learn.doneSpeech ?? '拼好啦！')
+          : '把字拖回原位'
+
+  const srText =
+    phase === 'writing'
+      ? `正在写「${char}」`
+      : phase === 'sentence'
+        ? `句子：${learn.sentence}`
+        : phase === 'scatter'
+          ? '字块散开了，准备拼句子'
+          : phase === 'playing'
+            ? `把字拖回虚线上，已拼好 ${matched}/${sentenceChars.length}`
+            : `拼好了：${learn.sentence}`
+
+  const rowCenter = layout
+    ? {
+        x: layout.slots.reduce((sum, s) => sum + s.x, 0) / layout.slots.length,
+        y: layout.slots[0]!.y,
+      }
+    : null
 
   return (
     <>
-      <div className="ss-card ss-learn-card" data-ready={canAdvance ? 'true' : 'false'}>
-        <button
-          type="button"
-          className="ss-replay-btn ss-card-speaker"
-          aria-label="再听一遍"
-          onClick={() => {
-            sfx.unlock()
-            driver.replayVoice()
-          }}
-        >
-          <ReplaySpeakerIcon size={22} />
-        </button>
-
-        <button
-          type="button"
-          className="ss-learn-card-main"
-          disabled={!canAdvance}
-          aria-label={`认识汉字${char}，${pinyin}，${word}${shape ? `，${shape.tip}` : ''}${canAdvance ? '，点一下继续' : ''}`}
-          onClick={() => driver.dispatch({ type: 'next' })}
-        >
+      {!inPuzzle && (
+        <div className="ss-card ss-learn-card">
+          <button
+            type="button"
+            className="ss-replay-btn ss-card-speaker"
+            aria-label="再听一遍"
+            onClick={() => {
+              sfx.unlock()
+              driver.replayVoice()
+            }}
+          >
+            <ReplaySpeakerIcon size={22} />
+          </button>
           <div className="ss-learn-pinyin">{pinyin}</div>
-          <HanziDemo lesson={lesson} playing={phase !== 'assembling'} />
-
-          {shape && (
-            <div className="ss-learn-shape" aria-label={`字形：${shape.tip}`}>
-              {shape.parts.map((part, index) => (
-                <Fragment key={`${part.text}-${index}`}>
-                  {index > 0 && (
-                    <span className="ss-learn-shape-op" aria-hidden>
-                      +
-                    </span>
-                  )}
-                  <span className="ss-learn-part" data-radical={part.radical ? 'true' : 'false'} aria-hidden>
-                    <b className="ss-learn-part-char">{part.text}</b>
-                    {part.name !== part.text && <i className="ss-learn-part-name">{part.name}</i>}
-                  </span>
-                </Fragment>
-              ))}
-              <span className="ss-learn-shape-op" aria-hidden>
-                =
-              </span>
-              <span className="ss-learn-shape-result" aria-hidden>
-                {char}
-              </span>
-            </div>
-          )}
-
+          <HanziDemo lesson={lesson} onComplete={() => driver.dispatch({ type: 'learnWritingDone' })} />
           <div className="ss-learn-word-row">
             <Apple className="ss-learn-apple" detailed={false} />
             <span className="ss-learn-word">{word}</span>
           </div>
-          {learn.meaning && <div className="ss-learn-meaning">{learn.meaning}</div>}
+        </div>
+      )}
 
-          {canAdvance && <span className="ss-learn-next">点一下继续</span>}
-        </button>
-      </div>
+      {inPuzzle && (
+        <div className="ss-learn-puzzle" ref={puzzleRef} data-phase={phase}>
+          {layout && (
+            <>
+              {sentenceChars.map((ch, slot) => {
+                const filledSlot = filled[slot] === true
+                return (
+                  <div
+                    key={wrongSlot === slot ? `slot-${slot}-w${wrongTick}` : `slot-${slot}`}
+                    className="ss-learn-slot"
+                    data-filled={filledSlot ? 'true' : 'false'}
+                    data-wrong={wrongSlot === slot ? 'true' : 'false'}
+                    style={{
+                      left: layout.slots[slot]!.x,
+                      top: layout.slots[slot]!.y,
+                      width: layout.size,
+                      height: layout.size,
+                    }}
+                  >
+                    <span className="ss-learn-slot-char">{ch}</span>
+                  </div>
+                )
+              })}
 
-      <Fox pose="wave" className="ss-lesson-fox ss-learn-fox" />
+              {sentenceChars.map((ch, tile) => {
+                if (usedTiles.includes(tile)) return null
+                const scatterIndex = order[tile] ?? tile
+                const base =
+                  phase === 'sentence'
+                    ? layout.slots[tile]!
+                    : (layout.scatter[scatterIndex] ?? layout.slots[tile]!)
+                const dragging = drag?.tile === tile
+                const style: CSSProperties = {
+                  left: base.x,
+                  top: base.y,
+                  width: layout.size,
+                  height: layout.size,
+                  zIndex: dragging ? 9 : 5,
+                  transitionDelay: phase === 'scatter' ? `${tile * 45}ms` : undefined,
+                  transform: dragging
+                    ? `translate(-50%, -50%) translate(${drag!.dx}px, ${drag!.dy}px) scale(1.08) rotate(-3deg)`
+                    : undefined,
+                }
+                return (
+                  <button
+                    key={`tile-${tile}`}
+                    type="button"
+                    className="ss-learn-tile"
+                    style={style}
+                    data-dragging={dragging ? 'true' : 'false'}
+                    data-over={dragging && drag?.over != null ? 'true' : 'false'}
+                    disabled={!canDrag}
+                    aria-label={`把「${ch}」拖到句子里`}
+                    onPointerDown={(e) => startDrag(tile, e)}
+                    onPointerMove={moveDrag}
+                    onPointerUp={finishDrag}
+                    onPointerCancel={cancelDrag}
+                  >
+                    {ch}
+                  </button>
+                )
+              })}
+
+              {phase === 'done' && rowCenter && (
+                <span className="ss-learn-burst" style={{ left: rowCenter.x, top: rowCenter.y }} aria-hidden>
+                  <SparkleBurst playKey="learn-done" count={14} />
+                </span>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      <Fox pose={phase === 'done' ? 'happy' : phase === 'playing' ? 'look' : 'wave'} className="ss-lesson-fox ss-learn-fox" />
       <div className="ss-bubble ss-learn-bubble">
-        <p>{learn.line}</p>
+        <p>{bubbleText}</p>
       </div>
       <span className="ss-sr-only" aria-live="polite">
-        {phase === 'talking' ? `正在读：${word}` : phase === 'ready' ? `${learn.line}，点卡片继续` : ''}
+        {srText}
       </span>
     </>
   )

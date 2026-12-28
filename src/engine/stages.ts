@@ -86,54 +86,122 @@ export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState
 
 // ---------------------------------------------------------------- 认
 
+export type LearnPhase = 'writing' | 'sentence' | 'scatter' | 'playing' | 'done'
+
 export interface LearnState {
-  /** assembling 卡片入场 → talking 朗读中 → ready 可以点卡片或自动进入下一步 */
-  phase: 'assembling' | 'talking' | 'ready'
+  /** writing 写字动画只播一遍 → sentence 展示整句 → scatter 字块飞散 → playing 拖回虚位 → done 全部拼好 */
+  phase: LearnPhase
+  /** 句子里每个位置是否已经被正确填上 */
+  filled: boolean[]
+  /** 已填好的字数 */
+  matched: number
+  /** 最近一次拖错的虚位下标，没有则为 null */
+  wrongSlot: number | null
+  /** 拖错次数累加，用于重新触发抖动动画 */
+  wrongTick: number
 }
 
 export class LearnStage extends StateHolder<LearnState> implements Stage<LearnState> {
   readonly type = 'learn' as const
-  private enteredAt = 0
-  private talkingAt = 0
+  private readonly chars: string[]
   private readonly speechMs: number
+  private readonly sentenceSpeechMs: number
+  private enteredAt = 0
+  private phaseAt = 0
+  private writingDone = false
+  private speechDone = false
 
-  constructor(
-    private readonly lesson: LoadedLesson,
-    private readonly assembleMs: number = TIMING.introAssembleMs,
-  ) {
-    super({ phase: 'assembling' })
+  constructor(private readonly lesson: LoadedLesson) {
+    const chars = [...lesson.content.learn.sentence]
+    super({
+      phase: 'writing',
+      filled: chars.map(() => false),
+      matched: 0,
+      wrongSlot: null,
+      wrongTick: 0,
+    })
+    this.chars = chars
     this.speechMs = estimateSpeechMs(lesson.content.learn.speech)
+    this.sentenceSpeechMs = estimateSpeechMs(`${lesson.content.learn.sentence}。`)
   }
 
   enter(now: number): StageEffect[] {
     this.enteredAt = now
-    this.set({ phase: 'assembling' })
-    return []
+    this.phaseAt = now
+    this.writingDone = false
+    this.speechDone = false
+    this.set({ phase: 'writing', filled: this.chars.map(() => false), matched: 0, wrongSlot: null, wrongTick: 0 })
+    return [{ kind: 'say', text: this.lesson.content.learn.speech }]
   }
 
   update(now: number): StageEffect[] {
     const { phase } = this.state
-    if (phase === 'assembling' && now - this.enteredAt >= this.assembleMs) {
-      this.talkingAt = now
-      this.set({ phase: 'talking' })
-      return [{ kind: 'say', text: this.lesson.content.learn.speech }]
+    if (phase === 'writing') {
+      const speechSettled = this.speechDone || now - this.enteredAt >= this.speechMs + 800
+      // 写字动画只播一遍：场景回调 learnWritingDone；没回调时按兜底时长推进
+      const writingSettled = this.writingDone || now - this.enteredAt >= TIMING.learnWritingMs
+      if (speechSettled && writingSettled) return this.startSentence(now)
+      return []
     }
-    // 没有语音引擎时靠超时兜底推进
-    if (phase === 'talking' && now - this.talkingAt >= this.speechMs + 800) {
-      this.set({ phase: 'ready' })
+    if (phase === 'sentence') {
+      const shownMs = Math.max(TIMING.learnSentenceMs, this.sentenceSpeechMs)
+      if (now - this.phaseAt >= shownMs) {
+        this.phaseAt = now
+        this.set({ phase: 'scatter' })
+      }
+      return []
+    }
+    if (phase === 'scatter' && now - this.phaseAt >= TIMING.learnScatterMs) {
+      this.phaseAt = now
+      this.set({ phase: 'playing' })
+      return [{ kind: 'say', text: '把字拖回虚线上吧。' }]
     }
     return []
   }
 
-  dispatch(action: StageAction): StageEffect[] {
-    if (action.type === 'speechEnd' && this.state.phase === 'talking') {
-      this.set({ phase: 'ready' })
+  dispatch(action: StageAction, now: number): StageEffect[] {
+    const { phase } = this.state
+    switch (action.type) {
+      case 'speechEnd':
+        if (phase !== 'writing') return []
+        this.speechDone = true
+        // 写字动画已经播完时，旁白一结束就进入句子
+        if (this.writingDone) return this.startSentence(now)
+        return []
+      case 'learnWritingDone':
+        if (phase !== 'writing') return []
+        this.writingDone = true
+        // 旁白提前读完时，写字动画一结束就进入句子
+        if (this.speechDone || now - this.enteredAt >= this.speechMs + 800) return this.startSentence(now)
+        return []
+      case 'learnDrop': {
+        if (phase !== 'playing') return []
+        const { slot, char } = action
+        if (slot < 0 || slot >= this.chars.length || this.state.filled[slot]) return []
+        if (this.chars[slot] !== char) {
+          this.set({ wrongSlot: slot, wrongTick: this.state.wrongTick + 1 })
+          return [{ kind: 'sfx', name: 'wrong' }]
+        }
+        const filled = this.state.filled.map((done, i) => (i === slot ? true : done))
+        const matched = this.state.matched + 1
+        if (matched === this.chars.length) {
+          const { sentence, doneSpeech } = this.lesson.content.learn
+          this.set({ filled, matched, wrongSlot: null, phase: 'done' })
+          return [
+            { kind: 'sfx', name: 'correct' },
+            { kind: 'say', text: doneSpeech ?? `${sentence}。拼好啦！` },
+          ]
+        }
+        this.set({ filled, matched, wrongSlot: null })
+        return [{ kind: 'sfx', name: 'pop' }]
+      }
+      default:
+        return []
     }
-    return []
   }
 
   isDone(): boolean {
-    return this.state.phase === 'ready'
+    return this.state.phase === 'done'
   }
 
   stars(): number | null {
@@ -142,6 +210,12 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
 
   autoAdvanceDelayMs(): number | null {
     return TIMING.learnAdvanceMs
+  }
+
+  private startSentence(now: number): StageEffect[] {
+    this.phaseAt = now
+    this.set({ phase: 'sentence' })
+    return [{ kind: 'say', text: `${this.lesson.content.learn.sentence}。` }]
   }
 }
 

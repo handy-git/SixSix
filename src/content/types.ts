@@ -87,12 +87,16 @@ export interface LessonContent {
     /** 摘完后的收尾播报 */
     doneSpeech?: string
   }
-  /** 认：讲解字形与字义，帮助理解 */
+  /** 认：先看一遍笔顺，再把一句话拆开的字拖回原位 */
   learn: {
     /** 引导语，显示在对话框里 */
     line: string
-    /** 旁白：字形 + 字义一起讲 */
+    /** 旁白：写字时的讲解 */
     speech: string
+    /** 要拼回的一句短话：固定 4–6 个汉字，且必须包含目标字 */
+    sentence: string
+    /** 整句拼好后的播报 */
+    doneSpeech?: string
     words: WordItem[]
     /** 字形拆解；有部首数据时笔顺演示会给部首着色 */
     shape?: LearnShape
