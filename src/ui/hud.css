@@ -1507,6 +1507,20 @@
   border-color: #a7dd7b;
 }
 
+.ss-learn-tile[data-selected='true'] {
+  border-color: #8fd05e;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(143, 208, 94, 0.55),
+    0 calc(5 * var(--k)) 0 #c98a2b,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(90, 56, 16, 0.26);
+}
+
+.ss-learn-slot[data-ready='true'] {
+  border-color: #e0a83c;
+  background: rgba(255, 244, 214, 0.85);
+  animation: ss-learn-slot-ready 1.1s ease-in-out infinite;
+}
+
 .ss-learn-tile:disabled {
   cursor: default;
 }
@@ -3300,6 +3314,16 @@
   }
   50% {
     transform: translate(calc(-6 * var(--k)), calc(4 * var(--k))) rotate(-4deg) scale(1.04);
+  }
+}
+
+@keyframes ss-learn-slot-ready {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.06);
   }
 }
 
