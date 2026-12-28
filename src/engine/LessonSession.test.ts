@@ -40,7 +40,8 @@ function reachLearn(session: LessonSession, now = 0): number {
 }
 
 const LEARN_INTRO_SPEECH = `${lessonJson.learn.line}。${lessonJson.learn.speech}`
-const LEARN_SENTENCE_SPEECH = `记住这句话：${lessonJson.learn.sentence}`
+const LEARN_CHARS = [...lessonJson.learn.sentence]
+const LEARN_SENTENCE_SPEECH = `记住这句话：${lessonJson.learn.sentence}。${LEARN_CHARS.join('、')}。`
 const LEARN_DRAG_SPEECH = '把字拖回原位。'
 const LEARN_SENTENCE_MS = Math.max(
   TIMING.learnSentenceMs,
@@ -170,23 +171,27 @@ describe('LessonSession', () => {
     expect(session.update(time)).toEqual([])
     expect(stageState<LearnState>(learn).phase).toBe('playing')
 
-    // 拖错：不算完成，只记一次 wrongSlot
+    // 拖错：不算完成，只记一次 wrongSlot，同时说出拖动的字
     expect(session.dispatch({ type: 'learnDrop', slot: 1, char: chars[0]! }, time + 1)).toEqual([
       { kind: 'sfx', name: 'wrong' },
+      { kind: 'say', text: `这是「${chars[0]}」。` },
     ])
     expect(stageState<LearnState>(learn)).toMatchObject({ matched: 0, wrongSlot: 1, wrongTick: 1 })
 
-    // 逐字拖回：前几个 pop，最后一个全部匹配成功播 correct + 整句播报
+    // 逐字拖回：前几个 pop + 报字，最后一个全部匹配成功播 correct + 报字 + 整句播报
     for (let slot = 0; slot < chars.length; slot++) {
       time += 2
       const effects = session.dispatch({ type: 'learnDrop', slot, char: chars[slot]! }, time)
       if (slot === chars.length - 1) {
         expect(effects).toEqual([
           { kind: 'sfx', name: 'correct' },
-          { kind: 'say', text: lessonJson.learn.doneSpeech },
+          { kind: 'say', text: `这是「${chars[slot]}」。${lessonJson.learn.doneSpeech}` },
         ])
       } else {
-        expect(effects).toEqual([{ kind: 'sfx', name: 'pop' }])
+        expect(effects).toEqual([
+          { kind: 'sfx', name: 'pop' },
+          { kind: 'say', text: `这是「${chars[slot]}」。` },
+        ])
       }
     }
     expect(stageState<LearnState>(learn)).toMatchObject({ phase: 'done', matched: chars.length, wrongSlot: null })
@@ -485,9 +490,11 @@ describe('LessonSession', () => {
     session.update(playingAt)
     expect(session.dispatch({ type: 'learnDrop', slot: 0, char: chars[0]! }, playingAt + 1)).toEqual([
       { kind: 'sfx', name: 'pop' },
+      { kind: 'say', text: `这是「${chars[0]}」。` },
     ])
     expect(session.dispatch({ type: 'learnDrop', slot: 1, char: chars[0]! }, playingAt + 2)).toEqual([
       { kind: 'sfx', name: 'wrong' },
+      { kind: 'say', text: `这是「${chars[0]}」。` },
     ])
     expect(session.dispatch({ type: 'learnDrop', slot: 0, char: chars[0]! }, playingAt + 3)).toEqual([])
     expect(stageState<LearnState>(learn)).toMatchObject({ matched: 1, wrongSlot: 1 })

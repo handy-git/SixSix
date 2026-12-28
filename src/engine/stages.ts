@@ -105,6 +105,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
   readonly type = 'learn' as const
   private readonly chars: string[]
   private readonly introSpeech: string
+  private readonly sentenceSpeech: string
   private readonly speechMs: number
   private readonly sentenceSpeechMs: number
   private enteredAt = 0
@@ -125,7 +126,9 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
     // 认环节狐狸说的每一句气泡文案，都配上对应语音
     this.introSpeech = `${lesson.content.learn.line}。${lesson.content.learn.speech}`
     this.speechMs = estimateSpeechMs(this.introSpeech)
-    this.sentenceSpeechMs = estimateSpeechMs(`记住这句话：${lesson.content.learn.sentence}`)
+    // 整句读完后，把要拖回原位的字也一个个念出来
+    this.sentenceSpeech = `记住这句话：${lesson.content.learn.sentence}。${chars.join('、')}。`
+    this.sentenceSpeechMs = estimateSpeechMs(this.sentenceSpeech)
   }
 
   enter(now: number): StageEffect[] {
@@ -185,7 +188,10 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
         if (slot < 0 || slot >= this.chars.length || this.state.filled[slot]) return []
         if (this.chars[slot] !== char) {
           this.set({ wrongSlot: slot, wrongTick: this.state.wrongTick + 1 })
-          return [{ kind: 'sfx', name: 'wrong' }]
+          return [
+            { kind: 'sfx', name: 'wrong' },
+            { kind: 'say', text: `这是「${char}」。` },
+          ]
         }
         const filled = this.state.filled.map((done, i) => (i === slot ? true : done))
         const matched = this.state.matched + 1
@@ -194,11 +200,14 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
           this.set({ filled, matched, wrongSlot: null, phase: 'done' })
           return [
             { kind: 'sfx', name: 'correct' },
-            { kind: 'say', text: doneSpeech ?? `${sentence}。拼好啦！` },
+            { kind: 'say', text: `这是「${char}」。${doneSpeech ?? `${sentence}。拼好啦！`}` },
           ]
         }
         this.set({ filled, matched, wrongSlot: null })
-        return [{ kind: 'sfx', name: 'pop' }]
+        return [
+          { kind: 'sfx', name: 'pop' },
+          { kind: 'say', text: `这是「${char}」。` },
+        ]
       }
       default:
         return []
@@ -220,7 +229,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
   private startSentence(now: number): StageEffect[] {
     this.phaseAt = now
     this.set({ phase: 'sentence' })
-    return [{ kind: 'say', text: `记住这句话：${this.lesson.content.learn.sentence}` }]
+    return [{ kind: 'say', text: this.sentenceSpeech }]
   }
 }
 
