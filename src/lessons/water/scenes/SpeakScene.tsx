@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { narrator, sfx } from '@/audio'
-import { listenForCharacter, supportsSpeechRecognition } from '@/audio/recognizer'
+import { listenForCharacter, supportsSpeechRecognition, type ListenHandle } from '@/audio/recognizer'
 import { Fox } from '@/art/Fox'
 import { CheckGlyph, MicGlyph, ReplaySpeakerIcon } from '@/art/icons'
 import type { SpeakState } from '@/engine'
@@ -12,61 +12,151 @@ import { WaterDrop } from '../art/WaterDrop'
 const LEVEL_LABEL: Record<SpeakLevelKind, string> = { char: '字', word: '词', sentence: '句' }
 
 /**
- * 说（水字包）：水 → 喝水 → 乌鸦喝水，从单字延伸到词语和短句。
- * 三级台阶「字 → 词 → 句」一级一级读，每级都可以用话筒读或用「我读好了」兜底。
+ * 说（水字包）：水 → 喝水 → 乌鸦喝水
+ * 中间只有一个话筒，和输入法语音输入一样：按住说话、松手就完成判定。
+ * 匹配成功撒礼花；没匹配上抖一下重新读；不显示文字副标题，也没有「我读好了」按钮。
+ * 浏览器不支持语音识别时，按住松手也直接过这一级，不让孩子卡住。
  */
 export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
   const speakStage = asStage<SpeakState>(stage)
   const level = useStageValue(speakStage, (s) => s.level)
   const phase = useStageValue(speakStage, (s) => s.phase)
   const matched = useStageValue(speakStage, (s) => s.matched)
+  const wrongTick = useStageValue(speakStage, (s) => s.wrongTick)
   const [supported] = useState(() => supportsSpeechRecognition())
-  const [feedback, setFeedback] = useState<{ kind: 'heard' | 'error'; text: string } | null>(null)
   const { speak, char } = lesson.content
   const levels = speak.levels
   const current = levels[Math.min(level, levels.length - 1)] ?? levels[0]
   const target = current?.text ?? char
-  const acceptKey = current?.accept?.join('|') ?? ''
   const levelDone = phase === 'done'
 
+  // 通过一级（语音匹配成功）就撒一次礼花
+  const [partyTick, setPartyTick] = useState(0)
+  const prevPass = useRef({ level, phase })
   useEffect(() => {
-    if (phase !== 'listening') return
-    setFeedback(null)
-    const targets = current?.accept ? [target, ...current.accept] : [target]
-    return listenForCharacter(targets, (outcome) => {
-      if (outcome.matched) {
-        setFeedback({ kind: 'heard', text: outcome.transcript ? `听到“${outcome.transcript}”` : '听清楚了' })
-      } else {
-        const text =
-          outcome.error === 'not-allowed'
-            ? '麦克风没有开启，可以再试一次，或点“我读好了”'
-            : outcome.error === 'unsupported'
-              ? '这个浏览器暂时不能听声音，点“我读好了”也可以继续'
-              : outcome.error === 'no-speech'
-                ? '没有听到声音，可以再读一次，或点“我读好了”'
-                : outcome.transcript
-                  ? `听到“${outcome.transcript}”，再读一次「${target}」试试`
-                  : '没有听清，再读一次或点“我读好了”'
-        setFeedback({ kind: 'error', text })
-      }
-      driver.dispatch({ type: 'speakResult', matched: outcome.matched, transcript: outcome.transcript || undefined })
-    })
-  }, [driver, phase, target, acceptKey, current])
+    const prev = prevPass.current
+    const passed = level > prev.level || (phase === 'done' && prev.phase !== 'done')
+    if (passed && matched) setPartyTick((tick) => tick + 1)
+    prevPass.current = { level, phase }
+  }, [level, phase, matched])
 
-  // 换到下一级时清掉上一级的识别反馈
+  // 没匹配上：抖一下提示再读
+  const [shakeTick, setShakeTick] = useState(0)
+  const prevWrong = useRef(wrongTick)
   useEffect(() => {
-    setFeedback(null)
+    if (wrongTick > prevWrong.current) setShakeTick((tick) => tick + 1)
+    prevWrong.current = wrongTick
+  }, [wrongTick])
+
+  const micRef = useRef<HTMLButtonElement>(null)
+  const handleRef = useRef<ListenHandle | null>(null)
+  const pressedRef = useRef(false)
+  const settledRef = useRef(false)
+  const lastTouchAt = useRef(0)
+  const talk = useRef({ begin: () => undefined, end: () => undefined, cancel: () => undefined })
+
+  const finish = (result: { matched: boolean; transcript?: string } | null): void => {
+    if (settledRef.current) return
+    settledRef.current = true
+    pressedRef.current = false
+    handleRef.current = null
+    if (result === null) {
+      // 浏览器没有语音识别：按住松手直接算读完这一级
+      driver.dispatch({ type: 'speakFallback' })
+      return
+    }
+    driver.dispatch({ type: 'speakResult', matched: result.matched, transcript: result.transcript || undefined })
+  }
+
+  talk.current = {
+    begin: () => {
+      if (levelDone || pressedRef.current) return
+      pressedRef.current = true
+      settledRef.current = false
+      sfx.unlock()
+      driver.dispatch({ type: 'speakStart' })
+      if (!supported) return
+      const targets = current?.accept ? [target, ...current.accept] : [target]
+      handleRef.current = listenForCharacter(
+        targets,
+        (outcome) => finish({ matched: outcome.matched, transcript: outcome.transcript }),
+        { hold: true },
+      )
+    },
+    end: () => {
+      if (!pressedRef.current) return
+      pressedRef.current = false
+      if (!supported) {
+        finish(null)
+        return
+      }
+      handleRef.current?.stop()
+    },
+    cancel: () => {
+      if (!pressedRef.current) return
+      pressedRef.current = false
+      const handle = handleRef.current
+      handleRef.current = null
+      handle?.cancel()
+      if (!settledRef.current) {
+        settledRef.current = true
+        driver.dispatch({ type: 'speakResult', matched: false })
+      }
+    },
+  }
+
+  // 换级或离开时把上一次没结束的识别清掉
+  useEffect(() => {
+    return () => {
+      handleRef.current?.cancel()
+      handleRef.current = null
+      pressedRef.current = false
+      settledRef.current = false
+    }
   }, [level])
 
-  const start = (): void => {
-    setFeedback(null)
-    sfx.unlock()
-    driver.dispatch({ type: 'speakStart' })
-  }
-  const fallback = (): void => {
-    setFeedback(null)
-    driver.dispatch({ type: 'speakFallback' })
-  }
+  // 按住说话：原生 touch + mouse（iPad / Safari 最稳），松手即完成
+  useEffect(() => {
+    const btn = micRef.current
+    if (!btn || levelDone) return
+    const onTouchStart = (event: TouchEvent): void => {
+      lastTouchAt.current = Date.now()
+      if (event.touches.length !== 1) return
+      if (event.cancelable) event.preventDefault()
+      talk.current.begin()
+    }
+    const onTouchEnd = (event: TouchEvent): void => {
+      lastTouchAt.current = Date.now()
+      if (event.cancelable) event.preventDefault()
+      talk.current.end()
+    }
+    const onTouchCancel = (): void => {
+      lastTouchAt.current = Date.now()
+      talk.current.cancel()
+    }
+    const onMouseDown = (event: MouseEvent): void => {
+      if (Date.now() - lastTouchAt.current < 800 || event.button !== 0) return
+      event.preventDefault()
+      talk.current.begin()
+    }
+    btn.addEventListener('touchstart', onTouchStart, { passive: false })
+    btn.addEventListener('touchend', onTouchEnd)
+    btn.addEventListener('touchcancel', onTouchCancel)
+    btn.addEventListener('mousedown', onMouseDown)
+    return () => {
+      btn.removeEventListener('touchstart', onTouchStart)
+      btn.removeEventListener('touchend', onTouchEnd)
+      btn.removeEventListener('touchcancel', onTouchCancel)
+      btn.removeEventListener('mousedown', onMouseDown)
+    }
+  }, [levelDone])
+
+  // 鼠标在按钮外面松开也算松手
+  useEffect(() => {
+    const onMouseUp = (): void => talk.current.end()
+    window.addEventListener('mouseup', onMouseUp)
+    return () => window.removeEventListener('mouseup', onMouseUp)
+  }, [])
 
   const line = levelDone
     ? matched
@@ -97,8 +187,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
           aria-label={`朗读进度：第 ${Math.min(level + 1, levels.length)} 级，共 ${levels.length} 级`}
         >
           {levels.map((item, i) => {
-            const state =
-              i < level || (i === level && levelDone) ? 'done' : i === level ? 'current' : 'todo'
+            const state = i < level || (i === level && levelDone) ? 'done' : i === level ? 'current' : 'todo'
             return (
               <span
                 key={`${item.kind}-${i}`}
@@ -126,39 +215,47 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
           ))}
         </span>
         <div className="ss-speak-controls">
-          {supported && !levelDone && (
-            <button
-              type="button"
-              className="ss-orange-btn ss-speak-mic"
-              data-listening={phase === 'listening' ? 'true' : 'false'}
-              disabled={phase === 'listening'}
-              aria-label={phase === 'listening' ? '正在听你读' : `开始读：${target}`}
-              onClick={start}
-            >
-              <MicGlyph size={40} />
-            </button>
-          )}
-          {!levelDone && (
-            <button type="button" className="ss-pill-btn ss-speak-fallback" onClick={fallback}>
-              我读好了
-            </button>
-          )}
-          {levelDone && (
-            <span className="ss-speak-done">{matched ? '语音识别通过' : '读给自己听也很棒！'}</span>
+          {levelDone ? (
+            <span className="ss-speak-pass" aria-hidden>
+              <CheckGlyph size={50} />
+            </span>
+          ) : (
+            <div className="ss-speak-mic-wrap" data-shake={shakeTick > 0 ? String(shakeTick % 2) : undefined}>
+              <button
+                ref={micRef}
+                type="button"
+                className="ss-orange-btn ss-speak-mic"
+                data-listening={phase === 'listening' ? 'true' : 'false'}
+                aria-label={
+                  phase === 'listening' ? `正在听你读：${target}` : `按住话筒读「${target}」，松手完成`
+                }
+                onKeyDown={(event) => {
+                  if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
+                    event.preventDefault()
+                    talk.current.begin()
+                  }
+                }}
+                onKeyUp={(event) => {
+                  if (event.key === ' ' || event.key === 'Enter') {
+                    event.preventDefault()
+                    talk.current.end()
+                  }
+                }}
+                onBlur={() => talk.current.cancel()}
+              >
+                <MicGlyph size={56} />
+              </button>
+            </div>
           )}
         </div>
-        <div className="ss-speak-note">
-          {!levelDone && feedback && (
-            <span className="ss-speak-feedback" data-kind={feedback.kind} role="status">
-              {feedback.text}
-            </span>
-          )}
-          {!feedback && phase === 'prompt' && (
-            <span className="ss-speak-tip">
-              {supported ? '点橙色话筒读一读，读完会自动判断' : '先听一遍，再跟着读；点“我读好了”也可以继续'}
-            </span>
-          )}
-        </div>
+
+        {partyTick > 0 && (
+          <span key={partyTick} className="ss-speak-confetti" aria-hidden>
+            {Array.from({ length: 18 }, (_, i) => (
+              <i key={i} style={{ '--confetti-i': i } as CSSProperties} />
+            ))}
+          </span>
+        )}
       </div>
 
       <Fox pose={levelDone ? 'happy' : 'look'} className="ss-lesson-fox ss-speak-fox" />
@@ -166,7 +263,11 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
         <p>{line}</p>
       </div>
       <span className="ss-sr-only" aria-live="polite">
-        {levelDone ? `读完了：${target}` : `第 ${level + 1} 级：${target}`}
+        {levelDone
+          ? `读完了：${target}`
+          : phase === 'listening'
+            ? `正在听你读「${target}」`
+            : `按住话筒读「${target}」，松手完成`}
       </span>
     </div>
   )
