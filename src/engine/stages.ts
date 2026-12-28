@@ -28,10 +28,10 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 // ---------------------------------------------------------------- 玩
 
 export interface PlayState {
-  /** 已经找到的苹果数 */
-  taps: number
-  /** 需要找到的苹果总数 */
-  total: number
+  /** 已经完成的有效操作次数 */
+  steps: number
+  /** 需要完成的有效操作总次数 */
+  goal: number
   done: boolean
 }
 
@@ -39,11 +39,11 @@ export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState
   readonly type = 'play' as const
 
   constructor(private readonly lesson: LoadedLesson) {
-    super({ taps: 0, total: lesson.content.play.apples ?? 3, done: false })
+    super({ steps: 0, goal: lesson.content.play.goal ?? 3, done: false })
   }
 
   enter(): StageEffect[] {
-    this.set({ taps: 0, done: false })
+    this.set({ steps: 0, done: false })
     return [{ kind: 'say', text: this.lesson.content.play.speech }]
   }
 
@@ -52,19 +52,19 @@ export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState
   }
 
   dispatch(action: StageAction): StageEffect[] {
-    if (action.type !== 'playTap' || this.state.done) return []
+    if (action.type !== 'playStep' || this.state.done) return []
     const { char, play } = this.lesson.content
-    const taps = Math.min(this.state.total, this.state.taps + 1)
-    const done = taps >= this.state.total
-    this.set({ taps, done })
+    const steps = Math.min(this.state.goal, this.state.steps + 1)
+    const done = steps >= this.state.goal
+    this.set({ steps, done })
     if (done) {
-      // 摘完最后一只是玩环节的小高潮，顺势把「苹」再说一遍
+      // 最后一步是玩环节的小高潮，顺势把本字再说一遍
       return [
         { kind: 'sfx', name: 'strokeDone' },
         { kind: 'say', text: play.doneSpeech ?? char },
       ]
     }
-    // 每摘一只都读一遍这个字，玩里就建立初步印象
+    // 每一次有效操作都读一遍这个字，玩里就建立初步印象
     return [
       { kind: 'sfx', name: 'pop' },
       { kind: 'say', text: char },

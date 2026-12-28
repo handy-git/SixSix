@@ -32,7 +32,7 @@ function completeWrite(session: LessonSession, at: number): void {
 /** 点完三只苹果，停在“认”环节开头 */
 function reachLearn(session: LessonSession, now = 0): number {
   session.start(now)
-  for (let i = 0; i < (lessonJson.play.apples ?? 3); i++) session.dispatch({ type: 'playTap' }, now)
+  for (let i = 0; i < (lessonJson.play.goal ?? 3); i++) session.dispatch({ type: 'playStep' }, now)
   session.update(now)
   const learnAt = now + TIMING.playAdvanceMs
   session.update(learnAt)
@@ -107,20 +107,20 @@ describe('LessonSession', () => {
     expect(session.start(0)).toEqual([{ kind: 'say', text: lessonJson.play.speech }])
     const play = session.getSnapshot().stage
 
-    expect(session.dispatch({ type: 'playTap' }, 1)).toEqual([
+    expect(session.dispatch({ type: 'playStep' }, 1)).toEqual([
       { kind: 'sfx', name: 'pop' },
       { kind: 'say', text: '苹' },
     ])
-    expect(session.dispatch({ type: 'playTap' }, 2)).toEqual([
+    expect(session.dispatch({ type: 'playStep' }, 2)).toEqual([
       { kind: 'sfx', name: 'pop' },
       { kind: 'say', text: '苹' },
     ])
-    expect(session.dispatch({ type: 'playTap' }, 3)).toEqual([
+    expect(session.dispatch({ type: 'playStep' }, 3)).toEqual([
       { kind: 'sfx', name: 'strokeDone' },
       { kind: 'say', text: lessonJson.play.doneSpeech },
     ])
-    expect(stageState<PlayState>(play)).toEqual({ taps: 3, total: 3, done: true })
-    expect(session.dispatch({ type: 'playTap' }, 4)).toEqual([])
+    expect(stageState<PlayState>(play)).toEqual({ steps: 3, goal: 3, done: true })
+    expect(session.dispatch({ type: 'playStep' }, 4)).toEqual([])
     expect(play.stars()).toBeNull()
 
     expect(session.update(5)).toEqual([])
@@ -137,7 +137,7 @@ describe('LessonSession', () => {
     expect(session.getSnapshot().stage.type).toBe('play')
     expect(session.start(0)).toEqual([{ kind: 'say', text: lessonJson.play.speech }])
 
-    for (let i = 0; i < (lessonJson.play.apples ?? 3); i++) session.dispatch({ type: 'playTap' }, 1)
+    for (let i = 0; i < (lessonJson.play.goal ?? 3); i++) session.dispatch({ type: 'playStep' }, 1)
     session.update(2)
     const learnAt = 2 + TIMING.playAdvanceMs
     session.update(learnAt)

@@ -25,17 +25,17 @@ interface PickFx {
 
 export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
   const playStage = asStage<PlayState>(stage)
-  const taps = useStageValue(playStage, (s) => s.taps)
-  const total = useStageValue(playStage, (s) => s.total)
+  const steps = useStageValue(playStage, (s) => s.steps)
+  const goal = useStageValue(playStage, (s) => s.goal)
   const [collected, setCollected] = useState<number[]>([])
   const [burst, setBurst] = useState<PickFx | null>(null)
   const [flying, setFlying] = useState<PickFx | null>(null)
   const counterRef = useRef<HTMLDivElement>(null)
   const fxTimer = useRef<number | null>(null)
 
-  const apples = PLAY_APPLES.slice(0, total)
+  const apples = PLAY_APPLES.slice(0, goal)
   const nextIndex = apples.findIndex((_, i) => !collected.includes(i))
-  const done = taps >= total
+  const done = steps >= goal
 
   useEffect(
     () => () => {
@@ -45,7 +45,7 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
   )
 
   const pick = (index: number, event: MouseEvent<HTMLButtonElement>): void => {
-    if (collected.includes(index) || taps >= total) return
+    if (collected.includes(index) || steps >= goal) return
     const appleRect = event.currentTarget.getBoundingClientRect()
     const counterRect = counterRef.current?.getBoundingClientRect()
     const x = appleRect.left + appleRect.width / 2
@@ -60,7 +60,7 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
     setBurst(fx)
     setFlying(fx)
     setCollected((prev) => [...prev, index])
-    driver.dispatch({ type: 'playTap' })
+    driver.dispatch({ type: 'playStep' })
     if (fxTimer.current) window.clearTimeout(fxTimer.current)
     fxTimer.current = window.setTimeout(() => setFlying(null), 760)
   }
@@ -85,8 +85,8 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
         <span className="ss-play-counter-icon">
           <Apple detailed={false} />
         </span>
-        <strong key={taps} className="ss-play-counter-num">
-          {Math.min(taps, total)}/{total}
+        <strong key={steps} className="ss-play-counter-num">
+          {Math.min(steps, goal)}/{goal}
         </strong>
       </div>
 

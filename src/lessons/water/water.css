@@ -1,0 +1,706 @@
+/* 水字包专属样式：全部以 .ss-water-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-water-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 通用：玻璃瓶 */
+
+.ss-water-bottle {
+  position: relative;
+  display: block;
+}
+
+.ss-water-bottle-body {
+  position: absolute;
+  top: 31%;
+  right: 14.5%;
+  bottom: 4.2%;
+  left: 14.5%;
+  overflow: hidden;
+  border-radius: 16% 16% 12% 12% / 8% 8% 6% 6%;
+}
+
+.ss-water-bottle-water {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #93e6ff 0%, #4fc1f3 42%, #2a9fe0 100%);
+  box-shadow: inset 0 calc(3 * var(--k)) 0 rgba(255, 255, 255, 0.55);
+  transition: height 560ms cubic-bezier(0.3, 1.05, 0.5, 1);
+}
+
+.ss-water-bottle-water::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 14%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  content: '';
+}
+
+.ss-water-bottle-water i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  animation: ss-water-bubble 2.4s ease-in infinite;
+}
+
+.ss-water-bottle-water i:nth-child(1) {
+  bottom: 10%;
+  left: 24%;
+  width: 11%;
+}
+
+.ss-water-bottle-water i:nth-child(2) {
+  bottom: 26%;
+  left: 58%;
+  width: 8%;
+  animation-delay: 0.7s;
+}
+
+.ss-water-bottle-water i:nth-child(3) {
+  bottom: 46%;
+  left: 42%;
+  width: 6%;
+  animation-delay: 1.3s;
+}
+
+.ss-water-bottle-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes ss-water-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-46 * var(--k))) scale(1.1);
+  }
+}
+
+/* ---------------------------------------------------------------- 玩：乌鸦喝水 */
+
+.ss-water-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-water-play-counter-icon {
+  border-color: #e8fbff;
+  background: radial-gradient(circle at 40% 30%, #d9f3ff, #7cc9ee);
+}
+
+.ss-water-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(84, 186, 238, 0.98), rgba(32, 124, 188, 0.98));
+  animation: ss-water-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-water-play-counter-num {
+  display: inline-block;
+  animation: ss-water-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-water-play-crow {
+  position: absolute;
+  bottom: 7%;
+  left: 9%;
+  z-index: 3;
+  width: calc(238 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(20, 40, 60, 0.28));
+}
+
+.ss-water-play-crow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-water-play[data-complete='true'] .ss-water-play-crow {
+  transform-origin: 50% 100%;
+  animation: ss-water-crow-cheer 900ms ease-in-out 2;
+}
+
+.ss-water-play-bottle-wrap {
+  position: absolute;
+  top: 67%;
+  left: 62%;
+  z-index: 4;
+  width: calc(152 * var(--k));
+  height: calc(247 * var(--k));
+  transform: translate(-50%, -50%);
+}
+
+.ss-water-play-bottle {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(10 * var(--k)) calc(12 * var(--k)) rgba(20, 70, 110, 0.28));
+}
+
+.ss-water-play-stone {
+  position: absolute;
+  z-index: 5;
+  width: calc(78 * var(--k));
+  height: calc(66 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 160ms ease,
+    opacity 180ms ease;
+  animation: ss-water-stone-in 420ms var(--ss-ease-pop) both;
+}
+
+.ss-water-play-stone svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(6 * var(--k)) rgba(40, 40, 20, 0.3));
+  animation: ss-water-stone-bob 2.6s ease-in-out infinite;
+  animation-delay: var(--stone-delay, 0s);
+}
+
+.ss-water-play-stone:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-water-play-stone[data-dragging='true'] {
+  opacity: 0.22;
+}
+
+.ss-water-play-stone[data-collected='true'] {
+  pointer-events: none;
+  animation: ss-water-stone-gone 320ms ease-in forwards;
+}
+
+.ss-water-play-ghost {
+  position: fixed;
+  z-index: 28;
+  display: block;
+  width: calc(86 * var(--k));
+  height: calc(72 * var(--k));
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.08) rotate(-5deg);
+  transition: transform 120ms ease;
+}
+
+.ss-water-play-ghost svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(30, 50, 20, 0.35));
+}
+
+.ss-water-play-ghost[data-over='true'] {
+  transform: translate(-50%, -50%) scale(0.9);
+  opacity: 0.86;
+}
+
+.ss-water-play-splash {
+  position: fixed;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-water-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-water-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #e6f9ff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #7fd6ff, #2f9ee6);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(16, 84, 136, 0.45),
+    0 0 calc(34 * var(--k)) rgba(120, 214, 255, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(12, 70, 120, 0.45);
+  animation: ss-water-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-water-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-water-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #dff7ff, #4fc1f3);
+  opacity: 0;
+  animation: ss-water-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-water-stone-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-water-stone-gone {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(20deg);
+  }
+}
+
+@keyframes ss-water-stone-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k))) rotate(2deg);
+  }
+}
+
+@keyframes ss-water-crow-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-water-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-water-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-water-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-water-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：蓝色水面皮肤 */
+
+.ss-water-learn-drop {
+  width: calc(76 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(20, 80, 120, 0.25));
+}
+
+.ss-water-learn .ss-learn-tile {
+  border-color: #e8fbff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #a9e8ff 0%, #4fb8ef 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #1f7cb5,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(12, 60, 96, 0.26);
+  color: #0b3f63;
+}
+
+.ss-water-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #1f7cb5,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(8, 46, 76, 0.34);
+}
+
+.ss-water-learn .ss-learn-tile[data-over='true'] {
+  border-color: #d6f8ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(160, 236, 255, 0.6),
+    0 calc(5 * var(--k)) 0 #1f7cb5;
+}
+
+.ss-water-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #d6f8ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(160, 236, 255, 0.65),
+    0 calc(5 * var(--k)) 0 #1f7cb5,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(12, 60, 96, 0.26);
+}
+
+.ss-water-learn .ss-learn-slot {
+  border-color: rgba(86, 158, 196, 0.62);
+  background: rgba(235, 250, 255, 0.55);
+}
+
+.ss-water-learn .ss-learn-slot-char {
+  color: rgba(42, 110, 148, 0.32);
+}
+
+.ss-water-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #3ea6e0;
+  background: #e8f9ff;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(40, 140, 200, 0.22);
+}
+
+.ss-water-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #10405e;
+}
+
+/* ---------------------------------------------------------------- 练：水主题题面 */
+
+.ss-water-practice .ss-water-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(40, 150, 220, 0.55));
+}
+
+.ss-water-practice .ss-option-btn[data-state='idle'] {
+  border-color: #bfdbe8;
+  background: linear-gradient(180deg, #fdffff 0%, #e8f6fc 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(50, 130, 170, 0.14),
+    0 calc(5 * var(--k)) 0 #b4d1de;
+  color: #123f58;
+}
+
+.ss-water-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #8dc6e0;
+}
+
+/* 听滴水声 */
+.ss-water-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(144 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-water-listen-drop {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  width: calc(108 * var(--k));
+  height: calc(124 * var(--k));
+  transform: translate(-50%, -50%) rotate(-6deg);
+}
+
+.ss-water-listen-drop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(20, 80, 120, 0.25));
+}
+
+.ss-water-listen-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(56px, calc(70 * var(--k)), 70px);
+  height: clamp(56px, calc(70 * var(--k)), 70px);
+  border: calc(3 * var(--k)) solid #f2fcff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 calc(4 * var(--k)) 0 rgba(20, 110, 160, 0.35);
+  color: #1b7fb8;
+}
+
+.ss-water-listen-btn svg {
+  width: 54%;
+  height: 54%;
+}
+
+.ss-water-listen-rings {
+  position: absolute;
+  bottom: calc(26 * var(--k));
+  left: 50%;
+  width: calc(130 * var(--k));
+  height: calc(26 * var(--k));
+  transform: translateX(-50%);
+}
+
+.ss-water-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(60, 170, 225, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-water-ripple 1.8s ease-out infinite;
+}
+
+.ss-water-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+.ss-water-listen-tip {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(6 * var(--k));
+  padding: 1px clamp(8px, calc(12 * var(--k)), 12px);
+  border-radius: 999px;
+  background: #eefaff;
+  color: #17658f;
+  font-size: clamp(16px, calc(20 * var(--k)), 20px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+@keyframes ss-water-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图：瓶子里的水 */
+.ss-water-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(132 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-water-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-water-pic-bottle {
+  display: block;
+  width: calc(112 * var(--k));
+  height: calc(172 * var(--k));
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(20, 80, 120, 0.25));
+}
+
+.ss-water-pic-bottle .ss-water-bottle {
+  width: 100%;
+  height: 100%;
+}
+
+.ss-water-pic-sparkle {
+  position: absolute;
+  top: calc(10 * var(--k));
+  right: calc(-6 * var(--k));
+  width: calc(36 * var(--k));
+  height: auto;
+}
+
+.ss-water-pic-sparkle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-water-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(90, 150, 180, 0.36);
+  border-radius: 50%;
+  background: rgba(244, 252, 255, 0.9);
+  color: #2b7ea8;
+}
+
+.ss-water-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：水花 + 竖钩 = ？ */
+.ss-water-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-water-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-water-shape-op {
+  color: #8aa8b8;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-water-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #bfe3f2;
+  border-radius: calc(14 * var(--k));
+  background: #f0fbff;
+  line-height: 1;
+}
+
+.ss-water-shape-part[data-key='true'] {
+  border-color: #66c0e8;
+  background: #e2f6ff;
+}
+
+.ss-water-shape-part b {
+  color: #155a82;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-water-shape-part i {
+  color: #5a8299;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-water-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #7cc4e4;
+  border-radius: calc(14 * var(--k));
+  background: #f4fcff;
+  color: #1b7fb8;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-water-shape .ss-water-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
+
+/* ---------------------------------------------------------------- 说：水滴插图 */
+
+.ss-water-speak-drop {
+  flex: 0 0 auto;
+  width: clamp(56px, calc(92 * var(--k)), 92px);
+  height: auto;
+  margin-top: calc(2 * var(--k));
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(20, 80, 120, 0.25));
+}

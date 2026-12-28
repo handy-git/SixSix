@@ -76,15 +76,15 @@ export interface LessonContent {
     lockedLine: string
     ariaLabel: string
   }
-  /** 玩：趣味互动引入汉字，建立初步印象 */
+  /** 玩：趣味互动引入汉字；引擎只记「完成 goal 次有效操作」，具体怎么玩由字包场景自己设计 */
   play: {
     /** 引导语，显示在对话框里 */
     line: string
     /** 旁白，读出来的内容可以和显示的不一样 */
     speech: string
-    /** 要找到的苹果数量，不写默认 3 个 */
-    apples?: number
-    /** 摘完后的收尾播报 */
+    /** 需要完成的有效操作次数（点、拖、按都算），1–6，不写默认 3 */
+    goal?: number
+    /** 全部完成后的收尾播报 */
     doneSpeech?: string
   }
   /** 认：先看一遍笔顺，再把一句话拆开的字拖回原位 */

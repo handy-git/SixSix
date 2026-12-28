@@ -181,9 +181,9 @@ export function assertLesson(value: unknown): LessonContent {
 
   const strokeNames = write.strokeNames == null ? undefined : assertWordsLike(write.strokeNames, 'lesson.write.strokeNames')
 
-  const apples = play.apples == null ? undefined : int(play.apples, 'lesson.play.apples')
-  if (apples != null && apples > 3) {
-    throw new ContentError('lesson.play.apples 目前最多支持 3 个苹果')
+  const goal = play.goal == null ? undefined : int(play.goal, 'lesson.play.goal')
+  if (goal != null && (goal < 1 || goal > 6)) {
+    throw new ContentError('lesson.play.goal 必须是 1–6 的整数')
   }
 
   const sentence = str(learn.sentence, 'lesson.learn.sentence')
@@ -219,7 +219,7 @@ export function assertLesson(value: unknown): LessonContent {
     play: {
       line: str(play.line, 'lesson.play.line'),
       speech: str(play.speech, 'lesson.play.speech'),
-      apples,
+      goal,
       doneSpeech: optionalStr(play.doneSpeech, 'lesson.play.doneSpeech'),
     },
     learn: {

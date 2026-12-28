@@ -13,7 +13,7 @@ export const appleContent = {
   play: {
     line: '摘苹果，认识「苹」',
     speech: '摘苹果啦！每摘一个，就跟着读一遍苹果的「苹」。',
-    apples: 3,
+    goal: 3,
     doneSpeech: '三个苹果都摘到啦！它们都是苹果的苹。',
   },
   // 认：先看一遍「苹」的笔顺，再把「苹果真好吃」拆开的字拖回原位

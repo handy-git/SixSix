@@ -4,7 +4,7 @@ import type { StageType } from '@/content/types'
 export type StageAction =
   | { type: 'next' }
   | { type: 'replay' }
-  | { type: 'playTap' }
+  | { type: 'playStep' }
   | { type: 'learnWritingDone' }
   | { type: 'learnDrop'; slot: number; char: string }
   | { type: 'writerMistake' }

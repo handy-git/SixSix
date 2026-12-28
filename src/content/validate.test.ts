@@ -89,6 +89,18 @@ describe('内容校验', () => {
     expect(() => assertLesson(punctuated)).toThrow('4–6 个汉字')
   })
 
+  it('玩环节的操作次数 goal 只能是 1–6，不写默认 3', () => {
+    const zero = clone(lessonJson) as unknown as { play: { goal?: number } }
+    zero.play.goal = 0
+    expect(() => assertLesson(zero)).toThrow(ContentError)
+    const tooBig = clone(lessonJson) as unknown as { play: { goal?: number } }
+    tooBig.play.goal = 7
+    expect(() => assertLesson(tooBig)).toThrow('1–6')
+    const noGoal = clone(lessonJson) as unknown as { play: { goal?: number } }
+    delete noGoal.play.goal
+    expect(assertLesson(noGoal).play.goal).toBeUndefined()
+  })
+
   it('练的题型和说的级别必须是已知类型', () => {
     const badTask = clone(lessonJson)
     badTask.practice.tasks[0]!.kind = 'magic' as unknown as typeof badTask.practice.tasks[0]['kind']
