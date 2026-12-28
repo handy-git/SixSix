@@ -2,6 +2,10 @@ import type { VoiceClip } from '@/audio/voice/types'
 
 import appleChar from './apple-char.wav'
 import appleCorrect from './apple-correct.wav'
+import appleLearnCharChi from './apple-learn-char-chi.wav'
+import appleLearnCharGuo from './apple-learn-char-guo.wav'
+import appleLearnCharHao from './apple-learn-char-hao.wav'
+import appleLearnCharZhen from './apple-learn-char-zhen.wav'
 import appleLearnFinal from './apple-learn-final.wav'
 import appleLearnIntro from './apple-learn-intro.wav'
 import appleLearnSentence from './apple-learn-sentence.wav'
@@ -69,6 +73,26 @@ export const appleVoiceClips: VoiceClip[] = [
     id: 'apple-learn-intro',
     src: appleLearnIntro,
     texts: ['看一遍「苹」怎么写。苹，苹果的苹。上面是草字头，下面是平。'],
+  },
+  {
+    id: 'apple-learn-char-guo',
+    src: appleLearnCharGuo,
+    texts: ['果', '果。'],
+  },
+  {
+    id: 'apple-learn-char-zhen',
+    src: appleLearnCharZhen,
+    texts: ['真', '真。'],
+  },
+  {
+    id: 'apple-learn-char-hao',
+    src: appleLearnCharHao,
+    texts: ['好', '好。'],
+  },
+  {
+    id: 'apple-learn-char-chi',
+    src: appleLearnCharChi,
+    texts: ['吃', '吃。'],
   },
   {
     id: 'apple-learn-sentence',

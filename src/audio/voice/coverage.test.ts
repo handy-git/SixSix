@@ -19,8 +19,12 @@ function collectSpokenTexts(content: LessonContent): string[] {
 
   add(`${content.learn.line}。${content.learn.speech}`)
   add(`记住这句话：${content.learn.sentence}。`)
-  const lastChar = [...content.learn.sentence].at(-1)
+  const sentenceChars = [...content.learn.sentence].filter((ch) => /\p{Script=Han}/u.test(ch))
+  const lastChar = sentenceChars.at(-1)
   add(`${lastChar}。${content.learn.doneSpeech ?? `${content.learn.sentence}。拼好啦！`}`)
+  for (const ch of sentenceChars) {
+    add(`${ch}。`)
+  }
   add('把字拖回原位。')
   for (const word of content.learn.words) add(word.text)
 

@@ -2,6 +2,9 @@ import type { VoiceClip } from '@/audio/voice/types'
 
 import waterChar from './water-char.wav'
 import waterCorrect from './water-correct.wav'
+import waterLearnCharHe from './water-learn-char-he.wav'
+import waterLearnCharWu from './water-learn-char-wu.wav'
+import waterLearnCharYa from './water-learn-char-ya.wav'
 import waterLearnFinal from './water-learn-final.wav'
 import waterLearnIntro from './water-learn-intro.wav'
 import waterLearnSentence from './water-learn-sentence.wav'
@@ -67,6 +70,21 @@ export const waterVoiceClips: VoiceClip[] = [
     id: 'water-learn-intro',
     src: waterLearnIntro,
     texts: ['看一遍「水」怎么写。水，喝水的水。中间是竖钩，左边横撇，右边撇和捺。'],
+  },
+  {
+    id: 'water-learn-char-wu',
+    src: waterLearnCharWu,
+    texts: ['乌', '乌。'],
+  },
+  {
+    id: 'water-learn-char-ya',
+    src: waterLearnCharYa,
+    texts: ['鸦', '鸦。'],
+  },
+  {
+    id: 'water-learn-char-he',
+    src: waterLearnCharHe,
+    texts: ['喝', '喝。'],
   },
   {
     id: 'water-learn-sentence',
