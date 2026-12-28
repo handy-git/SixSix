@@ -45,13 +45,6 @@ export function LessonScreen() {
             afterPause={!isResult}
             onJump={adminJump ? (index) => driver.jumpToStage(index) : undefined}
           />
-          {!isResult && (
-            <div className="ss-lesson-target" aria-label={`今天认识的字：${lesson.content.char}，${lesson.content.pinyin}`}>
-              <span className="ss-lesson-target-label">今天认识</span>
-              <strong className="ss-lesson-target-char">{lesson.content.char}</strong>
-              <span className="ss-lesson-target-pinyin">{lesson.content.pinyin}</span>
-            </div>
-          )}
           <span className="ss-sr-only" aria-live="polite">
             {isResult ? '全部学完啦' : `当前步骤：${STEP_LABELS[stage.type]}`}
           </span>

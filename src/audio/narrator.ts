@@ -1,6 +1,7 @@
 /** 系统自带的中文语音；没有语音引擎时静默，流程靠引擎里的超时兜底 */
 export class Narrator {
   private voice: SpeechSynthesisVoice | null = null
+  private current: SpeechSynthesisUtterance | null = null
   private token = 0
   private enabled = true
   private readonly supported: boolean
@@ -39,11 +40,20 @@ export class Narrator {
   /** 读一句话；onEnd 只会在这句话正常读完或出错时触发，被新的一句话打断时不会 */
   say(text: string, onEnd?: () => void): boolean {
     if (!this.supported || !this.enabled) return false
-    speechSynthesis.cancel()
     const token = ++this.token
+    const previous = this.current
+    // 上一句自然读完时 current 已清空，此时千万别再 cancel：
+    // Chrome 在上一句 onend 里 cancel + speak 会把新的一句话直接吞掉。
+    if (previous) {
+      previous.onend = null
+      previous.onerror = null
+      this.current = null
+      speechSynthesis.cancel()
+    }
     const finish = (): void => {
       if (token !== this.token) return
       this.token++
+      if (this.current === utterance) this.current = null
       onEnd?.()
     }
     const utterance = new SpeechSynthesisUtterance(text)
@@ -53,13 +63,26 @@ export class Narrator {
     utterance.pitch = 1.05
     utterance.onend = finish
     utterance.onerror = finish
-    speechSynthesis.speak(utterance)
+    this.current = utterance
+    const speak = (): void => {
+      if (token !== this.token) return
+      speechSynthesis.speak(utterance)
+    }
+    // 打断正在读的句子时，cancel 后留一拍再开口，避免新句子被浏览器吞掉
+    if (previous) window.setTimeout(speak, 60)
+    else speak()
     return true
   }
 
   stop(): void {
     if (!this.supported) return
     this.token++
+    const current = this.current
+    if (current) {
+      current.onend = null
+      current.onerror = null
+      this.current = null
+    }
     speechSynthesis.cancel()
   }
 }
