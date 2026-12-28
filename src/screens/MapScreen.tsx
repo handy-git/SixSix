@@ -229,6 +229,7 @@ export function MapScreen() {
               type="button"
               className="ss-map-node ss-map-node--open"
               data-selected={selected?.content.id === lesson.content.id ? 'true' : 'false'}
+              data-mastered={stars >= 3 ? 'true' : 'false'}
               style={
                 {
                   left: pos.left,
