@@ -52,14 +52,16 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
   const handleRef = useRef<ListenHandle | null>(null)
   const pressedRef = useRef(false)
   const settledRef = useRef(false)
+  const pendingRef = useRef<{ matched: boolean; transcript?: string } | null>(null)
   const lastTouchAt = useRef(0)
+  // 本地按住状态：直接驱动话筒的按下效果，按住期间识别提前结束也不会让效果中断
+  const [holding, setHolding] = useState(false)
   const talk = useRef({ begin: () => undefined, end: () => undefined, cancel: () => undefined })
 
-  const finish = (result: { matched: boolean; transcript?: string } | null): void => {
+  const dispatchResult = (result: { matched: boolean; transcript?: string } | null): void => {
     if (settledRef.current) return
     settledRef.current = true
-    pressedRef.current = false
-    handleRef.current = null
+    pendingRef.current = null
     if (result === null) {
       // 浏览器没有语音识别：按住松手直接算读完这一级
       driver.dispatch({ type: 'speakFallback' })
@@ -68,26 +70,47 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
     driver.dispatch({ type: 'speakResult', matched: result.matched, transcript: result.transcript || undefined })
   }
 
+  const submitPending = (fallback = false): void => {
+    if (settledRef.current) return
+    if (fallback) {
+      dispatchResult(null)
+      return
+    }
+    dispatchResult(pendingRef.current ?? { matched: false })
+  }
+
   talk.current = {
     begin: () => {
       if (levelDone || pressedRef.current) return
       pressedRef.current = true
       settledRef.current = false
+      pendingRef.current = null
+      setHolding(true)
       sfx.unlock()
       driver.dispatch({ type: 'speakStart' })
       if (!supported) return
       const targets = current?.accept ? [target, ...current.accept] : [target]
       handleRef.current = listenForCharacter(
         targets,
-        (outcome) => finish({ matched: outcome.matched, transcript: outcome.transcript }),
+        (outcome) => {
+          // 识别可能比松手更早结束（桌面浏览器很常见）：先记下结果，等松手再统一判定
+          pendingRef.current = { matched: outcome.matched, transcript: outcome.transcript || undefined }
+          handleRef.current = null
+          if (!pressedRef.current) submitPending()
+        },
         { hold: true },
       )
     },
     end: () => {
       if (!pressedRef.current) return
       pressedRef.current = false
+      setHolding(false)
       if (!supported) {
-        finish(null)
+        submitPending(true)
+        return
+      }
+      if (pendingRef.current) {
+        submitPending()
         return
       }
       handleRef.current?.stop()
@@ -95,9 +118,11 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
     cancel: () => {
       if (!pressedRef.current) return
       pressedRef.current = false
+      setHolding(false)
       const handle = handleRef.current
       handleRef.current = null
       handle?.cancel()
+      pendingRef.current = null
       if (!settledRef.current) {
         settledRef.current = true
         driver.dispatch({ type: 'speakResult', matched: false })
@@ -112,6 +137,8 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       handleRef.current = null
       pressedRef.current = false
       settledRef.current = false
+      pendingRef.current = null
+      setHolding(false)
     }
   }, [level])
 
@@ -151,18 +178,23 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
     }
   }, [levelDone])
 
-  // 鼠标在按钮外面松开也算松手
+  // 鼠标在按钮外面松开也算松手；窗口失焦就取消本次按住
   useEffect(() => {
     const onMouseUp = (): void => talk.current.end()
+    const onBlur = (): void => talk.current.cancel()
     window.addEventListener('mouseup', onMouseUp)
-    return () => window.removeEventListener('mouseup', onMouseUp)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('mouseup', onMouseUp)
+      window.removeEventListener('blur', onBlur)
+    }
   }, [])
 
   const line = levelDone
     ? matched
       ? (speak.successLine ?? '读得真好！')
       : '三级都读完啦！'
-    : phase === 'listening'
+    : holding
       ? `正在听你读「${target}」`
       : (current?.line ?? '')
 
@@ -209,7 +241,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
           {target}
         </div>
         {current?.kind !== 'sentence' && <Apple className="ss-speak-apple" />}
-        <span className="ss-speak-waves" data-active={phase === 'listening' ? 'true' : 'false'} aria-hidden>
+        <span className="ss-speak-waves" data-active={holding ? 'true' : 'false'} aria-hidden>
           {Array.from({ length: 7 }, (_, i) => (
             <i key={i} />
           ))}
@@ -225,10 +257,9 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
                 ref={micRef}
                 type="button"
                 className="ss-orange-btn ss-speak-mic"
-                data-listening={phase === 'listening' ? 'true' : 'false'}
-                aria-label={
-                  phase === 'listening' ? `正在听你读：${target}` : `按住话筒读「${target}」，松手完成`
-                }
+                data-listening={holding ? 'true' : 'false'}
+                aria-label={holding ? `正在听你读：${target}` : `按住话筒读「${target}」，松手完成`}
+                onContextMenu={(event) => event.preventDefault()}
                 onKeyDown={(event) => {
                   if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
                     event.preventDefault()
@@ -265,7 +296,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       <span className="ss-sr-only" aria-live="polite">
         {levelDone
           ? `读完了：${target}`
-          : phase === 'listening'
+          : holding
             ? `正在听你读「${target}」`
             : `按住话筒读「${target}」，松手完成`}
       </span>
