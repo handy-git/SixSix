@@ -10,7 +10,7 @@ interface HanziDemoProps {
 }
 
 function demoSize(): number {
-  return Math.round(Math.min(window.innerHeight * 0.42, window.innerWidth * 0.2, 300))
+  return Math.round(Math.min(window.innerHeight * 0.46, window.innerWidth * 0.22, 320))
 }
 
 /**

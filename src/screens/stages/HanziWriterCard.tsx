@@ -16,7 +16,7 @@ const HW_PADDING = 12
 const RADICAL_COLOR = '#c9781a'
 
 function boardSizeForViewport(): number {
-  return Math.round(Math.min(window.innerHeight * 0.6, window.innerWidth * 0.36, 440))
+  return Math.round(Math.min(window.innerHeight * 0.65, window.innerWidth * 0.4, 480))
 }
 
 /**

@@ -32,10 +32,10 @@ interface PuzzleLayout {
 
 function computeLayout(count: number, width: number, height: number): PuzzleLayout {
   const k = Math.min(width / 1280, height / 720)
-  const size = Math.round(Math.max(50, Math.min(104, 104 * k)))
+  const size = Math.round(Math.max(50, Math.min(116, 116 * k)))
   const gap = Math.round(Math.max(8, 12 * k))
   const total = count * size + (count - 1) * gap
-  const rowCx = width * 0.565
+  const rowCx = width * 0.585
   const rowCy = Math.max(height * 0.24, 68)
   const slots = Array.from({ length: count }, (_, i) => ({
     x: rowCx - total / 2 + size / 2 + i * (size + gap),
