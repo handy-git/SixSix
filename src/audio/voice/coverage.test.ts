@@ -29,6 +29,7 @@ function collectSpokenTexts(content: LessonContent): string[] {
     add(task.line)
   }
   add(`答对了，这是「${content.char}」字。`)
+  add('答错了。')
 
   add(content.write.speech ?? content.write.line)
   add(content.write.doneLine)

@@ -87,6 +87,7 @@ export const appleContent = {
       {
         kind: 'sentence',
         text: '苹果红红的，甜甜的。',
+        pinyin: 'píng guǒ hóng hóng de, tián tián de',
         line: '请说 苹果红红的，甜甜的',
         speech: '请说 苹果红红的，甜甜的。',
       },

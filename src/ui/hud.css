@@ -2306,6 +2306,7 @@
 }
 
 .ss-speak-pinyin {
+  max-width: 100%;
   padding: calc(2 * var(--k)) calc(20 * var(--k));
   border: calc(3 * var(--k)) solid #ead4b2;
   border-radius: 999px;
@@ -2316,6 +2317,21 @@
   font-weight: 800;
   letter-spacing: 3px;
   line-height: 1.35;
+  text-align: center;
+}
+
+.ss-speak-pinyin[data-kind='word'] {
+  font-size: clamp(20px, calc(28 * var(--k)), 28px);
+}
+
+.ss-speak-pinyin[data-kind='sentence'] {
+  padding-right: calc(14 * var(--k));
+  padding-left: calc(14 * var(--k));
+  border-radius: calc(18 * var(--k));
+  font-size: clamp(15px, calc(20 * var(--k)), 20px);
+  letter-spacing: 1px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ss-speak-word {

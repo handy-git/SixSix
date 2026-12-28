@@ -78,6 +78,7 @@ export const waterContent = {
       {
         kind: 'sentence',
         text: '乌鸦喝水。',
+        pinyin: 'wū yā hē shuǐ',
         line: '请说 乌鸦喝水',
         speech: '请说 乌鸦喝水。',
       },

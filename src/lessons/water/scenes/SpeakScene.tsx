@@ -115,7 +115,11 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
           })}
         </div>
 
-        {current?.pinyin && <span className="ss-speak-pinyin">{current.pinyin}</span>}
+        {current?.pinyin && (
+          <span className="ss-speak-pinyin" data-kind={current.kind}>
+            {current.pinyin}
+          </span>
+        )}
         <div className="ss-speak-word" data-kind={current?.kind ?? 'char'}>
           {target}
         </div>
