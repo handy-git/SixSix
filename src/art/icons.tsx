@@ -39,13 +39,13 @@ export function GlowStar({ size = 40, className, style }: IconProps) {
   )
 }
 
-/** 白色喇叭图标（放在橙色圆按钮里） */
-export function SpeakerIcon({ size = 24, className, style }: IconProps) {
+/** 线描喇叭：安静的重听入口用，颜色跟随 currentColor，不再用大白块抢视线 */
+export function ReplaySpeakerIcon({ size = 24, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" className={className} style={style} aria-hidden focusable="false">
-      <path d="M5 12.2 H 9.6 L 15.8 6.8 C 16.8 5.9, 18.4 6.6, 18.4 8 V 24 C 18.4 25.4, 16.8 26.1, 15.8 25.2 L 9.6 19.8 H 5 C 4.2 19.8, 3.6 19.2, 3.6 18.4 V 13.6 C 3.6 12.8, 4.2 12.2, 5 12.2 Z" fill="#fffaf0" />
-      <path d="M21.8 11.4 C 23.6 13.2, 24.5 14.9, 24.5 16 C 24.5 17.1, 23.6 18.8, 21.8 20.6" stroke="#fffaf0" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-      <path d="M25.2 8 C 28 10.6, 29.4 13.3, 29.4 16 C 29.4 18.7, 28 21.4, 25.2 24" stroke="#fffaf0" strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.95" />
+      <path d="M5 12.2 H 9.6 L 15.8 6.8 C 16.8 5.9, 18.4 6.6, 18.4 8 V 24 C 18.4 25.4, 16.8 26.1, 15.8 25.2 L 9.6 19.8 H 5 C 4.2 19.8, 3.6 19.2, 3.6 18.4 V 13.6 C 3.6 12.8, 4.2 12.2, 5 12.2 Z" fill="currentColor" />
+      <path d="M21.8 11.4 C 23.6 13.2, 24.5 14.9, 24.5 16 C 24.5 17.1, 23.6 18.8, 21.8 20.6" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+      <path d="M25.2 8 C 28 10.6, 29.4 13.3, 29.4 16 C 29.4 18.7, 28 21.4, 25.2 24" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.9" />
     </svg>
   )
 }

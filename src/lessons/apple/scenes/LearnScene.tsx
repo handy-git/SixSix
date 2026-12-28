@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { SpeakerIcon } from '@/art/icons'
+import { ReplaySpeakerIcon } from '@/art/icons'
 import type { LearnState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -26,14 +26,14 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
       <div className="ss-card ss-learn-card" data-ready={canAdvance ? 'true' : 'false'}>
         <button
           type="button"
-          className="ss-orange-btn ss-card-speaker"
-          aria-label="听一听"
+          className="ss-replay-btn ss-card-speaker"
+          aria-label="再听一遍"
           onClick={() => {
             sfx.unlock()
             driver.replayVoice()
           }}
         >
-          <SpeakerIcon size={40} />
+          <ReplaySpeakerIcon size={22} />
         </button>
 
         <button

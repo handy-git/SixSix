@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { narrator, sfx } from '@/audio'
 import { listenForCharacter, supportsSpeechRecognition } from '@/audio/recognizer'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph, MicGlyph, SpeakerIcon } from '@/art/icons'
+import { CheckGlyph, MicGlyph, ReplaySpeakerIcon } from '@/art/icons'
 import type { SpeakState } from '@/engine'
 import type { SpeakLevelKind } from '@/content/types'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
@@ -81,14 +81,14 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       <div className="ss-card ss-speak-card" data-kind={current?.kind ?? 'char'} data-done={levelDone ? 'true' : 'false'}>
         <button
           type="button"
-          className="ss-orange-btn ss-card-speaker"
+          className="ss-replay-btn ss-card-speaker"
           aria-label="再听一遍"
           onClick={() => {
             sfx.unlock()
             narrator.say(target)
           }}
         >
-          <SpeakerIcon size={40} />
+          <ReplaySpeakerIcon size={22} />
         </button>
 
         <div

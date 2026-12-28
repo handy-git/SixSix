@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
-import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { GlowStar, PlayGlyph, SpeakerIcon } from '@/art/icons'
+import { GlowStar, PlayGlyph } from '@/art/icons'
 import type { ResultState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -124,17 +123,6 @@ export function ResultScene({ stage, lesson, driver }: StageSceneProps) {
       <Fox pose="cheer" className="ss-result-fox" />
 
       <div className="ss-result-actions">
-        <button
-          type="button"
-          className="ss-orange-btn ss-result-speaker"
-          aria-label="再听一遍奖励语音"
-          onClick={() => {
-            sfx.unlock()
-            narrator.say(lesson.content.result.speech)
-          }}
-        >
-          <SpeakerIcon size={46} />
-        </button>
         <button type="button" className="ss-result-next" onClick={() => driver.dispatch({ type: 'next' })}>
           <span>继续学习</span>
           <PlayGlyph size={30} className="ss-result-next-play" />

@@ -3,7 +3,7 @@ import { narrator, sfx } from '@/audio'
 import { MapBackdrop } from '@/art/backgrounds'
 import { Fox } from '@/art/Fox'
 import { ForestAmbient } from '@/art/ForestAmbient'
-import { BackArrow, LockGlyph, SpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
+import { BackArrow, LockGlyph, ReplaySpeakerIcon, StarIcon, TreeGlyph } from '@/art/icons'
 import type { LessonPackage } from '@/lessons/types'
 import { useAppStore } from '@/store/useAppStore'
 import { SparkleBurst } from '@/ui/SparkleBurst'
@@ -311,7 +311,7 @@ export function MapScreen() {
             </button>
             <button
               type="button"
-              className="ss-orange-btn ss-map-card-speaker"
+              className="ss-replay-btn ss-map-card-speaker"
               aria-label="朗读汉字"
               onClick={(e) => {
                 e.stopPropagation()
@@ -320,7 +320,7 @@ export function MapScreen() {
                 narrator.say(selected.content.learn.speech)
               }}
             >
-              <SpeakerIcon size={36} />
+              <ReplaySpeakerIcon size={22} />
             </button>
           </div>
         )}

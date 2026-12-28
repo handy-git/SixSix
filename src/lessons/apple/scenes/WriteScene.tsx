@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { HandPointer, SpeakerIcon, StarIcon } from '@/art/icons'
+import { HandPointer, ReplaySpeakerIcon, StarIcon } from '@/art/icons'
 import type { WriteState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -30,14 +30,14 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
         <div className="ss-write-tab">
           <button
             type="button"
-            className="ss-orange-btn ss-write-speaker"
+            className="ss-replay-btn ss-write-speaker"
             aria-label="听汉字读音"
             onClick={() => {
               sfx.unlock()
               narrator.say(lesson.content.char)
             }}
           >
-            <SpeakerIcon size={34} />
+            <ReplaySpeakerIcon size={22} />
           </button>
           <span className="ss-write-tab-char">{lesson.content.char}</span>
           <span className="ss-write-meter">
