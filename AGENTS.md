@@ -20,41 +20,41 @@
 - 通用舞台：`src/ui/StageShell.tsx`
 - 字包：`src/lessons/`
 
-## 新增字包
+## 新增一个字
 
-目标：新增一个汉字时，只增加一个自包含目录，不改公共文件。
-
-1. 新建 `src/lessons/<英文名>/index.ts`，默认导出 `LessonPackage`。
-2. 目录名必须等于 `content.id`，只能使用小写英文、数字和短横线。
-3. 可选 `order` 写非负整数；越小越靠前，相同或未写时按英文 id 排序。
-4. 文案、笔画、专属素材、场景、样式全部放在自己的目录。
-5. 包内 CSS 类名必须带字包前缀（如 `.ss-<id>-*`）；公共结构类只复用，不重复定义。
-6. 以 `_` 开头的目录不会自动注册，可放字包内部的局部共享文件。
-7. 正常新增字包不需要修改 `registry.ts`、`useAppStore.ts`、`MapScreen.tsx` 或测试。
-8. 每个字包的画面、互动、题型、朗读级别都可以完全不同：在 `scenes/` 里自由设计，不要求沿用其他字包的玩法；只需守住五步骨架和下面的公共约定。
-
-标准结构：
+目标：新增一个字只加 `src/lessons/<id>/` 一个自包含目录，不改公共文件。
 
 ```text
-src/lessons/
-  types.ts
-  registry.ts
-  <英文名>/
-    index.ts        # 默认导出 LessonPackage，content.id = 目录名
-    content.ts
-    hanzi.json
-    art/
-    scenes/
-    <英文名>.css
+src/lessons/<id>/
+  index.ts        # 默认导出 LessonPackage，content.id = 目录名
+  content.ts
+  hanzi.json      # 该字 strokes + medians（radStrokes 可选）
+  art/            # 该字专属插画
+  scenes/         # play / learn / practice / write / speak / result 六个场景
+  <id>.css        # 类名必须带字包前缀 .ss-<id>-*
 ```
 
-字包入口必须使用现有内容校验：
+1. 目录名用小写英文、数字、短横线，必须等于 `content.id`；可选 `order` 非负整数（越小越靠前）。`_` 开头目录不注册。
+2. 写 `content.ts`：`stages` 固定；`learn.sentence` 4–6 汉字且含本字；`learn.words` 含本字；`write.strokeNames` 数量等于笔画数；`practice.tasks` 的 `kind` 仅 `listen/picture/shape`、干扰字够 `perRound`；`speak.levels` 的 `kind` 仅 `char/word/sentence`；`play.apples ≤ 3`。
+3. 写 `scenes/` 六个场景，全部按本字重新设计（见下面玩法独立）；公共层不兜底，缺哪个该步就空白。
+4. `index.ts` 先过校验再默认导出 `LessonPackage`：
 
-```ts
-export const lesson = assertLesson(rawContent)
-export const hanzi = assertHanzi(rawHanzi, lesson.char)
-assertLessonMatchesHanzi(lesson, hanzi)
-```
+   ```ts
+   export const lesson = assertLesson(rawContent)
+   export const hanzi = assertHanzi(rawHanzi, lesson.char)
+   assertLessonMatchesHanzi(lesson, hanzi)
+   ```
+
+5. 跑 `pnpm typecheck`、`pnpm test`、`pnpm build`，并按「验证」里的视口走完整五步。
+
+玩法必须独立（硬性）：
+
+- 玩、认、练、写 四步的玩法、画面、题型、文案、素材都必须围绕这个字重新设计，禁止复用 `apple` 或其他字包的场景与套路。
+- 玩：每个字一个专属小互动，不能都做成摘苹果；认：每个字一个专属认法，不能都做成拼句子；练、写同样另设计。
+- 说 可以共用“字 → 词 → 句”三级框架，但内容必须围绕本字。
+- 只共用公共组件和样式 token（`StepProgress`、`HanziDemo`、`HanziWriterCard`、`.ss-card`、`.ss-replay-btn`、`Fox`、图标等），不复制其他字包场景。
+
+会超出字包范围、需要改公共层的：新增 Stage/Action、新题型 `kind`、新校验字段或改引擎规则（动 `src/content`、`src/engine`、`src/screens`）；正常加字不改 `registry.ts`、`useAppStore.ts`、`MapScreen.tsx` 或公共测试。
 
 ## 公共层约束
 
