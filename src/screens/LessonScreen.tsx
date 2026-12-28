@@ -16,6 +16,7 @@ export function LessonScreen() {
   const { lesson, driver } = useLessonRuntime()
   const { stage, stepIndex } = useLessonSnapshot()
   const openMap = useAppStore((s) => s.openMap)
+  const adminJump = useAppStore((s) => s.adminJump)
   const [confirmExit, setConfirmExit] = useState(false)
   const Scene = lesson.scenes[stage.type]
   const Backdrop = lesson.art.backdrops?.[stage.type] ?? (stage.type === 'result' ? ResultBackdrop : LessonBackdrop)
@@ -39,7 +40,11 @@ export function LessonScreen() {
               <PauseGlyph size={38} />
             </button>
           )}
-          <StepProgress current={stepIndex} afterPause={!isResult} />
+          <StepProgress
+            current={stepIndex}
+            afterPause={!isResult}
+            onJump={adminJump ? (index) => driver.jumpToStage(index) : undefined}
+          />
           <span className="ss-sr-only" aria-live="polite">
             {isResult ? '全部学完啦' : `当前步骤：${STEP_LABELS[stage.type]}`}
           </span>

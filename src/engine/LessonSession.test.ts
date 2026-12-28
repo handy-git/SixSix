@@ -437,6 +437,27 @@ describe('LessonSession', () => {
     expect(stageState<LearnState>(learn).phase).toBe('sentence')
   })
 
+  it('管理员跳关：jumpTo 直接进入指定环节，越界忽略，可跳回前面或结算页', () => {
+    const session = new LessonSession(makeLesson())
+    session.start(0)
+    const effects = session.jumpTo(3, 10)
+    expect(effects.some((effect) => effect.kind === 'say')).toBe(true)
+    expect(session.getSnapshot()).toMatchObject({ index: 3, stepIndex: 3 })
+    expect(session.getSnapshot().stage.type).toBe('write')
+    // 已经在写环节，再跳一次写不重复进入
+    expect(session.jumpTo(3, 11)).toEqual([])
+    // 越界忽略
+    expect(session.jumpTo(99, 12)).toEqual([])
+    expect(session.jumpTo(-1, 13)).toEqual([])
+    // 跳回玩环节
+    expect(session.jumpTo(0, 20).some((effect) => effect.kind === 'say')).toBe(true)
+    expect(session.getSnapshot().stage.type).toBe('play')
+    // 直接跳到结算页
+    session.jumpTo(5, 30)
+    expect(session.getSnapshot()).toMatchObject({ index: 5, stepIndex: 5 })
+    expect(session.getSnapshot().stage.type).toBe('result')
+  })
+
   it('认环节：填好的虚位不再接受拖动，拖错不增加 matched', () => {
     const session = new LessonSession(makeLesson())
     const learnAt = reachLearn(session, 0)

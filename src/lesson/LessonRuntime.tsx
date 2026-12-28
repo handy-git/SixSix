@@ -35,6 +35,12 @@ export class LessonDriver {
     if (this.lastSpeech) narrator.say(this.lastSpeech)
   }
 
+  /** 管理员跳关：直接跳到第 index 个环节（0=玩 … 4=说） */
+  jumpToStage = (index: number): void => {
+    if (!this.running) return
+    this.play(this.session.jumpTo(index, performance.now()))
+  }
+
   dispose(): void {
     this.running = false
     cancelAnimationFrame(this.frame)

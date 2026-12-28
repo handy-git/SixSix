@@ -84,6 +84,21 @@ export class LessonSession {
     return now - this.doneAt >= delay ? [...effects, ...this.leaveCurrent(now)] : effects
   }
 
+  /** 管理员跳关：直接进入指定的环节（index 为 stages 下标），跳过的环节不计分 */
+  jumpTo(index: number, now: number): StageEffect[] {
+    if (!Number.isInteger(index) || index < 0 || index >= this.snapshot.total) return []
+    if (!this.snapshot.finished && index === this.snapshot.index) return []
+    this.doneAt = null
+    this.snapshot = {
+      ...this.snapshot,
+      index,
+      stepIndex: Math.min(index, this.stepTotal),
+      stage: this.createStage(index),
+      finished: false,
+    }
+    return this.enterCurrent(now)
+  }
+
   dispatch(action: StageAction, now: number): StageEffect[] {
     switch (action.type) {
       case 'next':

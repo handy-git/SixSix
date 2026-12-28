@@ -30,7 +30,25 @@ function SoundToggleRow() {
   )
 }
 
-/** 设置：声音开关、画面方向、进度重置与学习报告入口（首页左下角小按钮进入） */
+/** 管理员跳关开关（默认关闭）：开启后上课时点左上角步骤圆牌直接跳到那一步 */
+function AdminJumpToggleRow() {
+  const adminJump = useAppStore((s) => s.adminJump)
+  const setAdminJump = useAppStore((s) => s.setAdminJump)
+
+  return (
+    <div className="ss-parent-row">
+      <div className="ss-parent-text">
+        <strong>管理员跳关</strong>
+        <span>{adminJump ? '已开启：上课时点左上角 玩/认/练/写/说 直接跳到那一步' : '默认关闭，测试时可开启快速跳关'}</span>
+      </div>
+      <Button size="large" type={adminJump ? 'default' : 'primary'} onClick={() => setAdminJump(!adminJump)}>
+        {adminJump ? '关闭跳关' : '开启跳关'}
+      </Button>
+    </div>
+  )
+}
+
+/** 设置：声音开关、管理员跳关、画面方向、进度重置与学习报告入口（首页左下角小按钮进入） */
 export function SettingsModal({ open, onClose, onOpenReport }: SettingsModalProps) {
   const resetProgress = useAppStore((s) => s.resetProgress)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -61,6 +79,7 @@ export function SettingsModal({ open, onClose, onOpenReport }: SettingsModalProp
     >
       <div className="ss-parent-rows">
         <SoundToggleRow />
+        <AdminJumpToggleRow />
         <div className="ss-parent-row">
           <div className="ss-parent-text">
             <strong>画面方向</strong>
