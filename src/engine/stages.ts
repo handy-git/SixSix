@@ -481,28 +481,44 @@ export interface SpeakState {
 
 export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakState> {
   readonly type = 'speak' as const
+  private readonly finalSpeechMs: number
+  private doneAt = 0
+  private finalSpeechDone = false
 
   constructor(private readonly lesson: LoadedLesson) {
     super({ level: 0, levelCount: lesson.content.speak.levels.length, phase: 'prompt', wrongTick: 0, matched: false })
+    this.finalSpeechMs = estimateSpeechMs(lesson.content.speak.successLine ?? '读得真好！')
   }
 
   enter(): StageEffect[] {
+    this.finalSpeechDone = false
     this.set({ level: 0, phase: 'prompt', wrongTick: 0, matched: false })
     return [{ kind: 'say', text: this.lesson.content.speak.speech }]
   }
 
-  update(): StageEffect[] {
+  update(now: number): StageEffect[] {
+    const { phase } = this.state
+    // 没有语音回调时按兜底时长结束，避免一直停在完成页
+    if (phase === 'done' && !this.finalSpeechDone && now - this.doneAt >= this.finalSpeechMs + 800) {
+      this.finalSpeechDone = true
+    }
     return []
   }
 
-  dispatch(action: StageAction): StageEffect[] {
+  dispatch(action: StageAction, now = 0): StageEffect[] {
     if (action.type === 'speakSelect') {
       const next = action.level
       if (!Number.isInteger(next) || next < 0 || next >= this.state.levelCount) return []
       if (next === this.state.level && this.state.phase !== 'done') return []
+      this.finalSpeechDone = false
       this.set({ level: next, phase: 'prompt', wrongTick: 0, matched: false })
       const level = this.lesson.content.speak.levels[next]
       return level ? [{ kind: 'say', text: level.speech }] : []
+    }
+
+    if (action.type === 'speechEnd') {
+      if (this.state.phase === 'done') this.finalSpeechDone = true
+      return []
     }
 
     if (this.state.phase === 'done') return []
@@ -513,7 +529,7 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
     }
 
     if (action.type === 'speakFallback') {
-      return this.passLevel(false)
+      return this.passLevel(false, now)
     }
 
     if (action.type !== 'speakResult' || this.state.phase !== 'listening') return []
@@ -521,17 +537,20 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
       this.set({ phase: 'prompt', wrongTick: this.state.wrongTick + 1 })
       return [{ kind: 'sfx', name: 'wrong' }]
     }
-    return this.passLevel(true)
+    return this.passLevel(true, now)
   }
 
   /** 过了一级：还有下一级就换内容接着读，最后一级读完才进入 done */
-  private passLevel(byVoice: boolean): StageEffect[] {
+  private passLevel(byVoice: boolean, now: number): StageEffect[] {
     const { levels, successLine } = this.lesson.content.speak
     const nextLevel = this.state.level + 1
     if (nextLevel >= levels.length) {
+      const hasFinalSpeech = byVoice && Boolean(successLine)
+      this.doneAt = now
+      this.finalSpeechDone = !hasFinalSpeech
       this.set({ phase: 'done', matched: byVoice })
       const effects: StageEffect[] = [{ kind: 'sfx', name: byVoice ? 'correct' : 'pop' }]
-      if (byVoice && successLine) effects.push({ kind: 'say', text: successLine })
+      if (hasFinalSpeech) effects.push({ kind: 'say', text: successLine! })
       return effects
     }
     this.set({ level: nextLevel, phase: 'prompt', matched: byVoice })
@@ -550,7 +569,7 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
   }
 
   autoAdvanceDelayMs(): number | null {
-    return TIMING.speakAdvanceMs
+    return this.state.phase === 'done' && this.finalSpeechDone ? TIMING.speakAdvanceMs : null
   }
 }
 

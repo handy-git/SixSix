@@ -82,7 +82,7 @@ export const waterContent = {
         speech: '请说 乌鸦喝水。',
       },
     ],
-    successLine: '从单字到词语，再到句子，都读对啦！',
+    successLine: '都读对啦！',
   },
   result: {
     line: '你已经认识了「水」！',

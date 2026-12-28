@@ -91,7 +91,7 @@ export const appleContent = {
         speech: '请说 苹果红红的，甜甜的。',
       },
     ],
-    successLine: '从单字到词语，再到句子，都读对啦！',
+    successLine: '都读对啦！',
   },
   result: {
     line: '你已经认识了「苹」！会读「苹果」',

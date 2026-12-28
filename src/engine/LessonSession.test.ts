@@ -317,7 +317,11 @@ describe('LessonSession', () => {
     expect(stageState<SpeakState>(speak)).toMatchObject({ level: 2, phase: 'done', matched: true })
     expect(speak.stars()).toBeNull()
 
-    const resultEffects = session.dispatch({ type: 'next' }, speakAt + 9)
+    // 表扬语音还没读完时不自动进结算
+    session.update(speakAt + 8 + TIMING.speakAdvanceMs)
+    expect(session.getSnapshot().stage.type).toBe('speak')
+    expect(session.dispatch({ type: 'speechEnd' }, speakAt + 9)).toEqual([])
+    const resultEffects = session.dispatch({ type: 'next' }, speakAt + 10)
     expect(resultEffects).toEqual([
       { kind: 'sfx', name: 'fanfare' },
       { kind: 'say', text: lessonJson.result.speech },
@@ -355,6 +359,30 @@ describe('LessonSession', () => {
       { kind: 'say', text: levels[2]!.speech },
     ])
     expect(stageState<SpeakState>(speak)).toMatchObject({ level: 2, phase: 'prompt' })
+  })
+
+  it('说最后一级的表扬语音读完并停留后才自动进入结算', () => {
+    const session = new LessonSession(makeLesson())
+    const speakAt = reachSpeak(session)
+    const speak = session.getSnapshot().stage
+    session.dispatch({ type: 'speakSelect', level: 2 }, speakAt + 1)
+    session.dispatch({ type: 'speakStart' }, speakAt + 2)
+    expect(session.dispatch({ type: 'speakResult', matched: true }, speakAt + 3)).toEqual([
+      { kind: 'sfx', name: 'correct' },
+      { kind: 'say', text: lessonJson.speak.successLine },
+    ])
+    expect(stageState<SpeakState>(speak)).toMatchObject({ phase: 'done' })
+
+    session.update(speakAt + 4)
+    session.update(speakAt + 4 + TIMING.speakAdvanceMs)
+    expect(session.getSnapshot().stage.type).toBe('speak')
+
+    expect(session.dispatch({ type: 'speechEnd' }, speakAt + 5)).toEqual([])
+    session.update(speakAt + 6)
+    session.update(speakAt + 6 + TIMING.speakAdvanceMs - 1)
+    expect(session.getSnapshot().stage.type).toBe('speak')
+    session.update(speakAt + 6 + TIMING.speakAdvanceMs)
+    expect(session.getSnapshot().stage.type).toBe('result')
   })
 
   it('练按 tasks 顺序出题，三题分别是听音、看图、看字形', () => {
