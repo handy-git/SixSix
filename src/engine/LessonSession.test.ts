@@ -41,7 +41,7 @@ function reachLearn(session: LessonSession, now = 0): number {
 
 const LEARN_INTRO_SPEECH = `${lessonJson.learn.line}。${lessonJson.learn.speech}`
 const LEARN_CHARS = [...lessonJson.learn.sentence]
-const LEARN_SENTENCE_SPEECH = `记住这句话：${lessonJson.learn.sentence}。${LEARN_CHARS.join('、')}。`
+const LEARN_SENTENCE_SPEECH = `记住这句话：${lessonJson.learn.sentence}。`
 const LEARN_DRAG_SPEECH = '把字拖回原位。'
 const LEARN_DONE_SPEECH = `${LEARN_CHARS[LEARN_CHARS.length - 1] ?? ''}。${lessonJson.learn.doneSpeech}`
 const LEARN_SENTENCE_MS = Math.max(

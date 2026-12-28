@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph, CrossGlyph, HandPointer, ReplaySpeakerIcon } from '@/art/icons'
+import { CheckGlyph, CrossGlyph, ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -86,7 +86,6 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
               <i />
               <i />
             </span>
-            <HandPointer className="ss-practice-listen-tap ss-water-listen-tap" size={56} />
           </button>
         )}
 

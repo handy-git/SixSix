@@ -129,8 +129,8 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
     // 认环节狐狸说的每一句气泡文案，都配上对应语音
     this.introSpeech = `${lesson.content.learn.line}。${lesson.content.learn.speech}`
     this.speechMs = estimateSpeechMs(this.introSpeech)
-    // 整句读完后，把要拖回原位的字也一个个念出来
-    this.sentenceSpeech = `记住这句话：${lesson.content.learn.sentence}。${chars.join('、')}。`
+    // 整句只读一遍，拖动的字在拖对/拖错时逐个读出
+    this.sentenceSpeech = `记住这句话：${lesson.content.learn.sentence}。`
     this.sentenceSpeechMs = estimateSpeechMs(this.sentenceSpeech)
     const doneSpeech = lesson.content.learn.doneSpeech ?? `${lesson.content.learn.sentence}。拼好啦！`
     this.finalSpeech = `${chars[chars.length - 1] ?? ''}。${doneSpeech}`

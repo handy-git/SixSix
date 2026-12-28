@@ -532,14 +532,6 @@
   animation-delay: 0.9s;
 }
 
-/* 点我小手贴在水滴右下角，指尖落在水滴上（不用文字） */
-.ss-water-listen .ss-water-listen-tap {
-  right: auto;
-  bottom: auto;
-  left: 49%;
-  top: 57%;
-}
-
 @keyframes ss-water-ripple {
   0% {
     opacity: 0.9;

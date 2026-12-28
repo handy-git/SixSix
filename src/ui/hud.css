@@ -1663,18 +1663,6 @@
   }
 }
 
-/* 给小孩看的「点我」提示：一只上下点动的小手，不用字 */
-.ss-practice-listen-tap {
-  position: absolute;
-  right: calc(-14 * var(--k));
-  bottom: calc(10 * var(--k));
-  width: clamp(40px, calc(56 * var(--k)), 56px);
-  height: auto;
-  pointer-events: none;
-  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(80, 40, 10, 0.28));
-  animation: ss-listen-tap 1.3s ease-in-out infinite;
-}
-
 @keyframes ss-listen-tap {
   0%,
   100% {
@@ -3783,7 +3771,6 @@
 }
 
 .ss-practice-listen-art,
-.ss-practice-listen-tap,
 .ss-water-listen-drop,
 .ss-play-apple svg,
 .ss-play-apple-ring,
