@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { HandPointer, ReplaySpeakerIcon, StarIcon } from '@/art/icons'
+import { ReplaySpeakerIcon, StarIcon } from '@/art/icons'
 import type { WriteState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -107,7 +107,6 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
           aria-label="看一遍笔顺"
           onClick={() => driver.dispatch({ type: 'hint' })}
         >
-          <HandPointer size={32} />
           <span>看一遍</span>
         </button>
       </div>

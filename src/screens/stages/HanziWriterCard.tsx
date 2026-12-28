@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import HanziWriter from 'hanzi-writer'
-import { HandPointer } from '@/art/icons'
 import type { LoadedLesson } from '@/content/types'
 import type { WriteState } from '@/engine'
 import { useStageValue } from '@/lesson/LessonRuntime'
@@ -152,10 +151,7 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
       </div>
       <div ref={hostRef} className="ss-hw-host" style={{ width: size, height: size }} />
       {!done && startMedian && (
-        <>
-          <span className="ss-hw-start-dot" style={{ left: dotX, top: dotY }} aria-hidden />
-          <HandPointer className="ss-hw-hand" size={Math.round(size * 0.24)} style={{ left: dotX, top: dotY }} />
-        </>
+        <span className="ss-hw-start-dot" style={{ left: dotX, top: dotY }} aria-hidden />
       )}
     </div>
   )

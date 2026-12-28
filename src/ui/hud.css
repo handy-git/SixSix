@@ -2206,25 +2206,6 @@
 }
 
 /* 写：小手跟着当前笔画的红色起笔点，而不是停在纸角 */
-.ss-hw-hand {
-  position: absolute;
-  z-index: 4;
-  pointer-events: none;
-  filter: drop-shadow(0 calc(4 * var(--k)) calc(5 * var(--k)) rgba(60, 30, 10, 0.28));
-  transform-origin: 49% 7%;
-  animation: ss-hw-hand-tap 1.7s ease-in-out infinite;
-}
-
-@keyframes ss-hw-hand-tap {
-  0%,
-  100% {
-    transform: translate(-49%, -7%) translateY(calc(3 * var(--k))) scale(1);
-  }
-  50% {
-    transform: translate(-49%, -7%) translateY(calc(-5 * var(--k))) scale(1.04);
-  }
-}
-
 .ss-write-burst {
   position: absolute;
   top: 50%;
@@ -2285,11 +2266,6 @@
   cursor: pointer;
   white-space: nowrap;
   transition: transform 140ms ease;
-}
-
-.ss-write-hint svg {
-  width: calc(32 * var(--k));
-  height: calc(32 * var(--k));
 }
 
 .ss-write-hint:not(:disabled):hover {
@@ -2485,18 +2461,13 @@
   gap: calc(8 * var(--k));
 }
 
-/* 说：手机点一下开始、再点一下结束，键盘仍可按住说话 */
+/* 说：点一下话筒开始模拟收音 */
 .ss-speak-mic-wrap {
   position: relative;
   display: grid;
   place-items: center;
   width: calc(118 * var(--k));
   height: calc(118 * var(--k));
-}
-
-.ss-speak-mic-wrap[data-shake='0'],
-.ss-speak-mic-wrap[data-shake='1'] {
-  animation: ss-shake 420ms ease;
 }
 
 .ss-speak-mic {
@@ -2509,7 +2480,7 @@
   -webkit-user-select: none;
 }
 
-/* 按住时：话筒明显按下去 + 暖光晕 + 加快扩散的波纹 */
+/* 收音中：话筒明显按下 + 暖光晕 + 加快扩散的波纹 */
 .ss-speak-mic[data-listening='true'] {
   background: radial-gradient(circle at 36% 28%, #ffd059 0%, #ff9d22 52%, #e26f06 100%);
   box-shadow:
@@ -2564,7 +2535,7 @@
   z-index: 1;
 }
 
-/* 话筒右下角的小手指：提示“按住这里说话”，按住后自动隐藏 */
+/* 话筒右下角的小手指：提示“点这里说话”，收音中自动隐藏 */
 .ss-speak-mic-hint {
   position: absolute;
   right: calc(-18 * var(--k));
@@ -3884,7 +3855,6 @@
 .ss-water-listen-drop,
 .ss-play-apple svg,
 .ss-play-apple-ring,
-.ss-hw-hand,
 .ss-hw-start-dot,
 .ss-ambient-beam--right,
 .ss-ambient-speck,
