@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph, CrossGlyph, ReplaySpeakerIcon } from '@/art/icons'
+import { CheckGlyph, CrossGlyph, HandPointer, ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
@@ -51,9 +51,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
         {task?.kind === 'listen' && (
           <button type="button" className="ss-practice-listen" aria-label="点一下，再听一遍题目" onClick={replayTask}>
             <Apple className="ss-practice-listen-art" />
-            <span className="ss-practice-listen-tip" aria-hidden>
-              点我听一听
-            </span>
+            <HandPointer className="ss-practice-listen-tap" size={56} />
           </button>
         )}
 
