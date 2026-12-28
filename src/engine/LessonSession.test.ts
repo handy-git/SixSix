@@ -39,9 +39,12 @@ function reachLearn(session: LessonSession, now = 0): number {
   return learnAt
 }
 
+const LEARN_INTRO_SPEECH = `${lessonJson.learn.line}。${lessonJson.learn.speech}`
+const LEARN_SENTENCE_SPEECH = `记住这句话：${lessonJson.learn.sentence}`
+const LEARN_DRAG_SPEECH = '把字拖回原位。'
 const LEARN_SENTENCE_MS = Math.max(
   TIMING.learnSentenceMs,
-  estimateSpeechMs(`${lessonJson.learn.sentence}。`),
+  estimateSpeechMs(LEARN_SENTENCE_SPEECH),
 )
 
 /** 走完“玩、认”，停在“练”环节开头：写字播一遍 → 整句展示 → 散开 → 拖回全部虚位 → 自动推进 */
@@ -124,7 +127,7 @@ describe('LessonSession', () => {
     expect(play.stars()).toBeNull()
 
     expect(session.update(5)).toEqual([])
-    expect(session.update(5 + TIMING.playAdvanceMs)).toEqual([{ kind: 'say', text: lessonJson.learn.speech }])
+    expect(session.update(5 + TIMING.playAdvanceMs)).toEqual([{ kind: 'say', text: LEARN_INTRO_SPEECH }])
     expect(session.getSnapshot()).toMatchObject({ index: 1, stepIndex: 1, stage: { type: 'learn' } })
   })
 
@@ -153,16 +156,18 @@ describe('LessonSession', () => {
     expect(session.dispatch({ type: 'learnWritingDone' }, learnAt + 2)).toEqual([])
     expect(stageState<LearnState>(learn).phase).toBe('writing')
     expect(session.dispatch({ type: 'speechEnd' }, learnAt + 3)).toEqual([
-      { kind: 'say', text: `${lessonJson.learn.sentence}。` },
+      { kind: 'say', text: LEARN_SENTENCE_SPEECH },
     ])
     const sentenceAt = learnAt + 3
     expect(stageState<LearnState>(learn).phase).toBe('sentence')
 
     expect(session.update(sentenceAt + LEARN_SENTENCE_MS - 1)).toEqual([])
-    expect(session.update(sentenceAt + LEARN_SENTENCE_MS)).toEqual([])
+    expect(session.update(sentenceAt + LEARN_SENTENCE_MS)).toEqual([
+      { kind: 'say', text: LEARN_DRAG_SPEECH },
+    ])
     expect(stageState<LearnState>(learn).phase).toBe('scatter')
     let time = sentenceAt + LEARN_SENTENCE_MS + TIMING.learnScatterMs
-    expect(session.update(time)).toEqual([{ kind: 'say', text: '把字拖回虚线上吧。' }])
+    expect(session.update(time)).toEqual([])
     expect(stageState<LearnState>(learn).phase).toBe('playing')
 
     // 拖错：不算完成，只记一次 wrongSlot
@@ -428,7 +433,7 @@ describe('LessonSession', () => {
     session.update(learnAt)
     expect(session.getSnapshot().stage.isDone()).toBe(false)
     // 既没有 speechEnd、也没有写字完成回调时，靠兜底时长进入句子
-    const fallbackAt = learnAt + Math.max(TIMING.learnWritingMs, estimateSpeechMs(lessonJson.learn.speech) + 800)
+    const fallbackAt = learnAt + Math.max(TIMING.learnWritingMs, estimateSpeechMs(LEARN_INTRO_SPEECH) + 800)
     session.update(fallbackAt)
     expect(stageState<LearnState>(session.getSnapshot().stage).phase).toBe('sentence')
   })
@@ -441,7 +446,7 @@ describe('LessonSession', () => {
     session.dispatch({ type: 'speechEnd' }, learnAt + 2)
     expect(stageState<LearnState>(learn).phase).toBe('writing')
     expect(session.update(learnAt + TIMING.learnWritingMs)).toEqual([
-      { kind: 'say', text: `${lessonJson.learn.sentence}。` },
+      { kind: 'say', text: LEARN_SENTENCE_SPEECH },
     ])
     expect(stageState<LearnState>(learn).phase).toBe('sentence')
   })

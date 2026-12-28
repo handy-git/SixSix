@@ -104,6 +104,7 @@ export interface LearnState {
 export class LearnStage extends StateHolder<LearnState> implements Stage<LearnState> {
   readonly type = 'learn' as const
   private readonly chars: string[]
+  private readonly introSpeech: string
   private readonly speechMs: number
   private readonly sentenceSpeechMs: number
   private enteredAt = 0
@@ -121,8 +122,10 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
       wrongTick: 0,
     })
     this.chars = chars
-    this.speechMs = estimateSpeechMs(lesson.content.learn.speech)
-    this.sentenceSpeechMs = estimateSpeechMs(`${lesson.content.learn.sentence}。`)
+    // 认环节狐狸说的每一句气泡文案，都配上对应语音
+    this.introSpeech = `${lesson.content.learn.line}。${lesson.content.learn.speech}`
+    this.speechMs = estimateSpeechMs(this.introSpeech)
+    this.sentenceSpeechMs = estimateSpeechMs(`记住这句话：${lesson.content.learn.sentence}`)
   }
 
   enter(now: number): StageEffect[] {
@@ -131,7 +134,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
     this.writingDone = false
     this.speechDone = false
     this.set({ phase: 'writing', filled: this.chars.map(() => false), matched: 0, wrongSlot: null, wrongTick: 0 })
-    return [{ kind: 'say', text: this.lesson.content.learn.speech }]
+    return [{ kind: 'say', text: this.introSpeech }]
   }
 
   update(now: number): StageEffect[] {
@@ -148,13 +151,15 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
       if (now - this.phaseAt >= shownMs) {
         this.phaseAt = now
         this.set({ phase: 'scatter' })
+        // 狐狸气泡变成“把字拖回原位”时同步给出语音提醒
+        return [{ kind: 'say', text: '把字拖回原位。' }]
       }
       return []
     }
     if (phase === 'scatter' && now - this.phaseAt >= TIMING.learnScatterMs) {
       this.phaseAt = now
       this.set({ phase: 'playing' })
-      return [{ kind: 'say', text: '把字拖回虚线上吧。' }]
+      return []
     }
     return []
   }
@@ -215,7 +220,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
   private startSentence(now: number): StageEffect[] {
     this.phaseAt = now
     this.set({ phase: 'sentence' })
-    return [{ kind: 'say', text: `${this.lesson.content.learn.sentence}。` }]
+    return [{ kind: 'say', text: `记住这句话：${this.lesson.content.learn.sentence}` }]
   }
 }
 
