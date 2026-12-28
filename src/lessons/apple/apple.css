@@ -145,14 +145,6 @@
   filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(80, 40, 20, 0.25));
 }
 
-.ss-speak-apple {
-  flex: 0 0 auto;
-  width: clamp(56px, calc(96 * var(--k)), 96px);
-  height: auto;
-  margin-top: calc(2 * var(--k));
-  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(80, 40, 20, 0.25));
-}
-
 @keyframes ss-apple-drop {
   0% {
     opacity: 0;

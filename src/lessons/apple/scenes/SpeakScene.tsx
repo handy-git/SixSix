@@ -7,7 +7,6 @@ import type { SpeakState } from '@/engine'
 import type { SpeakLevelKind } from '@/content/types'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
-import { Apple } from '../art/Apple'
 
 const LEVEL_LABEL: Record<SpeakLevelKind, string> = { char: '字', word: '词', sentence: '句' }
 
@@ -252,7 +251,6 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
         <div className="ss-speak-word" data-kind={current?.kind ?? 'char'}>
           {target}
         </div>
-        {current?.kind !== 'sentence' && <Apple className="ss-speak-apple" />}
         <span className="ss-speak-waves" data-active={holding ? 'true' : 'false'} aria-hidden>
           {Array.from({ length: 7 }, (_, i) => (
             <i key={i} />

@@ -674,13 +674,3 @@
   position: static;
   margin-top: calc(2 * var(--k));
 }
-
-/* ---------------------------------------------------------------- 说：水滴插图 */
-
-.ss-water-speak-drop {
-  flex: 0 0 auto;
-  width: clamp(56px, calc(92 * var(--k)), 92px);
-  height: auto;
-  margin-top: calc(2 * var(--k));
-  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(20, 80, 120, 0.25));
-}
