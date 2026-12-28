@@ -34,7 +34,7 @@ src/lessons/<id>/
   <id>.css        # 类名必须带字包前缀 .ss-<id>-*
 ```
 
-1. 目录名用小写英文、数字、短横线，必须等于 `content.id`；可选 `order` 非负整数（越小越靠前）。`_` 开头目录不注册。
+1. 目录名用小写英文、数字、短横线，必须等于 `content.id`；`_` 开头目录不注册。关卡顺序统一在 `src/lessons/order.ts` 的 `LESSON_ORDER` 维护，新字包不加进去就排最后。
 2. 写 `content.ts`：`stages` 固定；`learn.sentence` 4–6 汉字且含本字；`learn.words` 含本字；`write.strokeNames` 数量等于笔画数；`practice.tasks` 的 `kind` 仅 `listen/picture/shape`、干扰字够 `perRound`；`speak.levels` 的 `kind` 仅 `char/word/sentence`；`play.goal ≤ 6`。
 3. 写 `scenes/` 六个场景，全部按本字重新设计（见下面玩法独立）；公共层不兜底，缺哪个该步就空白。
 4. `index.ts` 先过校验再默认导出 `LessonPackage`：

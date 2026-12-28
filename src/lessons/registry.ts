@@ -1,3 +1,4 @@
+import { LESSON_ORDER } from './order'
 import type { LessonPackage } from './types'
 
 type LessonModule = { default: LessonPackage }
@@ -33,16 +34,14 @@ export async function loadLesson(id: string): Promise<LessonPackage> {
   return lesson
 }
 
+const orderRank = new Map(LESSON_ORDER.map((id, index) => [id, index]))
+
 export async function loadAllLessons(): Promise<LessonPackage[]> {
   const lessons = await Promise.all(listLessonIds().map(loadLesson))
-  for (const lesson of lessons) {
-    if (lesson.order != null && (!Number.isInteger(lesson.order) || lesson.order < 0)) {
-      throw new Error(`字包 ${lesson.content.id} 的 order 必须是非负整数`)
-    }
-  }
+  // 统一按 src/lessons/order.ts 的顺序排；没登记的排最后，按 id 字母序
   return lessons.sort(
     (a, b) =>
-      (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
-      compareIds(a.content.id, b.content.id),
+      (orderRank.get(a.content.id) ?? Number.MAX_SAFE_INTEGER) -
+        (orderRank.get(b.content.id) ?? Number.MAX_SAFE_INTEGER) || compareIds(a.content.id, b.content.id),
   )
 }

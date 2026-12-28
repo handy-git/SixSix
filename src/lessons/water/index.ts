@@ -17,7 +17,6 @@ export const waterHanzi = assertHanzi(rawHanzi, waterContent.char)
 assertLessonMatchesHanzi(waterContent, waterHanzi)
 
 export const waterPackage: LessonPackage = {
-  order: 2,
   content: waterContent,
   hanzi: waterHanzi,
   art: {

@@ -22,8 +22,6 @@ export interface StageSceneProps {
 export type StageScene = ComponentType<StageSceneProps>
 
 export interface LessonPackage extends LoadedLesson {
-  /** 地图顺序，不写按英文 id 排 */
-  order?: number
   art: {
     preview: ComponentType<LessonArtProps>
     backdrops?: Partial<Record<StageType, ComponentType>>
