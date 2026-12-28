@@ -348,6 +348,17 @@
   font-family: var(--font-title);
   font-size: calc(38 * var(--k));
   text-shadow: 0 calc(3 * var(--k)) 0 #6b3a12;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.ss-star-pill:hover {
+  filter: brightness(1.04);
+}
+
+.ss-star-pill:active {
+  transform: translateY(calc(3 * var(--k))) scale(0.98);
 }
 
 .ss-star-pill svg {
@@ -3074,12 +3085,6 @@
   gap: 6px;
 }
 
-.ss-modal-note {
-  margin: 10px 0 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: #8a735d;
-}
 
 /* ---------- 账号同步弹窗 ---------- */
 
@@ -3661,8 +3666,7 @@
 .ss-report-pinyin,
 .ss-report-state,
 .ss-parent-text strong,
-.ss-parent-text span,
-.ss-modal-note {
+.ss-parent-text span {
   font-size: max(16px, 1em);
 }
 
@@ -3685,8 +3689,7 @@
 .ss-report-pinyin,
 .ss-report-state,
 .ss-parent-text strong,
-.ss-parent-text span,
-.ss-modal-note {
+.ss-parent-text span {
   font-size: max(16px, 1rem);
 }
 
@@ -3749,12 +3752,6 @@
   opacity: 0.64;
 }
 
-.ss-parent-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
 
 .ss-practice-progress-label {
   color: var(--ss-ink-700);

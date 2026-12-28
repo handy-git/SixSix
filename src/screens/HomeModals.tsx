@@ -9,7 +9,6 @@ interface ModalCommonProps {
 }
 
 interface SettingsModalProps extends ModalCommonProps {
-  onOpenReport: () => void
   onOpenAccount: () => void
 }
 
@@ -85,8 +84,8 @@ function CloudSyncRow({ onOpenAccount }: { onOpenAccount: () => void }) {
   )
 }
 
-/** 设置：云同步账号、声音开关、管理员跳关、画面方向、进度重置与学习报告入口（首页左下角小按钮进入） */
-export function SettingsModal({ open, onClose, onOpenReport, onOpenAccount }: SettingsModalProps) {
+/** 设置：云同步账号、声音开关、管理员跳关与进度重置（学习报告从首页星星进入） */
+export function SettingsModal({ open, onClose, onOpenAccount }: SettingsModalProps) {
   const resetProgress = useAppStore((s) => s.resetProgress)
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -120,12 +119,6 @@ export function SettingsModal({ open, onClose, onOpenReport, onOpenAccount }: Se
         <AdminJumpToggleRow />
         <div className="ss-parent-row">
           <div className="ss-parent-text">
-            <strong>画面方向</strong>
-            <span>请把手机或平板横过来使用，竖屏会自动提示旋转</span>
-          </div>
-        </div>
-        <div className="ss-parent-row">
-          <div className="ss-parent-text">
             <strong>学习进度重置</strong>
             <span>清空本机保存的星星记录，让孩子从头再闯一次</span>
           </div>
@@ -153,12 +146,6 @@ export function SettingsModal({ open, onClose, onOpenReport, onOpenAccount }: Se
           )}
         </div>
       </div>
-      <div className="ss-parent-shortcuts" aria-label="更多功能">
-        <Button size="large" onClick={onOpenReport}>
-          学习报告
-        </Button>
-      </div>
-      <p className="ss-modal-note">课程按 玩 → 认 → 练 → 写 → 说 进行；进度先保存在本机，并会自动同步到云端。</p>
     </Modal>
   )
 }

@@ -81,7 +81,6 @@ export function HomeScreen() {
           <SettingsModal
             open={modal === 'settings'}
             onClose={() => setModal(null)}
-            onOpenReport={() => setModal('report')}
             onOpenAccount={() => setModal('account')}
           />
           <CloudAccountModal
@@ -101,10 +100,16 @@ export function HomeScreen() {
             <span>设置</span>
           </button>
 
-          <div className="ss-star-pill ss-home-stars" aria-label={`当前共有 ${totalStars} 颗星星`}>
+          <button
+            type="button"
+            className="ss-star-pill ss-home-stars"
+            aria-label={`当前共有 ${totalStars} 颗星星，点击查看学习报告`}
+            aria-haspopup="dialog"
+            onClick={() => setModal('report')}
+          >
             <StarIcon size={44} />
             <span>{totalStars}</span>
-          </div>
+          </button>
 
           <span className="ss-home-fox-shadow" aria-hidden />
           <Fox pose="wave" className="ss-home-fox" />
