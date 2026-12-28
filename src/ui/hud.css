@@ -2252,12 +2252,15 @@
   gap: clamp(4px, calc(8 * var(--k)), 8px);
 }
 
-.ss-speak-level {
+.ss-speak-levels .ss-speak-level {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 2px;
+  min-width: 0;
+  min-height: 0;
   height: clamp(26px, calc(34 * var(--k)), 34px);
-  padding: 0 clamp(8px, calc(12 * var(--k)), 12px);
+  padding: 0 clamp(10px, calc(14 * var(--k)), 14px);
   border: 2px solid #ead4b2;
   border-radius: 999px;
   background: #fff6e4;
@@ -2265,6 +2268,21 @@
   font-family: var(--font-title);
   font-size: clamp(16px, calc(20 * var(--k)), 20px);
   line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.ss-speak-levels .ss-speak-level:hover {
+  border-color: #d9a66a;
+}
+
+.ss-speak-levels .ss-speak-level:active {
+  transform: scale(0.94);
+}
+
+.ss-speak-levels .ss-speak-level[data-state='current']:active {
+  transform: scale(1.02);
 }
 
 .ss-speak-level[data-state='done'] {

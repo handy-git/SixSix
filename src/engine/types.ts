@@ -12,6 +12,7 @@ export type StageAction =
   | { type: 'hint' }
   | { type: 'choose'; index: number }
   | { type: 'speakStart' }
+  | { type: 'speakSelect'; level: number }
   | { type: 'speakResult'; matched: boolean; transcript?: string }
   | { type: 'speakFallback' }
   | { type: 'speechEnd' }

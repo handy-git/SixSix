@@ -57,29 +57,29 @@ export const waterContent = {
   },
   // 说：水 → 喝水 → 乌鸦喝水
   speak: {
-    speech: '先读单字，再读词语，最后读一句完整的话。',
+    speech: '请说 水。',
     levels: [
       {
         kind: 'char',
         text: '水',
         pinyin: 'shuǐ',
-        line: '读单字：水',
-        speech: '先读单字：水。',
+        line: '请说 水',
+        speech: '请说 水。',
         accept: ['谁', '睡', '税'],
       },
       {
         kind: 'word',
         text: '喝水',
         pinyin: 'hē shuǐ',
-        line: '读词语：喝水',
-        speech: '接着读词语：喝水。',
+        line: '请说 喝水',
+        speech: '请说 喝水。',
         accept: ['喝谁', '河水'],
       },
       {
         kind: 'sentence',
         text: '乌鸦喝水。',
-        line: '读句子：乌鸦喝水',
-        speech: '最后读一句完整的话：乌鸦喝水。',
+        line: '请说 乌鸦喝水',
+        speech: '请说 乌鸦喝水。',
       },
     ],
     successLine: '从单字到词语，再到句子，都读对啦！',

@@ -332,6 +332,31 @@ describe('LessonSession', () => {
     expect(finished).toEqual([2])
   })
 
+  it('说环节：点击字/词/句可以直接切换当前要读的内容', () => {
+    const session = new LessonSession(makeLesson())
+    const speakAt = reachSpeak(session)
+    const speak = session.getSnapshot().stage
+    const levels = lessonJson.speak.levels
+
+    expect(session.dispatch({ type: 'speakSelect', level: 2 }, speakAt + 1)).toEqual([
+      { kind: 'say', text: levels[2]!.speech },
+    ])
+    expect(stageState<SpeakState>(speak)).toMatchObject({ level: 2, phase: 'prompt', matched: false })
+    expect(session.dispatch({ type: 'speakSelect', level: 1 }, speakAt + 2)).toEqual([
+      { kind: 'say', text: levels[1]!.speech },
+    ])
+    expect(stageState<SpeakState>(speak)).toMatchObject({ level: 1, phase: 'prompt' })
+    expect(session.dispatch({ type: 'speakSelect', level: 99 }, speakAt + 3)).toEqual([])
+    expect(session.dispatch({ type: 'speakSelect', level: 1 }, speakAt + 4)).toEqual([])
+
+    session.dispatch({ type: 'speakStart' }, speakAt + 5)
+    expect(session.dispatch({ type: 'speakResult', matched: true }, speakAt + 6)).toEqual([
+      { kind: 'sfx', name: 'correct' },
+      { kind: 'say', text: levels[2]!.speech },
+    ])
+    expect(stageState<SpeakState>(speak)).toMatchObject({ level: 2, phase: 'prompt' })
+  })
+
   it('练按 tasks 顺序出题，三题分别是听音、看图、看字形', () => {
     const session = new LessonSession(makeLesson(), { random: () => 0.5 })
     const time0 = reachPractice(session)

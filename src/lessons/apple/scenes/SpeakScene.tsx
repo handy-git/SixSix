@@ -90,23 +90,27 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
 
         <div
           className="ss-speak-levels"
-          role="list"
-          aria-label={`朗读进度：第 ${Math.min(level + 1, levels.length)} 级，共 ${levels.length} 级`}
+          role="group"
+          aria-label="选择要读的字、词、句"
         >
           {levels.map((item, i) => {
             const state = i < level || (i === level && levelDone) ? 'done' : i === level ? 'current' : 'todo'
             return (
-              <span
+              <button
+                type="button"
                 key={`${item.kind}-${i}`}
                 className="ss-speak-level"
                 data-state={state}
-                role="listitem"
-                aria-current={state === 'current' ? 'step' : undefined}
+                aria-pressed={i === level}
                 aria-label={`${LEVEL_LABEL[item.kind]}：${item.text}${state === 'done' ? '，已读完' : state === 'current' ? '，正在读' : ''}`}
+                onClick={() => {
+                  sfx.unlock()
+                  driver.dispatch({ type: 'speakSelect', level: i })
+                }}
               >
                 <b aria-hidden>{LEVEL_LABEL[item.kind]}</b>
                 {state === 'done' && <CheckGlyph size={14} />}
-              </span>
+              </button>
             )
           })}
         </div>

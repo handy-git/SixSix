@@ -496,6 +496,15 @@ export class SpeakStage extends StateHolder<SpeakState> implements Stage<SpeakSt
   }
 
   dispatch(action: StageAction): StageEffect[] {
+    if (action.type === 'speakSelect') {
+      const next = action.level
+      if (!Number.isInteger(next) || next < 0 || next >= this.state.levelCount) return []
+      if (next === this.state.level && this.state.phase !== 'done') return []
+      this.set({ level: next, phase: 'prompt', wrongTick: 0, matched: false })
+      const level = this.lesson.content.speak.levels[next]
+      return level ? [{ kind: 'say', text: level.speech }] : []
+    }
+
     if (this.state.phase === 'done') return []
 
     if (action.type === 'speakStart') {

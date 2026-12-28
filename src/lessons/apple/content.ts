@@ -66,29 +66,29 @@ export const appleContent = {
   },
   // 说：单字 → 词语 → 短句
   speak: {
-    speech: '先读单字，再读词语，最后读一句完整的话。',
+    speech: '请说 苹。',
     levels: [
       {
         kind: 'char',
         text: '苹',
         pinyin: 'píng',
-        line: '读单字：苹',
-        speech: '先读单字：苹。',
+        line: '请说 苹',
+        speech: '请说 苹。',
         accept: ['平', '评', '凭', '瓶', '萍'],
       },
       {
         kind: 'word',
         text: '苹果',
         pinyin: 'píng guǒ',
-        line: '读词语：苹果',
-        speech: '接着读词语：苹果。',
+        line: '请说 苹果',
+        speech: '请说 苹果。',
         accept: ['平果', '瓶果'],
       },
       {
         kind: 'sentence',
         text: '苹果红红的，甜甜的。',
-        line: '读句子：苹果红红的，甜甜的',
-        speech: '最后读一句完整的话：苹果红红的，甜甜的。',
+        line: '请说 苹果红红的，甜甜的',
+        speech: '请说 苹果红红的，甜甜的。',
       },
     ],
     successLine: '从单字到词语，再到句子，都读对啦！',
