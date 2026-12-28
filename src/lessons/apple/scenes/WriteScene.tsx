@@ -77,10 +77,11 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
           type="button"
           className="ss-write-hint"
           disabled={done}
+          aria-label="看一遍笔顺"
           onClick={() => driver.dispatch({ type: 'hint' })}
         >
           <HandPointer size={32} />
-          <span>看提示</span>
+          <span>看一遍</span>
         </button>
       </div>
       <Fox pose="look" className="ss-lesson-fox ss-write-fox" />

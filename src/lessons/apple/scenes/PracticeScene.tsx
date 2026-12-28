@@ -24,6 +24,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
 
       <div className="ss-card ss-practice-card">
         <div className="ss-practice-progress" aria-label={`已完成 ${completed} 题，共 ${totalRounds} 题`}>
+          <span className="ss-practice-progress-label">第 {Math.min(round + 1, totalRounds)}/{totalRounds} 题</span>
           {Array.from({ length: totalRounds }, (_, i) => (
             <span key={i} className="ss-practice-slot" data-filled={i < completed ? 'true' : 'false'}>
               <Apple detailed={false} />
@@ -71,9 +72,15 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             )
           })}
         </div>
+        {wrongIndex !== null && (
+          <div className="ss-practice-feedback" role="status">
+            <span aria-hidden>↻</span>
+            再看看
+          </div>
+        )}
       </div>
 
-      <Fox pose="happy" className="ss-lesson-fox ss-practice-fox" />
+      <Fox pose={phase === 'correct' ? 'happy' : 'look'} className="ss-lesson-fox ss-practice-fox" />
     </>
   )
 }

@@ -74,7 +74,13 @@ export function HanziWriterCard({ lesson, stage, driver }: HanziWriterCardProps)
       },
     })
 
+    // 首次进入先自动演示一遍，孩子可以直接观察方向，再开始描红。
+    const demoTimer = window.setTimeout(() => {
+      void writer.animateCharacter()
+    }, 180)
+
     return () => {
+      window.clearTimeout(demoTimer)
       writer.cancelQuiz()
       writerRef.current = null
       el.replaceChildren()

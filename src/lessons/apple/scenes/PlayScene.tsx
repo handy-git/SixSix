@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { narrator, sfx } from '@/audio'
 import type { PlayState } from '@/engine'
 import { Fox } from '@/art/Fox'
+import { SpeakerIcon } from '@/art/icons'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
 import { SparkleBurst } from '@/ui/SparkleBurst'
@@ -67,6 +69,17 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
     <div className="ss-play-scene" data-complete={done ? 'true' : 'false'}>
       <div className="ss-wood-banner ss-play-banner">
         <span>{lesson.content.play.line}</span>
+        <button
+          type="button"
+          className="ss-orange-btn ss-play-speaker"
+          aria-label="再听一遍摘苹果提示"
+          onClick={() => {
+            sfx.unlock()
+            narrator.say(lesson.content.play.speech)
+          }}
+        >
+          <SpeakerIcon size={28} />
+        </button>
       </div>
       <div className="ss-play-counter" aria-live="polite" data-done={done ? 'true' : 'false'} ref={counterRef}>
         <span className="ss-play-counter-icon">
