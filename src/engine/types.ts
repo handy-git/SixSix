@@ -88,7 +88,8 @@ export const TIMING = {
   learnSentenceMs: 1600,
   /** 认：字块从句子飞散到四周的动画时长 */
   learnScatterMs: 700,
-  learnAdvanceMs: 2400,
+  /** 认：完成语音读完后停留多久再进入练 */
+  learnAdvanceMs: 1200,
   writeAdvanceMs: 1600,
   writeIdleHintMs: 5000,
   chooseRoundMs: 900,

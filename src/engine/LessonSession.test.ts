@@ -43,6 +43,7 @@ const LEARN_INTRO_SPEECH = `${lessonJson.learn.line}。${lessonJson.learn.speech
 const LEARN_CHARS = [...lessonJson.learn.sentence]
 const LEARN_SENTENCE_SPEECH = `记住这句话：${lessonJson.learn.sentence}。${LEARN_CHARS.join('、')}。`
 const LEARN_DRAG_SPEECH = '把字拖回原位。'
+const LEARN_DONE_SPEECH = `${LEARN_CHARS[LEARN_CHARS.length - 1] ?? ''}。${lessonJson.learn.doneSpeech}`
 const LEARN_SENTENCE_MS = Math.max(
   TIMING.learnSentenceMs,
   estimateSpeechMs(LEARN_SENTENCE_SPEECH),
@@ -62,7 +63,8 @@ function reachPractice(session: LessonSession, now = 0): number {
   for (let slot = 0; slot < chars.length; slot++) {
     session.dispatch({ type: 'learnDrop', slot, char: chars[slot]! }, time)
   }
-  session.update(++time)
+  session.dispatch({ type: 'speechEnd' }, ++time)
+  session.update(time)
   time += TIMING.learnAdvanceMs
   session.update(time)
   return time
@@ -185,7 +187,7 @@ describe('LessonSession', () => {
       if (slot === chars.length - 1) {
         expect(effects).toEqual([
           { kind: 'sfx', name: 'correct' },
-          { kind: 'say', text: `${chars[slot]}。${lessonJson.learn.doneSpeech}` },
+          { kind: 'say', text: LEARN_DONE_SPEECH },
         ])
       } else {
         expect(effects).toEqual([
@@ -199,10 +201,17 @@ describe('LessonSession', () => {
     expect(learn.isDone()).toBe(true)
     expect(learn.stars()).toBeNull()
 
-    // 完成后停留 learnAdvanceMs 自动进入练
+    // 完成后要等完成语音读完，再停留一小段才进入练
     time += 10
     expect(session.update(time)).toEqual([])
-    time += TIMING.learnAdvanceMs
+    expect(session.update(time + TIMING.learnAdvanceMs)).toEqual([])
+    expect(session.getSnapshot().stage.type).toBe('learn')
+    expect(session.dispatch({ type: 'speechEnd' }, time)).toEqual([])
+    time += 1
+    expect(session.update(time)).toEqual([])
+    time += TIMING.learnAdvanceMs - 1
+    expect(session.update(time)).toEqual([])
+    time += 1
     expect(session.update(time)).toEqual([{ kind: 'say', text: lessonJson.practice.tasks[0]!.speech }])
     expect(session.getSnapshot()).toMatchObject({ index: 2, stepIndex: 2, stage: { type: 'practice' } })
 
@@ -366,6 +375,7 @@ describe('LessonSession', () => {
     let learnTime = sentenceAt + LEARN_SENTENCE_MS + TIMING.learnScatterMs
     session.update(learnTime)
     chars.forEach((ch, slot) => session.dispatch({ type: 'learnDrop', slot, char: ch }, ++learnTime))
+    session.dispatch({ type: 'speechEnd' }, ++learnTime)
     session.update(learnTime)
     expect(session.getSnapshot().stage.type).toBe('learn')
     session.update(learnTime + TIMING.learnAdvanceMs)
@@ -498,5 +508,27 @@ describe('LessonSession', () => {
     ])
     expect(session.dispatch({ type: 'learnDrop', slot: 0, char: chars[0]! }, playingAt + 3)).toEqual([])
     expect(stageState<LearnState>(learn)).toMatchObject({ matched: 1, wrongSlot: 1 })
+  })
+
+  it('认环节：没有完成语音回调时，靠兜底时长和停留时间进入练', () => {
+    const session = new LessonSession(makeLesson())
+    const learnAt = reachLearn(session, 0)
+    const chars = [...lessonJson.learn.sentence]
+    session.dispatch({ type: 'speechEnd' }, learnAt + 1)
+    session.dispatch({ type: 'learnWritingDone' }, learnAt + 2)
+    const sentenceAt = learnAt + 2
+    session.update(sentenceAt + LEARN_SENTENCE_MS)
+    let time = sentenceAt + LEARN_SENTENCE_MS + TIMING.learnScatterMs
+    session.update(time)
+    chars.forEach((ch, slot) => session.dispatch({ type: 'learnDrop', slot, char: ch }, ++time))
+    const doneAt = time
+    const finalSpeechMs = estimateSpeechMs(LEARN_DONE_SPEECH)
+    expect(session.update(doneAt + finalSpeechMs + 799)).toEqual([])
+    expect(session.getSnapshot().stage.type).toBe('learn')
+    expect(session.update(doneAt + finalSpeechMs + 800)).toEqual([])
+    expect(session.update(doneAt + finalSpeechMs + 800 + TIMING.learnAdvanceMs)).toEqual([
+      { kind: 'say', text: lessonJson.practice.tasks[0]!.speech },
+    ])
+    expect(session.getSnapshot().stage.type).toBe('practice')
   })
 })
