@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { narrator, sfx } from '@/audio'
-import { listenForCharacter, supportsSpeechRecognition, type ListenHandle } from '@/audio/recognizer'
+import { isSpeechUnavailable, listenForCharacter, supportsSpeechRecognition, type ListenHandle } from '@/audio/recognizer'
 import { Fox } from '@/art/Fox'
 import { CheckGlyph, HandPointer, MicGlyph, ReplaySpeakerIcon } from '@/art/icons'
 import type { SpeakState } from '@/engine'
@@ -51,26 +51,42 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
   const handleRef = useRef<ListenHandle | null>(null)
   const pressedRef = useRef(false)
   const settledRef = useRef(false)
-  const pendingRef = useRef<{ matched: boolean; transcript?: string } | null>(null)
+  const pendingRef = useRef<{ matched: boolean; transcript?: string; error?: string } | null>(null)
   const lastTouchAt = useRef(0)
   // 本地按住状态：直接驱动话筒的按下效果，按住期间识别提前结束也不会让效果中断
   const [holding, setHolding] = useState(false)
   // 没匹配上 / 取消后，把这次识别到的字显示在狐狸气泡里，方便看孩子读成了什么
   const [heard, setHeard] = useState('')
+  // 没听清或语音服务不可用时，狐狸气泡里的提示语
+  const [notice, setNotice] = useState('')
   const talk = useRef({ begin: () => undefined, end: () => undefined, cancel: () => undefined })
 
-  const dispatchResult = (result: { matched: boolean; transcript?: string } | null): void => {
+  const dispatchResult = (result: { matched: boolean; transcript?: string; error?: string } | null): void => {
     if (settledRef.current) return
     settledRef.current = true
     pendingRef.current = null
     if (result === null) {
       // 浏览器没有语音识别：按住松手直接算读完这一级
       setHeard('')
+      setNotice('')
       driver.dispatch({ type: 'speakFallback' })
       return
     }
     const transcript = result.transcript?.trim() ?? ''
+    if (result.error) console.warn('[speak] speech recognition error:', result.error)
+    if (isSpeechUnavailable(result.error)) {
+      // 网络、权限、麦克风等不可用：提示一句后直接放行，不让孩子卡在这一步
+      setHeard(transcript)
+      setNotice(
+        result.error === 'not-allowed' || result.error === 'audio-capture'
+          ? '麦克风没打开，先往下读吧'
+          : '这里听不到声音，先往下读吧',
+      )
+      driver.dispatch({ type: 'speakFallback' })
+      return
+    }
     setHeard(result.matched ? '' : transcript)
+    setNotice(result.matched || transcript ? '' : '没听清，再读一次')
     driver.dispatch({ type: 'speakResult', matched: result.matched, transcript: transcript || undefined })
   }
 
@@ -91,6 +107,7 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       pendingRef.current = null
       setHolding(true)
       setHeard('')
+      setNotice('')
       sfx.unlock()
       driver.dispatch({ type: 'speakStart' })
       if (!supported) return
@@ -99,7 +116,11 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
         targets,
         (outcome) => {
           // 识别可能比松手更早结束（桌面浏览器很常见）：先记下结果，等松手再统一判定
-          pendingRef.current = { matched: outcome.matched, transcript: outcome.transcript || undefined }
+          pendingRef.current = {
+            matched: outcome.matched,
+            transcript: outcome.transcript || undefined,
+            error: outcome.error,
+          }
           handleRef.current = null
           if (!pressedRef.current) submitPending()
         },
@@ -205,9 +226,11 @@ export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {
       : '三级都读完啦！'
     : holding
       ? `正在听你读「${target}」`
-      : heard
-        ? `听到「${heard}」`
-        : (current?.line ?? '')
+      : notice
+        ? notice
+        : heard
+          ? `听到「${heard}」`
+          : (current?.line ?? '')
 
   return (
     <>
