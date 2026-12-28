@@ -55,7 +55,7 @@ export class LessonDriver {
   }
 
   private speechEnded = (): void => {
-    if (this.running) this.session.dispatch({ type: 'speechEnd' }, performance.now())
+    if (this.running) this.play(this.session.dispatch({ type: 'speechEnd' }, performance.now()))
   }
 
   private play(effects: StageEffect[]): void {
