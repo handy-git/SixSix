@@ -1,0 +1,577 @@
+/* 手字包专属样式：全部以 .ss-hand-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-hand-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：盖小手印 */
+
+.ss-hand-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-hand-play-counter-icon {
+  border-color: #ffe9d6;
+  background: radial-gradient(circle at 40% 30%, #ffd9a8, #f58f63);
+}
+
+.ss-hand-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(238, 134, 92, 0.98), rgba(196, 84, 58, 0.98));
+  animation: ss-hand-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-hand-play-counter-num {
+  display: inline-block;
+  animation: ss-hand-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-hand-play-fox {
+  position: absolute;
+  left: 9%;
+  bottom: 6%;
+  z-index: 5;
+  display: block;
+  width: calc(142 * var(--k));
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(9 * var(--k)) rgba(64, 34, 24, 0.3));
+  transform-origin: 50% 100%;
+  animation: ss-hand-fox-hop 2.8s ease-in-out infinite;
+}
+
+.ss-hand-play[data-complete='true'] .ss-hand-play-fox {
+  animation: ss-hand-fox-cheer 900ms ease-in-out 2;
+}
+
+.ss-hand-play-stamp {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, calc(96 * var(--k)), 96px);
+  height: clamp(72px, calc(96 * var(--k)), 96px);
+  padding: 0;
+  border: calc(4 * var(--k)) dashed rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.5), rgba(255, 236, 214, 0.22));
+  box-shadow:
+    0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(96, 50, 30, 0.22),
+    inset 0 0 calc(16 * var(--k)) rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease,
+    background 220ms ease;
+}
+
+.ss-hand-play-stamp:disabled {
+  cursor: default;
+}
+
+.ss-hand-play-stamp svg {
+  display: block;
+  width: 62%;
+  height: auto;
+  opacity: 0.42;
+  filter: saturate(0.55);
+  transition: opacity 200ms ease, filter 200ms ease;
+}
+
+.ss-hand-play-stamp[data-next='true'] {
+  border-color: #fff3d6;
+  animation: ss-hand-step-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-hand-play-stamp[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-hand-play-stamp[data-lit='true'] {
+  border-style: solid;
+  border-color: #ffe9c2;
+  background: radial-gradient(circle at 38% 30%, #fff1d6, #ffb27a 62%, #ee7a52);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 rgba(150, 74, 34, 0.38),
+    0 0 calc(24 * var(--k)) rgba(255, 196, 140, 0.78);
+  animation: ss-hand-step-lit 360ms var(--ss-ease-pop) both;
+}
+
+.ss-hand-play-stamp[data-lit='true'] svg {
+  opacity: 1;
+  filter: saturate(1);
+}
+
+.ss-hand-play-hint {
+  position: absolute;
+  z-index: 7;
+  width: clamp(34px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  transform: translate(-58%, -112%);
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(64, 34, 24, 0.3));
+}
+
+.ss-hand-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-hand-play-spark {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-hand-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-hand-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe9d2;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffab7e, #e56a48);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(120, 50, 28, 0.48),
+    0 0 calc(34 * var(--k)) rgba(255, 176, 130, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(120, 50, 28, 0.45);
+  animation: ss-hand-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-hand-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-hand-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff4a8, #f6c63b);
+  opacity: 0;
+  animation: ss-hand-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-hand-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #ffd0bd, #f58a70);
+}
+
+.ss-hand-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #ffe1f0, #f29ac4);
+}
+
+@keyframes ss-hand-fox-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(calc(-6 * var(--k))) rotate(1.5deg);
+  }
+}
+
+@keyframes ss-hand-fox-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-hand-step-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow:
+      0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(96, 50, 30, 0.22),
+      0 0 0 0 rgba(255, 242, 160, 0.7);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow:
+      0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(96, 50, 30, 0.22),
+      0 0 0 calc(10 * var(--k)) rgba(255, 242, 160, 0);
+  }
+}
+
+@keyframes ss-hand-step-lit {
+  0% {
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-hand-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-hand-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-hand-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-hand-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖橙皮肤 */
+
+.ss-hand-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(96, 50, 30, 0.25));
+}
+
+.ss-hand-learn .ss-learn-tile {
+  border-color: #ffe3d2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd0b0 0%, #f28a63 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #c9633f,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(96, 50, 30, 0.26);
+  color: #5a2a1a;
+}
+
+.ss-hand-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #c9633f,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(80, 36, 20, 0.34);
+}
+
+.ss-hand-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff1e0;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 186, 0.62),
+    0 calc(5 * var(--k)) 0 #c9633f;
+}
+
+.ss-hand-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff1e0;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 186, 0.68),
+    0 calc(5 * var(--k)) 0 #c9633f,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(96, 50, 30, 0.26);
+}
+
+.ss-hand-learn .ss-learn-slot {
+  border-color: rgba(214, 126, 86, 0.62);
+  background: rgba(255, 244, 235, 0.58);
+}
+
+.ss-hand-learn .ss-learn-slot-char {
+  color: rgba(150, 74, 48, 0.32);
+}
+
+.ss-hand-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #e8845c;
+  background: #fff1e7;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(190, 102, 64, 0.22);
+}
+
+.ss-hand-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #7a3520;
+}
+
+/* ---------------------------------------------------------------- 练：手主题题面 */
+
+.ss-hand-practice .ss-hand-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(220, 110, 70, 0.55));
+}
+
+.ss-hand-practice .ss-option-btn[data-state='idle'] {
+  border-color: #ecc3ad;
+  background: linear-gradient(180deg, #fffaf5 0%, #ffe9dc 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(190, 102, 64, 0.14),
+    0 calc(5 * var(--k)) 0 #e6a986;
+  color: #6b2f1c;
+}
+
+.ss-hand-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #dd9878;
+}
+
+/* 听音找字：小手印插画 + 一圈圈声波 */
+.ss-hand-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-hand-listen-print {
+  display: block;
+  width: calc(120 * var(--k));
+  height: auto;
+  animation: ss-hand-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-hand-listen-print svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(120, 56, 34, 0.26));
+}
+
+.ss-hand-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-hand-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(226, 118, 78, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-hand-ripple 1.8s ease-out infinite;
+}
+
+.ss-hand-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-hand-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-hand-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：一双小手 */
+.ss-hand-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-hand-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-hand-pic-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(10 * var(--k));
+}
+
+.ss-hand-pic-left,
+.ss-hand-pic-right {
+  display: block;
+  width: calc(78 * var(--k));
+  height: auto;
+}
+
+.ss-hand-pic-right {
+  transform: scaleX(-1) translateY(calc(6 * var(--k)));
+}
+
+.ss-hand-pic-pair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(120, 56, 34, 0.24));
+}
+
+.ss-hand-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(190, 102, 64, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 249, 243, 0.92);
+  color: #b45a36;
+}
+
+.ss-hand-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：撇 + 两横 + 竖钩 = ？ */
+.ss-hand-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-hand-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-hand-shape-part {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(64 * var(--k));
+  padding: calc(8 * var(--k)) calc(10 * var(--k));
+  border: 2px solid #e8a986;
+  border-radius: calc(12 * var(--k));
+  background: #fff1e7;
+}
+
+.ss-hand-shape-part b {
+  color: #7a3520;
+  font-family: var(--font-title);
+  font-size: clamp(16px, calc(22 * var(--k)), 22px);
+  line-height: 1;
+}
+
+.ss-hand-shape-part[data-key='true'] {
+  border-color: #d9805a;
+  background: #ffe0cf;
+}
+
+.ss-hand-shape-op {
+  color: #c98a6e;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-hand-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #dd9878;
+  border-radius: calc(14 * var(--k));
+  background: #fff5ee;
+  color: #b45a36;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-hand-shape .ss-hand-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
