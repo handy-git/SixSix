@@ -1,0 +1,554 @@
+/* 午字包专属样式：全部以 .ss-noon-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-noon-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：中午拨时钟 */
+
+.ss-noon-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-noon-play-counter-icon {
+  border-color: #ffe9c2;
+  background: radial-gradient(circle at 40% 30%, #ffe6a8, #e8a94e);
+}
+
+.ss-noon-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(226, 152, 62, 0.98), rgba(176, 104, 28, 0.98));
+  animation: ss-noon-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-noon-play-counter-num {
+  display: inline-block;
+  animation: ss-noon-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 挂钟：摆在院子中央，随点亮的光斑越走越暖 */
+.ss-noon-play-clock {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  width: clamp(150px, calc(210 * var(--k)), 210px);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: transform 460ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.ss-noon-play-clock svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(10 * var(--k)) rgba(120, 70, 20, 0.3));
+}
+
+.ss-noon-play-clock[data-level='1'] {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+.ss-noon-play-clock[data-level='2'] {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-noon-play-clock[data-level='3'] {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+/* 三枚可点亮的小光斑 */
+.ss-noon-play-spot {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(56px, calc(74 * var(--k)), 74px);
+  height: clamp(56px, calc(74 * var(--k)), 74px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.ss-noon-play-spot:disabled {
+  cursor: default;
+}
+
+.ss-noon-play-spot-star {
+  display: block;
+  width: 62%;
+  height: 62%;
+  background: linear-gradient(180deg, rgba(255, 224, 120, 0.55), rgba(230, 156, 52, 0.38));
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(180, 100, 20, 0.25));
+  transition: background 220ms ease, opacity 220ms ease;
+}
+
+.ss-noon-play-spot[data-next='true'] {
+  animation: ss-noon-spot-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-noon-play-spot[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-noon-play-spot[data-lit='true'] {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.ss-noon-play-spot[data-lit='true'] .ss-noon-play-spot-star {
+  background: linear-gradient(180deg, #fff3a0, #ffc93d 62%, #f2921f);
+  box-shadow: 0 0 calc(22 * var(--k)) rgba(255, 214, 96, 0.8);
+  animation: ss-noon-spot-lit 360ms var(--ss-ease-pop) both;
+}
+
+.ss-noon-play-burst {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-noon-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-noon-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffeec2;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffc93d, #f2921f);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 82, 12, 0.48),
+    0 0 calc(34 * var(--k)) rgba(255, 214, 96, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(150, 78, 10, 0.45);
+  animation: ss-noon-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-noon-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-noon-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff4a8, #f6c63b);
+  opacity: 0;
+  animation: ss-noon-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-noon-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #ffe1d6, #f58a70);
+}
+
+.ss-noon-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #fff6b0, #ffb82e);
+}
+
+@keyframes ss-noon-spot-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 226, 130, 0.7));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(255, 226, 130, 0.9));
+  }
+}
+
+@keyframes ss-noon-spot-lit {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ss-noon-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-noon-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-noon-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-noon-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖金色皮肤 */
+
+.ss-noon-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(120, 70, 20, 0.25));
+}
+
+.ss-noon-learn .ss-learn-tile {
+  border-color: #ffeec2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd97a 0%, #f2a53a 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #c97a1c,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(150, 82, 12, 0.26);
+  color: #6b3a12;
+}
+
+.ss-noon-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #c97a1c,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(120, 64, 10, 0.34);
+}
+
+.ss-noon-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff6d9;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 236, 170, 0.62),
+    0 calc(5 * var(--k)) 0 #c97a1c;
+}
+
+.ss-noon-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff6d9;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 236, 170, 0.68),
+    0 calc(5 * var(--k)) 0 #c97a1c,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(150, 82, 12, 0.26);
+}
+
+.ss-noon-learn .ss-learn-slot {
+  border-color: rgba(214, 150, 60, 0.62);
+  background: rgba(255, 248, 232, 0.58);
+}
+
+.ss-noon-learn .ss-learn-slot-char {
+  color: rgba(150, 92, 24, 0.32);
+}
+
+.ss-noon-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #eda43c;
+  background: #fff4dc;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(200, 132, 40, 0.22);
+}
+
+.ss-noon-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #7a4410;
+}
+
+/* ---------------------------------------------------------------- 练：中午主题题面 */
+
+.ss-noon-practice .ss-noon-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(214, 132, 24, 0.55));
+}
+
+.ss-noon-practice .ss-option-btn[data-state='idle'] {
+  border-color: #eccf9a;
+  background: linear-gradient(180deg, #fffdf6 0%, #fdeed2 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(200, 132, 40, 0.14),
+    0 calc(5 * var(--k)) 0 #e2b978;
+  color: #6b3f16;
+}
+
+.ss-noon-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #e6b65f;
+}
+
+/* 听音找字：挂钟 + 一圈圈声波 */
+.ss-noon-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-noon-listen-clock {
+  display: block;
+  width: calc(130 * var(--k));
+  height: auto;
+  animation: ss-noon-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-noon-listen-clock svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(120, 70, 20, 0.26));
+}
+
+.ss-noon-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-noon-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(200, 130, 44, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-noon-ripple 1.8s ease-out infinite;
+}
+
+.ss-noon-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-noon-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-noon-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：十二点的挂钟 */
+.ss-noon-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-noon-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-noon-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-noon-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(120, 70, 20, 0.24));
+}
+
+.ss-noon-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(200, 140, 56, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 250, 238, 0.92);
+  color: #b06f1e;
+}
+
+.ss-noon-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：撇下两横一竖 */
+.ss-noon-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-noon-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-noon-shape-glyph {
+  position: relative;
+  display: block;
+  width: calc(58 * var(--k));
+  height: calc(86 * var(--k));
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(4 * var(--k)) rgba(160, 96, 16, 0.22));
+}
+
+.ss-noon-shape-pie {
+  position: absolute;
+  left: calc(18 * var(--k));
+  top: 0;
+  width: calc(6 * var(--k));
+  height: calc(26 * var(--k));
+  border-radius: 999px;
+  background: #eda43c;
+  transform: rotate(28deg);
+  transform-origin: top center;
+}
+
+.ss-noon-shape-bar {
+  position: absolute;
+  left: calc(10 * var(--k));
+  height: calc(7 * var(--k));
+  border-radius: 999px;
+  background: #eda43c;
+}
+
+.ss-noon-shape-bar--top {
+  top: calc(20 * var(--k));
+  width: calc(34 * var(--k));
+}
+
+.ss-noon-shape-bar--mid {
+  top: calc(42 * var(--k));
+  left: calc(4 * var(--k));
+  width: calc(50 * var(--k));
+}
+
+.ss-noon-shape-vert {
+  position: absolute;
+  left: calc(26 * var(--k));
+  top: calc(14 * var(--k));
+  width: calc(7 * var(--k));
+  height: calc(68 * var(--k));
+  border-radius: 999px;
+  background: #eda43c;
+}
+
+.ss-noon-shape-op {
+  color: #c99a5c;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-noon-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #e0a852;
+  border-radius: calc(14 * var(--k));
+  background: #fff6e2;
+  color: #c07a1c;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-noon-shape .ss-noon-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
