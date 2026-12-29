@@ -1,6 +1,18 @@
 import type { VoiceClip } from '../types'
 
 import dragBack from './common-drag-back.mp3'
+import stroke2Dian from './common-stroke-2-dian.mp3'
+import stroke2Hengxiegou from './common-stroke-2-hengxiegou.mp3'
+import stroke2Shugou from './common-stroke-2-shugou.mp3'
+import stroke2Shuwanngou from './common-stroke-2-shuwanngou.mp3'
+import stroke2Shuzhezhegou from './common-stroke-2-shuzhezhegou.mp3'
+import stroke3Hengzhe from './common-stroke-3-hengzhe.mp3'
+import stroke4Dian from './common-stroke-4-dian.mp3'
+import stroke4Hengzhegou from './common-stroke-4-hengzhegou.mp3'
+import stroke4Shugou from './common-stroke-4-shugou.mp3'
+import stroke4Shuzhe from './common-stroke-4-shuzhe.mp3'
+import stroke5Shu from './common-stroke-5-shu.mp3'
+import stroke6Heng from './common-stroke-6-heng.mp3'
 import stroke2Heng from './common-stroke-2-heng.mp3'
 import stroke2Hengpie from './common-stroke-2-hengpie.mp3'
 import stroke2Hengzhe from './common-stroke-2-hengzhe.mp3'
@@ -77,4 +89,16 @@ export const systemVoiceClips: VoiceClip[] = [
   { id: 'common-stroke-2-hengzhe', src: stroke2Hengzhe, texts: ['第二笔，横折'] },
   { id: 'common-stroke-5-heng', src: stroke5Heng, texts: ['第五笔，横'] },
   { id: 'common-stroke-6-shu', src: stroke6Shu, texts: ['第六笔，竖'] },
+  { id: 'common-stroke-2-dian', src: stroke2Dian, texts: ['第二笔，点'] },
+  { id: 'common-stroke-3-hengzhe', src: stroke3Hengzhe, texts: ['第三笔，横折'] },
+  { id: 'common-stroke-4-hengzhegou', src: stroke4Hengzhegou, texts: ['第四笔，横折钩'] },
+  { id: 'common-stroke-4-dian', src: stroke4Dian, texts: ['第四笔，点'] },
+  { id: 'common-stroke-4-shugou', src: stroke4Shugou, texts: ['第四笔，竖钩'] },
+  { id: 'common-stroke-4-shuzhe', src: stroke4Shuzhe, texts: ['第四笔，竖折'] },
+  { id: 'common-stroke-5-shu', src: stroke5Shu, texts: ['第五笔，竖'] },
+  { id: 'common-stroke-6-heng', src: stroke6Heng, texts: ['第六笔，横'] },
+  { id: 'common-stroke-2-hengxiegou', src: stroke2Hengxiegou, texts: ['第二笔，横斜钩'] },
+  { id: 'common-stroke-2-shuzhezhegou', src: stroke2Shuzhezhegou, texts: ['第二笔，竖折折钩'] },
+  { id: 'common-stroke-2-shugou', src: stroke2Shugou, texts: ['第二笔，竖钩'] },
+  { id: 'common-stroke-2-shuwanngou', src: stroke2Shuwanngou, texts: ['第二笔，竖弯钩'] },
 ]
