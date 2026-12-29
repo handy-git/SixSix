@@ -1,0 +1,498 @@
+/* 瓜字包专属样式：全部以 .ss-melon-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-melon-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：瓜藤上结小瓜 */
+
+.ss-melon-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-melon-play-counter-icon {
+  border-color: #dff3c4;
+  background: radial-gradient(circle at 40% 30%, #a6e77f, #57a83e);
+}
+
+.ss-melon-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(107, 178, 62, 0.98), rgba(52, 128, 38, 0.98));
+  animation: ss-melon-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-melon-play-counter-num {
+  display: inline-block;
+  animation: ss-melon-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 藤上的小瓜按钮：计数器下方安全区，层级高于狐狸 */
+.ss-melon-play-melon {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, calc(88 * var(--k)), 88px);
+  height: clamp(64px, calc(88 * var(--k)), 88px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.ss-melon-play-melon:disabled {
+  cursor: default;
+}
+
+.ss-melon-play-melon-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 240ms var(--ss-ease-pop);
+}
+
+.ss-melon-play-melon-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(8 * var(--k)) rgba(40, 80, 24, 0.28));
+}
+
+.ss-melon-play-melon[data-next='true'] {
+  animation: ss-melon-melon-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-melon-play-melon[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-melon-play-melon[data-lit='true'] .ss-melon-play-melon-art {
+  transform: scale(1.14);
+}
+
+.ss-melon-play-melon[data-lit='true'] .ss-melon-play-melon-art svg {
+  filter: drop-shadow(0 0 calc(14 * var(--k)) rgba(150, 220, 100, 0.75));
+}
+
+.ss-melon-play-burst {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-melon-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-melon-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #eaf7d2;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8ecf5e, #4c9a38);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(40, 92, 26, 0.48),
+    0 0 calc(34 * var(--k)) rgba(150, 220, 100, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(40, 92, 26, 0.45);
+  animation: ss-melon-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-melon-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-melon-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff4a8, #7cc94f);
+  opacity: 0;
+  animation: ss-melon-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-melon-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #ffe1d6, #f58a70);
+}
+
+.ss-melon-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #f6ffb0, #57a83e);
+}
+
+@keyframes ss-melon-melon-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 0 0 rgba(180, 230, 130, 0.7));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(180, 230, 130, 0.9));
+  }
+}
+
+@keyframes ss-melon-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-melon-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-melon-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-melon-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：瓜田绿皮肤 */
+
+.ss-melon-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(40, 80, 24, 0.25));
+}
+
+.ss-melon-learn .ss-learn-tile {
+  border-color: #eaf7d2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #a6e77f 0%, #57a83e 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #3f8f34,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(40, 92, 26, 0.26);
+  color: #2f5a24;
+}
+
+.ss-melon-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #3f8f34,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(32, 72, 20, 0.34);
+}
+
+.ss-melon-learn .ss-learn-tile[data-over='true'] {
+  border-color: #f4fce4;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(230, 248, 190, 0.62),
+    0 calc(5 * var(--k)) 0 #3f8f34;
+}
+
+.ss-melon-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #f4fce4;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(230, 248, 190, 0.68),
+    0 calc(5 * var(--k)) 0 #3f8f34,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(40, 92, 26, 0.26);
+}
+
+.ss-melon-learn .ss-learn-slot {
+  border-color: rgba(96, 158, 60, 0.62);
+  background: rgba(248, 255, 238, 0.58);
+}
+
+.ss-melon-learn .ss-learn-slot-char {
+  color: rgba(70, 120, 44, 0.32);
+}
+
+.ss-melon-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #6fc24f;
+  background: #f1fbe4;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(96, 158, 60, 0.22);
+}
+
+.ss-melon-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #3f7a2c;
+}
+
+/* ---------------------------------------------------------------- 练：西瓜主题题面 */
+
+.ss-melon-practice .ss-melon-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(70, 130, 40, 0.55));
+}
+
+.ss-melon-practice .ss-option-btn[data-state='idle'] {
+  border-color: #cfe8b6;
+  background: linear-gradient(180deg, #fffdf6 0%, #f1fbe4 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(96, 158, 60, 0.14),
+    0 calc(5 * var(--k)) 0 #a9d68a;
+  color: #3f6b2c;
+}
+
+.ss-melon-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #9ccf78;
+}
+
+/* 听音找字：绿皮西瓜 + 一圈圈声波 */
+.ss-melon-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-melon-listen-melon {
+  display: block;
+  width: calc(140 * var(--k));
+  height: auto;
+  animation: ss-melon-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-melon-listen-melon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(40, 80, 24, 0.26));
+}
+
+.ss-melon-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-melon-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(107, 178, 62, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-melon-ripple 1.8s ease-out infinite;
+}
+
+.ss-melon-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-melon-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-melon-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：圆滚滚的大西瓜 */
+.ss-melon-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-melon-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-melon-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-melon-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(40, 80, 24, 0.24));
+}
+
+.ss-melon-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(96, 158, 60, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 250, 238, 0.92);
+  color: #57a83e;
+}
+
+.ss-melon-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：两片瓜叶 + 圆滚滚的瓜身 */
+.ss-melon-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-melon-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-melon-shape-leaves {
+  display: inline-flex;
+  gap: calc(4 * var(--k));
+}
+
+.ss-melon-shape-leaf {
+  display: block;
+  width: calc(26 * var(--k));
+  height: calc(20 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: #6fc24f;
+  border: 2px solid #3f9335;
+}
+
+.ss-melon-shape-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(58 * var(--k));
+  height: calc(58 * var(--k));
+  border: calc(6 * var(--k)) solid #57a83e;
+  border-radius: 50%;
+  background: #eaf7d2;
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(4 * var(--k)) rgba(40, 80, 24, 0.22));
+}
+
+.ss-melon-shape-stripes {
+  display: block;
+  width: 62%;
+  height: calc(7 * var(--k));
+  border-radius: 999px;
+  background: #57a83e;
+}
+
+.ss-melon-shape-op {
+  color: #9ccf78;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-melon-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #9ccf78;
+  border-radius: calc(14 * var(--k));
+  background: #f4fce4;
+  color: #57a83e;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-melon-shape .ss-melon-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
