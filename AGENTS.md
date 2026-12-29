@@ -38,7 +38,7 @@ flowchart LR
 
 ## 新增一个字
 
-1. 新建 `src/lessons/<id>/`：`README.md`、`index.ts`、`content.ts`、`hanzi.json`、`art/`、`scenes/`、`voice/index.ts`、`voice/*.wav`、`<id>.css`。目录名小写英文/数字/短横线，必须等于 `content.id`。
+1. 新建 `src/lessons/<id>/`：`README.md`、`index.ts`、`content.ts`、`hanzi.json`、`art/`、`scenes/`、`voice/index.ts`、`voice/*.mp3`、`<id>.css`。目录名小写英文/数字/短横线，必须等于 `content.id`。
 2. 写 `content.ts`：`stages` 固定；`learn.sentence` 4–6 个汉字且含本字；`learn.words` 含本字；`write.strokeNames` 数量等于笔画数；`practice.tasks` 只用 `listen/picture/shape` 且干扰字足够；`speak.levels` 只用 `char/word/sentence`；`play.goal ≤ 6`。
 3. 写专属 `scenes/`：玩、练必须按本字重新设计，禁止复刻其他字包。认默认用 `createLearnScene` 注入本字插画和皮肤；写、说、结算默认直接引用 `src/screens/stages/` 的公共组件，确有差异才在字包内覆盖。
 4. `index.ts` 用 `assertLesson`、`assertHanzi`、`assertLessonMatchesHanzi` 校验后默认导出 `LessonPackage`，包含 `order`、`content`、`hanzi`、`art`、`scenes`。`order` 不写则按 id 排在最后。
@@ -46,10 +46,10 @@ flowchart LR
 
 ## 语音与音效约束
 
-- 固定旁白只用预生成 WAV 音频，播放器优先本地 clip，缺失或解码失败才降级系统 TTS。场景/引擎不直接调用 `speechSynthesis`。
-- 旁白生成模型：豆包 2.2 Turbo；沿用下方音色模板和 WAV 规范，不随意更换模型。
+- 固定旁白只用预生成 MP3 音频，播放器优先本地 clip，缺失或解码失败才降级系统 TTS。场景/引擎不直接调用 `speechSynthesis`。
+- 旁白生成模型：豆包 2.2 Turbo；沿用下方音色模板和 MP3 规范，不随意更换模型。
 - 音色模板：温柔亲切的年轻女声狐狸老师，语速稍慢，咬字清晰，安静无背景音；语气按场景填写；只朗读指定文本，不加前后解释。单字注明声调和只读一个汉字。
-- 字包音频放 `src/lessons/<id>/voice/`，命名 `<id>-<场景>-<用途>.wav`；跨字包共用音频放 `src/audio/voice/system/`，命名 `common-<用途>.wav`。提交前转单声道 44.1kHz 16-bit WAV。
+- 音频统一规范：MP3 / MPEG-1 Layer III / Mono / 64kbps / 44100Hz。字包专属音频放 `src/lessons/<id>/voice/`，命名 `<id>-<场景>-<用途>.mp3`；跨字包共用的提示、反馈和笔画播报放 `src/audio/voice/system/`，命名 `common-<用途>.mp3`。不要保留不会被朗读的音频。
 - 需要“说完再推进”的环节等待 `speechEnd`，无回调时保留超时兜底。音效走 `sfx.play(name)`，不要生成人声或把旁白放进音效系统。
 - 练环节答错统一播放温和提示人声和 `wrong` 音效；题目木牌保留原题文字，但答错不重复读题干。
 

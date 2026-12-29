@@ -22,5 +22,6 @@ describe('voice registry', () => {
   it('共用提示能被匹配', () => {
     expect(findVoiceClip('把字拖回原位。')).toBeTruthy()
     expect(findVoiceClip('都读对啦！')).toBeTruthy()
+    expect(findVoiceClip('第三笔，竖')).toBeTruthy()
   })
 })

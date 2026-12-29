@@ -25,18 +25,18 @@ function collectSpokenTexts(content: LessonContent): string[] {
     add(`${ch}。`)
   }
   add('把字拖回原位。')
-  for (const word of content.learn.words) add(word.text)
 
+  // 练习木牌文字只展示不朗读，只校验进入题目时真正播放的 speech
   for (const task of content.practice.tasks) {
     add(task.speech)
-    add(task.line)
   }
   add(`答对了，这是「${content.char}」字。`)
   add('答错了。')
 
   add(content.write.speech ?? content.write.line)
   add(content.write.doneLine)
-  content.write.strokeNames?.forEach((name, i) => add(`${ordinal(i + 1)}笔，${name}`))
+  // 第一笔在 write.speech 里带过，从第二笔开始才有单独的笔顺播报
+  content.write.strokeNames?.slice(1).forEach((name, i) => add(`${ordinal(i + 2)}笔，${name}`))
 
   add(content.speak.speech)
   for (const level of content.speak.levels) {

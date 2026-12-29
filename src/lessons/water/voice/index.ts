@@ -1,34 +1,26 @@
 import type { VoiceClip } from '@/audio/voice/types'
 
-import waterChar from './water-char.wav'
-import waterCorrect from './water-correct.wav'
-import waterLearnCharHe from './water-learn-char-he.wav'
-import waterLearnCharWu from './water-learn-char-wu.wav'
-import waterLearnCharYa from './water-learn-char-ya.wav'
-import waterLearnFinal from './water-learn-final.wav'
-import waterLearnIntro from './water-learn-intro.wav'
-import waterLearnSentence from './water-learn-sentence.wav'
-import waterPlayDone from './water-play-done.wav'
-import waterPlaySpeech from './water-play-speech.wav'
-import waterPracticeListen from './water-practice-listen.wav'
-import waterPracticePicture from './water-practice-picture.wav'
-import waterPracticeShape from './water-practice-shape.wav'
-import waterPracticeWrongListen from './water-practice-wrong-listen.wav'
-import waterPracticeWrongPicture from './water-practice-wrong-picture.wav'
-import waterPracticeWrongShape from './water-practice-wrong-shape.wav'
-import waterResult from './water-result.wav'
-import waterSpeakChar from './water-speak-char.wav'
-import waterSpeakSentence from './water-speak-sentence.wav'
-import waterSpeakTargetSentence from './water-speak-target-sentence.wav'
-import waterSpeakWord from './water-speak-word.wav'
-import waterStroke1 from './water-stroke-1.wav'
-import waterStroke2 from './water-stroke-2.wav'
-import waterStroke3 from './water-stroke-3.wav'
-import waterStroke4 from './water-stroke-4.wav'
-import waterWordDrink from './water-word-drink.wav'
-import waterWordFruit from './water-word-fruit.wav'
-import waterWriteDone from './water-write-done.wav'
-import waterWriteSpeech from './water-write-speech.wav'
+import waterChar from './water-char.mp3'
+import waterCorrect from './water-correct.mp3'
+import waterLearnCharHe from './water-learn-char-he.mp3'
+import waterLearnCharWu from './water-learn-char-wu.mp3'
+import waterLearnCharYa from './water-learn-char-ya.mp3'
+import waterLearnFinal from './water-learn-final.mp3'
+import waterLearnIntro from './water-learn-intro.mp3'
+import waterLearnSentence from './water-learn-sentence.mp3'
+import waterPlayDone from './water-play-done.mp3'
+import waterPlaySpeech from './water-play-speech.mp3'
+import waterPracticeListen from './water-practice-listen.mp3'
+import waterPracticePicture from './water-practice-picture.mp3'
+import waterPracticeShape from './water-practice-shape.mp3'
+import waterResult from './water-result.mp3'
+import waterSpeakChar from './water-speak-char.mp3'
+import waterSpeakSentence from './water-speak-sentence.mp3'
+import waterSpeakTargetSentence from './water-speak-target-sentence.mp3'
+import waterSpeakWord from './water-speak-word.mp3'
+import waterWordDrink from './water-word-drink.mp3'
+import waterWriteDone from './water-write-done.mp3'
+import waterWriteSpeech from './water-write-speech.mp3'
 
 /** 乌鸦喝水字包的全部预生成语音 */
 const voiceClips: VoiceClip[] = [
@@ -47,15 +39,6 @@ const voiceClips: VoiceClip[] = [
     src: waterWordDrink,
     texts: ['喝水'],
   },
-  {
-    id: 'water-word-fruit',
-    src: waterWordFruit,
-    texts: ['水果'],
-  },
-  { id: 'water-stroke-1', src: waterStroke1, texts: ['第一笔，竖钩'] },
-  { id: 'water-stroke-2', src: waterStroke2, texts: ['第二笔，横撇'] },
-  { id: 'water-stroke-3', src: waterStroke3, texts: ['第三笔，撇'] },
-  { id: 'water-stroke-4', src: waterStroke4, texts: ['第四笔，捺'] },
   {
     id: 'water-play-speech',
     src: waterPlaySpeech,
@@ -110,21 +93,6 @@ const voiceClips: VoiceClip[] = [
     id: 'water-practice-shape',
     src: waterPracticeShape,
     texts: ['看字形：中间竖钩，两边水花。哪个是「水」字？'],
-  },
-  {
-    id: 'water-practice-wrong-listen',
-    src: waterPracticeWrongListen,
-    texts: ['听水滴声：找出「水」'],
-  },
-  {
-    id: 'water-practice-wrong-picture',
-    src: waterPracticeWrongPicture,
-    texts: ['看图找字：瓶子里的水'],
-  },
-  {
-    id: 'water-practice-wrong-shape',
-    src: waterPracticeWrongShape,
-    texts: ['看字形找字：竖钩加水花'],
   },
   {
     id: 'water-write-speech',

@@ -1,38 +1,27 @@
 import type { VoiceClip } from '@/audio/voice/types'
 
-import appleChar from './apple-char.wav'
-import appleCorrect from './apple-correct.wav'
-import appleLearnCharChi from './apple-learn-char-chi.wav'
-import appleLearnCharGuo from './apple-learn-char-guo.wav'
-import appleLearnCharHao from './apple-learn-char-hao.wav'
-import appleLearnCharZhen from './apple-learn-char-zhen.wav'
-import appleLearnFinal from './apple-learn-final.wav'
-import appleLearnIntro from './apple-learn-intro.wav'
-import appleLearnSentence from './apple-learn-sentence.wav'
-import applePlayDone from './apple-play-done.wav'
-import applePlaySpeech from './apple-play-speech.wav'
-import applePracticeListen from './apple-practice-listen.wav'
-import applePracticePicture from './apple-practice-picture.wav'
-import applePracticeShape from './apple-practice-shape.wav'
-import applePracticeWrongListen from './apple-practice-wrong-listen.wav'
-import applePracticeWrongPicture from './apple-practice-wrong-picture.wav'
-import applePracticeWrongShape from './apple-practice-wrong-shape.wav'
-import appleResult from './apple-result.wav'
-import appleSpeakChar from './apple-speak-char.wav'
-import appleSpeakSentence from './apple-speak-sentence.wav'
-import appleSpeakTargetSentence from './apple-speak-target-sentence.wav'
-import appleSpeakWord from './apple-speak-word.wav'
-import appleStroke1 from './apple-stroke-1.wav'
-import appleStroke2 from './apple-stroke-2.wav'
-import appleStroke3 from './apple-stroke-3.wav'
-import appleStroke4 from './apple-stroke-4.wav'
-import appleStroke5 from './apple-stroke-5.wav'
-import appleStroke6 from './apple-stroke-6.wav'
-import appleStroke7 from './apple-stroke-7.wav'
-import appleStroke8 from './apple-stroke-8.wav'
-import appleWord from './apple-word.wav'
-import appleWriteDone from './apple-write-done.wav'
-import appleWriteSpeech from './apple-write-speech.wav'
+import appleChar from './apple-char.mp3'
+import appleCorrect from './apple-correct.mp3'
+import appleLearnCharChi from './apple-learn-char-chi.mp3'
+import appleLearnCharGuo from './apple-learn-char-guo.mp3'
+import appleLearnCharHao from './apple-learn-char-hao.mp3'
+import appleLearnCharZhen from './apple-learn-char-zhen.mp3'
+import appleLearnFinal from './apple-learn-final.mp3'
+import appleLearnIntro from './apple-learn-intro.mp3'
+import appleLearnSentence from './apple-learn-sentence.mp3'
+import applePlayDone from './apple-play-done.mp3'
+import applePlaySpeech from './apple-play-speech.mp3'
+import applePracticeListen from './apple-practice-listen.mp3'
+import applePracticePicture from './apple-practice-picture.mp3'
+import applePracticeShape from './apple-practice-shape.mp3'
+import appleResult from './apple-result.mp3'
+import appleSpeakChar from './apple-speak-char.mp3'
+import appleSpeakSentence from './apple-speak-sentence.mp3'
+import appleSpeakTargetSentence from './apple-speak-target-sentence.mp3'
+import appleSpeakWord from './apple-speak-word.mp3'
+import appleWord from './apple-word.mp3'
+import appleWriteDone from './apple-write-done.mp3'
+import appleWriteSpeech from './apple-write-speech.mp3'
 
 /** 苹果字包的全部预生成语音 */
 const voiceClips: VoiceClip[] = [
@@ -51,14 +40,6 @@ const voiceClips: VoiceClip[] = [
     src: appleWord,
     texts: ['苹果'],
   },
-  { id: 'apple-stroke-1', src: appleStroke1, texts: ['第一笔，横'] },
-  { id: 'apple-stroke-2', src: appleStroke2, texts: ['第二笔，竖'] },
-  { id: 'apple-stroke-3', src: appleStroke3, texts: ['第三笔，竖'] },
-  { id: 'apple-stroke-4', src: appleStroke4, texts: ['第四笔，横'] },
-  { id: 'apple-stroke-5', src: appleStroke5, texts: ['第五笔，点'] },
-  { id: 'apple-stroke-6', src: appleStroke6, texts: ['第六笔，撇'] },
-  { id: 'apple-stroke-7', src: appleStroke7, texts: ['第七笔，横'] },
-  { id: 'apple-stroke-8', src: appleStroke8, texts: ['第八笔，竖'] },
   {
     id: 'apple-play-speech',
     src: applePlaySpeech,
@@ -118,21 +99,6 @@ const voiceClips: VoiceClip[] = [
     id: 'apple-practice-shape',
     src: applePracticeShape,
     texts: ['看字形：上面是草字头“艹”，下面是“平”。哪个是苹果的“苹”字？'],
-  },
-  {
-    id: 'apple-practice-wrong-listen',
-    src: applePracticeWrongListen,
-    texts: ['听音找字：苹果的「苹」'],
-  },
-  {
-    id: 'apple-practice-wrong-picture',
-    src: applePracticeWrongPicture,
-    texts: ['看图找字：苹果的「苹」'],
-  },
-  {
-    id: 'apple-practice-wrong-shape',
-    src: applePracticeWrongShape,
-    texts: ['看字形找字：艹 + 平'],
   },
   {
     id: 'apple-write-speech',

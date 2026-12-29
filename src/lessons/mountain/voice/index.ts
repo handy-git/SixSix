@@ -1,34 +1,27 @@
 import type { VoiceClip } from '@/audio/voice/types'
 
-import mountainChar from './mountain-char.wav'
-import mountainCorrect from './mountain-correct.wav'
-import mountainLearnCharFei from './mountain-learn-char-fei.wav'
-import mountainLearnCharNiao from './mountain-learn-char-niao.wav'
-import mountainLearnCharShang from './mountain-learn-char-shang.wav'
-import mountainLearnCharXiao from './mountain-learn-char-xiao.wav'
-import mountainLearnFinal from './mountain-learn-final.wav'
-import mountainLearnIntro from './mountain-learn-intro.wav'
-import mountainLearnSentence from './mountain-learn-sentence.wav'
-import mountainPlayDone from './mountain-play-done.wav'
-import mountainPlaySpeech from './mountain-play-speech.wav'
-import mountainPracticeListen from './mountain-practice-listen.wav'
-import mountainPracticePicture from './mountain-practice-picture.wav'
-import mountainPracticeShape from './mountain-practice-shape.wav'
-import mountainPracticeWrongListen from './mountain-practice-wrong-listen.wav'
-import mountainPracticeWrongPicture from './mountain-practice-wrong-picture.wav'
-import mountainPracticeWrongShape from './mountain-practice-wrong-shape.wav'
-import mountainResult from './mountain-result.wav'
-import mountainSpeakChar from './mountain-speak-char.wav'
-import mountainSpeakSentence from './mountain-speak-sentence.wav'
-import mountainSpeakTargetSentence from './mountain-speak-target-sentence.wav'
-import mountainSpeakWord from './mountain-speak-word.wav'
-import mountainStroke1 from './mountain-stroke-1.wav'
-import mountainStroke2 from './mountain-stroke-2.wav'
-import mountainStroke3 from './mountain-stroke-3.wav'
-import mountainWordDashan from './mountain-word-dashan.wav'
-import mountainWordPashan from './mountain-word-pashan.wav'
-import mountainWriteDone from './mountain-write-done.wav'
-import mountainWriteSpeech from './mountain-write-speech.wav'
+import mountainChar from './mountain-char.mp3'
+import mountainCorrect from './mountain-correct.mp3'
+import mountainLearnCharFei from './mountain-learn-char-fei.mp3'
+import mountainLearnCharNiao from './mountain-learn-char-niao.mp3'
+import mountainLearnCharShang from './mountain-learn-char-shang.mp3'
+import mountainLearnCharXiao from './mountain-learn-char-xiao.mp3'
+import mountainLearnFinal from './mountain-learn-final.mp3'
+import mountainLearnIntro from './mountain-learn-intro.mp3'
+import mountainLearnSentence from './mountain-learn-sentence.mp3'
+import mountainPlayDone from './mountain-play-done.mp3'
+import mountainPlaySpeech from './mountain-play-speech.mp3'
+import mountainPracticeListen from './mountain-practice-listen.mp3'
+import mountainPracticePicture from './mountain-practice-picture.mp3'
+import mountainPracticeShape from './mountain-practice-shape.mp3'
+import mountainResult from './mountain-result.mp3'
+import mountainSpeakChar from './mountain-speak-char.mp3'
+import mountainSpeakSentence from './mountain-speak-sentence.mp3'
+import mountainSpeakTargetSentence from './mountain-speak-target-sentence.mp3'
+import mountainSpeakWord from './mountain-speak-word.mp3'
+import mountainWordDashan from './mountain-word-dashan.mp3'
+import mountainWriteDone from './mountain-write-done.mp3'
+import mountainWriteSpeech from './mountain-write-speech.mp3'
 
 /** 山字包的全部预生成语音 */
 const voiceClips: VoiceClip[] = [
@@ -88,11 +81,6 @@ const voiceClips: VoiceClip[] = [
     texts: ['大山'],
   },
   {
-    id: 'mountain-word-pashan',
-    src: mountainWordPashan,
-    texts: ['爬山'],
-  },
-  {
     id: 'mountain-practice-listen',
     src: mountainPracticeListen,
     texts: ['听一听：大山的“山”字。请把它找出来。'],
@@ -108,21 +96,6 @@ const voiceClips: VoiceClip[] = [
     texts: ['看字形：中间高，两边低，三座小山峰连在一起。哪个是“山”字？'],
   },
   {
-    id: 'mountain-practice-wrong-listen',
-    src: mountainPracticeWrongListen,
-    texts: ['听音找字：大山的「山」'],
-  },
-  {
-    id: 'mountain-practice-wrong-picture',
-    src: mountainPracticeWrongPicture,
-    texts: ['看图找字：高高的大山'],
-  },
-  {
-    id: 'mountain-practice-wrong-shape',
-    src: mountainPracticeWrongShape,
-    texts: ['看字形找字：三座小山峰'],
-  },
-  {
     id: 'mountain-correct',
     src: mountainCorrect,
     texts: ['答对了，这是「山」字。'],
@@ -136,21 +109,6 @@ const voiceClips: VoiceClip[] = [
     id: 'mountain-write-done',
     src: mountainWriteDone,
     texts: ['「山」写出来了'],
-  },
-  {
-    id: 'mountain-stroke-1',
-    src: mountainStroke1,
-    texts: ['第一笔，竖'],
-  },
-  {
-    id: 'mountain-stroke-2',
-    src: mountainStroke2,
-    texts: ['第二笔，竖折'],
-  },
-  {
-    id: 'mountain-stroke-3',
-    src: mountainStroke3,
-    texts: ['第三笔，竖'],
   },
   {
     id: 'mountain-speak-char',
