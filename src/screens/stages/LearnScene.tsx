@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
 import { ReplaySpeakerIcon } from '@/art/icons'
 import type { LearnState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
-import type { StageSceneProps } from '@/lessons/types'
+import type { LessonArtProps, StageScene, StageSceneProps } from '@/lessons/types'
 import { HanziDemo } from '@/screens/stages/HanziDemo'
 import { SparkleBurst } from '@/ui/SparkleBurst'
-import { Apple } from '../art/Apple'
 
 /** 字块飞散后的落点（按舞台宽高比例），按顺序取用、每次随机分配 */
 const SCATTER_POINTS = [
@@ -58,11 +57,22 @@ function shuffled(n: number): number[] {
   return out
 }
 
+export interface LearnSceneOptions {
+  /** 字包提供的插画组件 */
+  Art: ComponentType<LessonArtProps>
+  /** 插画类名，由字包自己的 CSS 定义 */
+  artClassName: string
+  /** 可选的外层容器类名（字包需要自己的场景皮肤时使用） */
+  wrapperClassName?: string
+}
+
 /**
  * 认：先看一遍笔顺（只自动播一遍），再把一句短话拆开的字拖回原位。
  * 展示整句 → 字块打乱飞散、原地留下虚字 → 拖到虚位（拖对吸附填充，拖错只轻抖）→ 全对播放成功动画和音效。
+ * 各字包通过 Art / 类名注入自己的插画和皮肤，不复制整套拼句逻辑。
  */
-export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
+export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnSceneOptions): StageScene {
+  return function LearnScene({ stage, lesson, driver }: StageSceneProps) {
   const learnStage = asStage<LearnState>(stage)
   const phase = useStageValue(learnStage, (s) => s.phase)
   const filled = useStageValue(learnStage, (s) => s.filled)
@@ -300,7 +310,7 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
       }
     : null
 
-  return (
+  const content = (
     <>
       {!inPuzzle && (
         <div className="ss-card ss-learn-card">
@@ -318,7 +328,7 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
           <div className="ss-learn-pinyin">{pinyin}</div>
           <HanziDemo lesson={lesson} onComplete={() => driver.dispatch({ type: 'learnWritingDone' })} />
           <div className="ss-learn-word-row">
-            <Apple className="ss-apple-learn-art" detailed={false} />
+            <Art className={artClassName} detailed={false} />
             <span className="ss-learn-word">{word}</span>
           </div>
         </div>
@@ -414,4 +424,7 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
       </span>
     </>
   )
+
+    return wrapperClassName ? <div className={wrapperClassName}>{content}</div> : content
+  }
 }

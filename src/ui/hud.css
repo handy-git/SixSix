@@ -296,38 +296,6 @@
   transform: rotate(152deg);
 }
 
-.ss-wood-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(12 * var(--k));
-  height: calc(74 * var(--k));
-  padding: 0 calc(28 * var(--k)) 0 calc(12 * var(--k));
-  border: calc(5 * var(--k)) solid #7a4a24;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 228, 186, 0.32) 0%, rgba(255, 228, 186, 0) 40%),
-    linear-gradient(180deg, #cf9157 0%, #b0703c 48%, #93582c 100%);
-  box-shadow:
-    inset 0 calc(3 * var(--k)) 0 rgba(255, 230, 190, 0.35),
-    0 calc(6 * var(--k)) 0 #5f3415,
-    0 calc(10 * var(--k)) calc(18 * var(--k)) rgba(40, 26, 10, 0.28);
-  color: #fff8e8;
-  font-family: var(--font-title);
-  font-size: calc(31 * var(--k));
-  letter-spacing: 1px;
-  text-shadow: 0 calc(3 * var(--k)) 0 #6b3a12;
-  cursor: pointer;
-  transition: transform 120ms ease;
-}
-
-.ss-wood-pill:hover {
-  transform: translateY(calc(-2 * var(--k))) scale(1.02);
-}
-
-.ss-wood-pill:active {
-  transform: translateY(calc(4 * var(--k)));
-}
-
 .ss-star-pill {
   position: absolute;
   z-index: 6;
@@ -2477,37 +2445,6 @@
   animation: ss-listen-tap 1.3s ease-in-out infinite;
 }
 
-.ss-speak-fallback {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(6 * var(--k));
-  min-height: 48px;
-  height: clamp(48px, calc(58 * var(--k)), 58px);
-  padding: 0 calc(22 * var(--k));
-  color: #5a3d24;
-  font-size: max(16px, calc(25 * var(--k)));
-}
-
-.ss-speak-fallback svg {
-  flex: 0 0 auto;
-}
-
-.ss-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: calc(64 * var(--k));
-  padding: 0 calc(34 * var(--k));
-  border: calc(4 * var(--k)) solid #e2cba6;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf8 0%, #f8ecd6 100%);
-  box-shadow: 0 calc(4 * var(--k)) 0 #d9c3a0;
-  color: #5a3d24;
-  font-family: var(--font-title);
-  font-size: calc(28 * var(--k));
-  cursor: pointer;
-}
-
 /* 读过关：话筒位置上亮一颗绿勾，同时撒礼花 */
 .ss-speak-pass {
   display: grid;
@@ -3233,17 +3170,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes ss-char-in {
-  0% {
-    opacity: 0;
-    transform: translateY(calc(-34 * var(--k))) scale(1.28) rotate(-6deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(0);
   }
 }
 

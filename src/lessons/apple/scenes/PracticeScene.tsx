@@ -1,9 +1,10 @@
 import { Fragment } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
-import { CheckGlyph, CrossGlyph, ReplaySpeakerIcon } from '@/art/icons'
+import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
+import { PracticeOptions } from '@/screens/stages/PracticeOptions'
 import type { StageSceneProps } from '@/lessons/types'
 import { Apple } from '../art/Apple'
 
@@ -102,36 +103,15 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
           </button>
         )}
 
-        <div className="ss-practice-options" role="group" aria-label={`第 ${round + 1} 题，${task?.line ?? '选择汉字'}`}>
-          {options.map((charName, i) => {
-            const isTarget = charName === char
-            const state =
-              phase === 'correct' && isTarget ? 'correct' : phase === 'asking' && wrongIndex === i ? 'wrong' : 'idle'
-            return (
-              <button
-                key={`${round}-${i}-${charName}`}
-                type="button"
-                className="ss-option-btn"
-                data-state={state}
-                disabled={phase !== 'asking'}
-                aria-label={`选项：${charName}${state === 'correct' ? '，答对了' : state === 'wrong' ? '，选错了' : ''}`}
-                onClick={() => driver.dispatch({ type: 'choose', index: i })}
-              >
-                <span className="ss-option-char">{charName}</span>
-                {state === 'correct' && (
-                  <span className="ss-option-stamp" data-kind="correct" aria-hidden>
-                    <CheckGlyph size={34} />
-                  </span>
-                )}
-                {state === 'wrong' && (
-                  <span className="ss-option-stamp" data-kind="wrong" aria-hidden>
-                    <CrossGlyph size={34} />
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
+        <PracticeOptions
+          options={options}
+          char={char}
+          round={round}
+          phase={phase}
+          wrongIndex={wrongIndex}
+          label={task?.line}
+          onChoose={(index) => driver.dispatch({ type: 'choose', index })}
+        />
       </div>
 
       <Fox pose={phase === 'correct' ? 'happy' : 'look'} className="ss-lesson-fox ss-practice-fox" />

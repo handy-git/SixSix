@@ -6,7 +6,7 @@ interface SparkleBurstProps {
   playKey: string | number
   className?: string
   count?: number
-  tone?: 'gold' | 'green' | 'white'
+  tone?: 'gold' | 'white'
 }
 
 const MAX_PARTICLES = 14

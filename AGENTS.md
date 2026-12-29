@@ -8,6 +8,7 @@
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm vitest run src/path/to/file.test.ts   # 单测
 ```
 
 验证视口：`1280×720`、`844×390`、`667×375`；`390×844` 显示旋转提示。
@@ -25,6 +26,8 @@ flowchart LR
   Root --> Data["数据与同步<br/>localStorage · Cloud Functions · PostgreSQL"]
 ```
 
+每个模块目录保留 3–5 行 `README.md`，说明职责和边界。
+
 ### 边界约束
 
 - 字包只依赖公共层和自身文件，不 import 其他字包；写、说、结算默认引用公共阶段组件，确有差异才在字包内覆盖。
@@ -35,9 +38,9 @@ flowchart LR
 
 ## 新增一个字
 
-1. 新建 `src/lessons/<id>/`：`index.ts`、`content.ts`、`hanzi.json`、`art/`、`scenes/`、`voice/index.ts`、`voice/*.wav`、`<id>.css`。目录名小写英文/数字/短横线，必须等于 `content.id`。
+1. 新建 `src/lessons/<id>/`：`README.md`、`index.ts`、`content.ts`、`hanzi.json`、`art/`、`scenes/`、`voice/index.ts`、`voice/*.wav`、`<id>.css`。目录名小写英文/数字/短横线，必须等于 `content.id`。
 2. 写 `content.ts`：`stages` 固定；`learn.sentence` 4–6 个汉字且含本字；`learn.words` 含本字；`write.strokeNames` 数量等于笔画数；`practice.tasks` 只用 `listen/picture/shape` 且干扰字足够；`speak.levels` 只用 `char/word/sentence`；`play.goal ≤ 6`。
-3. 写专属 `scenes/`：玩、认、练必须按本字重新设计，禁止复刻其他字包。写、说、结算默认直接引用 `src/screens/stages/` 的公共组件，确有差异才在字包内覆盖。
+3. 写专属 `scenes/`：玩、练必须按本字重新设计，禁止复刻其他字包。认默认用 `createLearnScene` 注入本字插画和皮肤；写、说、结算默认直接引用 `src/screens/stages/` 的公共组件，确有差异才在字包内覆盖。
 4. `index.ts` 用 `assertLesson`、`assertHanzi`、`assertLessonMatchesHanzi` 校验后默认导出 `LessonPackage`，包含 `order`、`content`、`hanzi`、`art`、`scenes`。`order` 不写则按 id 排在最后。
 5. 语音写 `voice/index.ts` 并默认导出 `VoiceClip[]`，`texts` 列全运行时原文。公共入口 `src/audio/voice/index.ts` 自动发现字包语音；覆盖测试自动遍历全部字包。修改本字包旁白只改本字包，不改公共语音文件。
 
@@ -54,7 +57,7 @@ flowchart LR
 - `StepProgress` 固定左上角显示五步，当前高亮，不显示“第几步”，不放到右侧。
 - 说环节只有一颗话筒：点一下显示 3 秒收音动效后自动通过并撒礼花；不加副标题或确认按钮；说字不扣星。
 - 写环节不显示小手提示（`HandPointer` / `.ss-hw-hand`），只保留红色起笔点和「看一遍」。
-- 视觉沿用 `src/ui/hud.css` 的暖木色 token 和 `ss-fx-*` 动效；正文最小 16px，关键提示最低 18px，触控目标至少 48×48px。
+- 视觉沿用 `src/ui/hud.css`、`motion.css` 的暖木色 token 和已有动效类；正文最小 16px，关键提示最低 18px，触控目标至少 48×48px。
 - 字包所有类名和 `@keyframes` 必须带 `.ss-<id>-*` 前缀，全部写在自包 CSS；禁止向 `hud.css`、`motion.css`、`global.css` 添加字包专属样式。
 
 ## 云同步与进度

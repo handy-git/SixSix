@@ -211,22 +211,3 @@ export function HandPointer({ size = 90, className, style }: IconProps) {
     </svg>
   )
 }
-
-/** 小狐狸头像徽章（家长中心按钮用） */
-export function FoxHeadGlyph({ size = 30, className, style }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" className={className} style={style} aria-hidden focusable="false">
-      <path d="M11 20 L 7 7 L 19 12 Z" fill="#f58a2a" />
-      <path d="M7 7 L 10 7 L 13 10 L 9 12 Z" fill="#6b3a1c" />
-      <path d="M37 20 L 41 7 L 29 12 Z" fill="#f58a2a" />
-      <path d="M41 7 L 38 7 L 35 10 L 39 12 Z" fill="#6b3a1c" />
-      <path d="M24 10 C 34 10, 42 17, 42 26 C 42 34, 34 41, 24 41 C 14 41, 6 34, 6 26 C 6 17, 14 10, 24 10 Z" fill="#f98b2b" />
-      <path d="M9 27 C 13 26, 17 28, 20 31 C 22 28, 26 28, 28 31 C 31 28, 35 26, 39 27 C 38 35, 32 41, 24 41 C 16 41, 10 35, 9 27 Z" fill="#ffeacb" />
-      <ellipse cx="17" cy="25" rx="3.6" ry="4.4" fill="#3a2214" />
-      <ellipse cx="31" cy="25" rx="3.6" ry="4.4" fill="#3a2214" />
-      <circle cx="16" cy="23.4" r="1.3" fill="#fff" />
-      <circle cx="30" cy="23.4" r="1.3" fill="#fff" />
-      <path d="M22 30 Q 24 28.4 26 30 Q 26 32.4 24 33 Q 22 32.4 22 30 Z" fill="#3a2214" />
-    </svg>
-  )
-}
