@@ -1,0 +1,566 @@
+/* 一字包专属样式：全部以 .ss-one-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-one-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：点亮小星星 */
+
+.ss-one-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-one-play-counter-icon {
+  border-color: #fff3c0;
+  background: radial-gradient(circle at 40% 30%, #ffe66a, #ffb81f);
+}
+
+.ss-one-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(255, 208, 92, 0.98), rgba(214, 138, 24, 0.98));
+  animation: ss-one-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-one-play-counter-num {
+  display: inline-block;
+  animation: ss-one-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-one-play-fox {
+  position: absolute;
+  bottom: 7%;
+  left: 9%;
+  z-index: 3;
+  width: calc(238 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(20, 20, 50, 0.32));
+}
+
+.ss-one-play-fox svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-one-play[data-complete='true'] .ss-one-play-fox {
+  transform-origin: 50% 100%;
+  animation: ss-one-fox-cheer 900ms ease-in-out 2;
+}
+
+.ss-one-play-star {
+  position: absolute;
+  z-index: 5;
+  width: calc(96 * var(--k));
+  height: calc(96 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: ss-one-star-in 420ms var(--ss-ease-pop) both;
+}
+
+.ss-one-play-star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: ss-one-star-bob 2.6s ease-in-out infinite;
+  animation-delay: var(--star-delay, 0s);
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(6 * var(--k)) rgba(20, 20, 50, 0.3));
+}
+
+.ss-one-play-star:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-one-play-star[data-lit='false'] .ss-one-star-body {
+  fill: #8d94bd;
+}
+
+.ss-one-play-star[data-lit='false'] .ss-one-star-shine {
+  fill: #aab0d4;
+}
+
+.ss-one-play-star[data-lit='false'] .ss-one-star-dot {
+  fill: #aab0d4;
+}
+
+.ss-one-play-star[data-lit='true'] {
+  pointer-events: none;
+}
+
+.ss-one-play-star[data-lit='true'] .ss-one-star-body {
+  fill: #ffc93d;
+}
+
+.ss-one-play-star[data-lit='true'] .ss-one-star-shine {
+  fill: #fff6c8;
+}
+
+.ss-one-play-star[data-lit='true'] .ss-one-star-dot {
+  fill: #fff0a6;
+}
+
+.ss-one-play-burst {
+  position: fixed;
+  z-index: 10;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-one-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-one-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #fff3c0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd95a, #f2a51c);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(140, 84, 10, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 224, 120, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(140, 84, 10, 0.45);
+  animation: ss-one-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-one-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-one-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffeeb0, #f2a51c);
+  opacity: 0;
+  animation: ss-one-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-one-star-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-one-star-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k))) rotate(2deg);
+  }
+}
+
+@keyframes ss-one-fox-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-one-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-one-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-one-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-one-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖金星皮肤 */
+
+.ss-one-learn-star {
+  width: calc(76 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(120, 80, 10, 0.25));
+}
+
+.ss-one-learn-star .ss-one-star-body {
+  fill: #ffc93d;
+}
+
+.ss-one-learn-star .ss-one-star-shine {
+  fill: #fff6c8;
+}
+
+.ss-one-learn-star .ss-one-star-dot {
+  fill: #fff0a6;
+}
+
+.ss-one-learn .ss-learn-tile {
+  border-color: #ffeec2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffe9a6 0%, #f6bd45 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #b97a17,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(96, 58, 10, 0.26);
+  color: #5a3a08;
+}
+
+.ss-one-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #b97a17,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(70, 40, 6, 0.34);
+}
+
+.ss-one-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff6d8;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 224, 130, 0.6),
+    0 calc(5 * var(--k)) 0 #b97a17;
+}
+
+.ss-one-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff6d8;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 224, 130, 0.65),
+    0 calc(5 * var(--k)) 0 #b97a17,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(96, 58, 10, 0.26);
+}
+
+.ss-one-learn .ss-learn-slot {
+  border-color: rgba(190, 148, 64, 0.62);
+  background: rgba(255, 246, 222, 0.55);
+}
+
+.ss-one-learn .ss-learn-slot-char {
+  color: rgba(140, 96, 28, 0.32);
+}
+
+.ss-one-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #e8a831;
+  background: #fff3d6;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(220, 150, 40, 0.22);
+}
+
+.ss-one-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #6b4308;
+}
+
+/* ---------------------------------------------------------------- 练：星星主题题面 */
+
+.ss-one-practice .ss-one-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(230, 168, 49, 0.55));
+}
+
+.ss-one-practice .ss-one-practice-slot .ss-one-star-body {
+  fill: #ffc93d;
+}
+
+.ss-one-practice .ss-option-btn[data-state='idle'] {
+  border-color: #e8d3a6;
+  background: linear-gradient(180deg, #fffdf6 0%, #fbeecf 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(190, 140, 50, 0.14),
+    0 calc(5 * var(--k)) 0 #d9bd82;
+  color: #5a3a08;
+}
+
+.ss-one-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #d9b45f;
+}
+
+/* 听题：亮星插图 + 声波环 + 点我听提示（不放喇叭） */
+.ss-one-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-one-listen-star {
+  display: block;
+  width: calc(92 * var(--k));
+  height: auto;
+  animation: ss-one-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-one-listen-star svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(120, 80, 10, 0.25));
+}
+
+.ss-one-listen-star .ss-one-star-body {
+  fill: #ffc93d;
+}
+
+@keyframes ss-one-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+.ss-one-listen-rings {
+  position: relative;
+  width: calc(108 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-10 * var(--k));
+}
+
+.ss-one-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(230, 170, 50, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-one-ring 1.8s ease-out infinite;
+}
+
+.ss-one-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-one-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图：一颗小星星 */
+.ss-one-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(132 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-one-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-one-pic-star {
+  display: block;
+  width: calc(112 * var(--k));
+  height: calc(140 * var(--k));
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(120, 80, 10, 0.25));
+}
+
+.ss-one-pic-star .ss-one-star-body {
+  fill: #ffc93d;
+}
+
+.ss-one-pic-sparkle {
+  position: absolute;
+  top: calc(10 * var(--k));
+  right: calc(-6 * var(--k));
+  width: calc(36 * var(--k));
+  height: auto;
+}
+
+.ss-one-pic-sparkle .ss-one-star-body {
+  fill: #ffe28a;
+}
+
+.ss-one-pic-sparkle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-one-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(170, 128, 48, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 250, 236, 0.9);
+  color: #a87418;
+}
+
+.ss-one-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：长横 = ？ */
+.ss-one-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-one-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-one-shape-op {
+  color: #a8895a;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-one-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #eecf8f;
+  border-radius: calc(14 * var(--k));
+  background: #fff8e8;
+  line-height: 1;
+}
+
+.ss-one-shape-part[data-key='true'] {
+  border-color: #e8a831;
+  background: #fff1d0;
+}
+
+.ss-one-shape-part b {
+  color: #6b4308;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-one-shape-part i {
+  color: #8a6a3a;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-one-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #e0ac45;
+  border-radius: calc(14 * var(--k));
+  background: #fffaf0;
+  color: #b97a17;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-one-shape .ss-one-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
