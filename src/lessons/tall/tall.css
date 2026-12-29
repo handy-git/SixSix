@@ -1,0 +1,379 @@
+/* 高字包专属样式：全部以 .ss-tall-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-tall-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：堆积木盖高楼 */
+
+.ss-tall-play-scene {
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-tall-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(238, 132, 58, 0.98), rgba(196, 84, 32, 0.98));
+  animation: ss-tall-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-tall-play-counter-num {
+  display: inline-block;
+  animation: ss-tall-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 等着盖高的小房子，放在中右安全区，不压左上角进度条 */
+.ss-tall-play-house {
+  position: absolute;
+  right: 15%;
+  bottom: 5%;
+  z-index: 2;
+  width: calc(268 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(80, 40, 20, 0.28));
+}
+
+.ss-tall-play-house-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 摞到屋顶上的积木（不可点） */
+.ss-tall-play-block-landed {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: calc(62 * var(--k));
+  height: auto;
+  pointer-events: none;
+}
+
+.ss-tall-play-block-landed svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 草地上散落的积木：z-index 高于狐狸，避免被立绘压住 */
+.ss-tall-play-block {
+  position: absolute;
+  z-index: 5;
+  display: block;
+  width: calc(76 * var(--k));
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: ss-tall-block-bob 2.8s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+.ss-tall-play-block svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(80, 40, 20, 0.28));
+}
+
+.ss-tall-play-block[data-collected='true'] {
+  pointer-events: none;
+  animation: ss-tall-block-pop 420ms ease-in forwards;
+}
+
+.ss-tall-play-block-ring {
+  position: absolute;
+  inset: -9%;
+  border: calc(6 * var(--k)) solid #ffe45c;
+  border-radius: 20%;
+  background: radial-gradient(circle, rgba(255, 246, 168, 0.5) 0%, rgba(255, 225, 77, 0.22) 55%, rgba(255, 225, 77, 0) 74%);
+  box-shadow:
+    0 0 calc(14 * var(--k)) calc(3 * var(--k)) rgba(255, 228, 92, 0.85),
+    inset 0 0 calc(12 * var(--k)) rgba(255, 240, 150, 0.8);
+  pointer-events: none;
+  animation: ss-tall-ring-pulse 1.6s ease-in-out infinite;
+}
+
+.ss-tall-play-burst {
+  position: fixed;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-tall-play-fly {
+  position: fixed;
+  z-index: 26;
+  width: calc(66 * var(--k));
+  height: auto;
+  pointer-events: none;
+  animation: ss-tall-fly 760ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(255, 230, 90, 0.7));
+}
+
+.ss-tall-play-fly svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-tall-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-tall-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe6d9;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff9a5c, #e2672f);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 66, 24, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 150, 90, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(120, 46, 18, 0.45);
+  animation: ss-tall-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-tall-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-tall-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffe1d6, #f6843f);
+  opacity: 0;
+  animation: ss-tall-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-tall-block-bob {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(calc(-7 * var(--k))) rotate(1.2deg);
+  }
+}
+
+@keyframes ss-tall-ring-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes ss-tall-block-pop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -62%) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(0.2);
+  }
+}
+
+@keyframes ss-tall-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-tall-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-tall-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -84%) scale(1.18) rotate(-10deg);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translate(calc(-50% + var(--fly-dx)), calc(-50% + var(--fly-dy))) scale(0.24) rotate(18deg);
+  }
+}
+
+@keyframes ss-tall-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-tall-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖橙小楼皮肤 */
+
+.ss-tall-learn-art {
+  width: calc(84 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(120, 50, 20, 0.25));
+}
+
+.ss-tall-learn .ss-learn-tile {
+  border-color: #ffe2c8;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd7b4 0%, #f69058 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #cf5a2c,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 46, 28, 0.26);
+  color: #5e2418;
+}
+
+.ss-tall-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #cf5a2c,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(90, 30, 18, 0.34);
+}
+
+.ss-tall-learn .ss-learn-tile[data-over='true'] {
+  border-color: #ffefd6;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 180, 0.6),
+    0 calc(5 * var(--k)) 0 #cf5a2c;
+}
+
+.ss-tall-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #ffefd6;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 180, 0.65),
+    0 calc(5 * var(--k)) 0 #cf5a2c,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 46, 28, 0.26);
+}
+
+.ss-tall-learn .ss-learn-slot {
+  border-color: rgba(196, 116, 76, 0.62);
+  background: rgba(255, 245, 235, 0.55);
+}
+
+.ss-tall-learn .ss-learn-slot-char {
+  color: rgba(150, 78, 44, 0.32);
+}
+
+.ss-tall-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #e8845c;
+  background: #ffe9dc;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(200, 96, 56, 0.22);
+}
+
+.ss-tall-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #7c321e;
+}
+
+/* ---------------------------------------------------------------- 练：高楼主题题面 */
+
+.ss-tall-practice .ss-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(230, 120, 60, 0.55));
+}
+
+.ss-tall-practice .ss-option-btn[data-state='idle'] {
+  border-color: #e8cdbc;
+  background: linear-gradient(180deg, #fffdfa 0%, #fbeee6 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(180, 96, 60, 0.14),
+    0 calc(5 * var(--k)) 0 #dcc0ae;
+  color: #5e2f1e;
+}
+
+.ss-tall-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #e0a888;
+}
+
+/* 听音题面：小楼插图轻轻上下飘 */
+.ss-tall-listen {
+  position: relative;
+}
+
+.ss-tall-practice-listen-art {
+  display: block;
+  width: clamp(76px, calc(108 * var(--k)), 108px);
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(80, 40, 20, 0.22));
+  animation: ss-tall-listen-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes ss-tall-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
