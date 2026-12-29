@@ -1,0 +1,487 @@
+/* 多字包专属样式：全部以 .ss-many-* 开头；公共结构类只复用不重定义 */
+
+.ss-many-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：花园开花 */
+
+.ss-many-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-many-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(246, 111, 84, 0.98), rgba(196, 56, 56, 0.98));
+  animation: ss-many-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-many-play-counter-num {
+  display: inline-block;
+  animation: ss-many-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 花苞按钮：层级高于狐狸，保证点得到 */
+.ss-many-play-bud {
+  position: absolute;
+  z-index: 5;
+  display: block;
+  width: calc(112 * var(--k));
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 90%;
+  transition: transform 360ms cubic-bezier(0.3, 1.05, 0.5, 1);
+}
+
+.ss-many-play-bud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(60, 110, 50, 0.28));
+  animation: ss-many-bud-bob 2.8s ease-in-out infinite;
+  animation-delay: var(--bud-delay, 0s);
+}
+
+.ss-many-play-bud[data-collected='true'] {
+  cursor: default;
+}
+
+.ss-many-play-bud[data-collected='true'] svg {
+  animation: ss-many-bud-bob 2.8s ease-in-out infinite;
+}
+
+/* 第一次开花前的小手指：指尖落在花苞上 */
+.ss-many-play-hint {
+  position: absolute;
+  top: calc(54% + 10 * var(--k));
+  left: calc(30% - 22 * var(--k));
+  z-index: 6;
+  width: clamp(36px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(20, 50, 70, 0.3));
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+}
+
+.ss-many-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-many-play-burst {
+  position: absolute;
+  z-index: 7;
+  display: block;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-many-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-many-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe6d9;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff8d76, #e2453f);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 40, 36, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 150, 120, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(120, 36, 30, 0.45);
+  animation: ss-many-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-many-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-many-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffe1d6, #f65f54);
+  opacity: 0;
+  animation: ss-many-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-many-bud-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-6 * var(--k)));
+  }
+}
+
+@keyframes ss-many-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-many-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-many-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-many-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖粉花园皮肤 */
+
+.ss-many-learn-flower {
+  width: calc(76 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(120, 50, 30, 0.25));
+}
+
+.ss-many-learn .ss-learn-tile {
+  border-color: #ffe6d9;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd9e6 0%, #f68aa8 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #c9527a,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 46, 60, 0.26);
+  color: #5e2430;
+}
+
+.ss-many-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #c9527a,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(90, 30, 40, 0.34);
+}
+
+.ss-many-learn .ss-learn-tile[data-over='true'] {
+  border-color: #ffefd6;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 180, 0.6),
+    0 calc(5 * var(--k)) 0 #c9527a;
+}
+
+.ss-many-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #ffefd6;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 180, 0.65),
+    0 calc(5 * var(--k)) 0 #c9527a,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 46, 60, 0.26);
+}
+
+.ss-many-learn .ss-learn-slot {
+  border-color: rgba(196, 116, 130, 0.62);
+  background: rgba(255, 245, 240, 0.55);
+}
+
+.ss-many-learn .ss-learn-slot-char {
+  color: rgba(150, 78, 90, 0.32);
+}
+
+.ss-many-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #e8849c;
+  background: #ffe9f0;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(200, 96, 120, 0.22);
+}
+
+.ss-many-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #7c3248;
+}
+
+/* ---------------------------------------------------------------- 练：花园主题题面 */
+
+.ss-many-practice .ss-many-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(230, 90, 120, 0.55));
+}
+
+.ss-many-practice .ss-practice-slot svg {
+  width: calc(34 * var(--k));
+  height: auto;
+}
+
+.ss-many-practice .ss-option-btn[data-state='idle'] {
+  border-color: #e8cdbc;
+  background: linear-gradient(180deg, #fffdfa 0%, #fbeee6 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(180, 96, 60, 0.14),
+    0 calc(5 * var(--k)) 0 #dcc0ae;
+  color: #5e2f1e;
+}
+
+.ss-many-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #e0a888;
+}
+
+/* 听花苞响：花苞插图 + 涟漪 + 点我听提示（不放喇叭） */
+.ss-many-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-many-listen-flower {
+  display: block;
+  width: calc(86 * var(--k));
+  height: auto;
+  animation: ss-many-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-many-listen-flower svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(60, 110, 50, 0.25));
+}
+
+@keyframes ss-many-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+.ss-many-listen-rings {
+  position: relative;
+  width: calc(108 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-10 * var(--k));
+}
+
+.ss-many-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(226, 100, 130, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-many-ripple 1.8s ease-out infinite;
+}
+
+.ss-many-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-many-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图：许多小花挤在一起 */
+.ss-many-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(176 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-many-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-many-pic-flowers {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(6 * var(--k));
+}
+
+.ss-many-pic-flowers svg {
+  display: block;
+  width: calc(64 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(60, 110, 50, 0.25));
+}
+
+.ss-many-pic-flowers svg:nth-child(2) {
+  width: calc(72 * var(--k));
+}
+
+.ss-many-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(170, 100, 110, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 248, 244, 0.9);
+  color: #c9527a;
+}
+
+.ss-many-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：夕 + 夕 = ？ */
+.ss-many-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-many-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-many-shape-op {
+  color: #b58a76;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-many-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #f2cdb8;
+  border-radius: calc(14 * var(--k));
+  background: #fff4ec;
+  line-height: 1;
+}
+
+.ss-many-shape-part[data-key='true'] {
+  border-color: #ef9470;
+  background: #ffe7d8;
+}
+
+.ss-many-shape-part b {
+  color: #9a3c24;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-many-shape-part i {
+  color: #a86850;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-many-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #ef9470;
+  border-radius: calc(14 * var(--k));
+  background: #fff8f2;
+  color: #c95236;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-many-shape .ss-many-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
