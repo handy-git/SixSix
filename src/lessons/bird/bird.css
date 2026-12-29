@@ -1,0 +1,546 @@
+/* 鸟字包专属样式：全部以 .ss-bird-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-bird-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：喂小鸟吃虫子 */
+
+.ss-bird-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-bird-play-counter-icon {
+  border-color: #ffe9c2;
+  background: radial-gradient(circle at 40% 30%, #ffd9a0, #f2923a);
+}
+
+.ss-bird-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(242, 146, 58, 0.98), rgba(196, 96, 26, 0.98));
+  animation: ss-bird-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-bird-play-counter-num {
+  display: inline-block;
+  animation: ss-bird-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 枝头的小鸟：站在横树枝上，随喂掉的虫子逐级跳一跳 */
+.ss-bird-play-bird {
+  position: absolute;
+  left: 63%;
+  top: 46%;
+  z-index: 4;
+  width: clamp(110px, calc(150 * var(--k)), 150px);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-bird-play-bird svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(10 * var(--k)) rgba(120, 60, 16, 0.3));
+  animation: ss-bird-bob 2.8s ease-in-out infinite;
+}
+
+.ss-bird-play-bird[data-level='1'] svg {
+  animation: ss-bird-hop 1.2s var(--ss-ease-pop) both;
+}
+
+.ss-bird-play-bird[data-level='2'] svg {
+  animation: ss-bird-hop 1.2s var(--ss-ease-pop) both;
+}
+
+.ss-bird-play-bird[data-level='3'] svg {
+  animation: ss-bird-flap 1.4s ease-in-out both;
+}
+
+/* 三只可喂食的小绿虫 */
+.ss-bird-play-worm {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: clamp(86px, calc(110 * var(--k)), 110px);
+  height: clamp(52px, calc(66 * var(--k)), 66px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.ss-bird-play-worm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(60, 110, 30, 0.3));
+}
+
+.ss-bird-play-worm:disabled {
+  cursor: default;
+}
+
+.ss-bird-play-worm[data-next='true'] {
+  animation: ss-bird-worm-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-bird-play-worm[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-bird-play-worm[data-fed='true'] {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+}
+
+.ss-bird-play-worm[data-fed='true'] svg {
+  transition: transform 220ms var(--ss-ease-pop) both;
+  transform: translateY(calc(-18 * var(--k))) scale(0.6);
+}
+
+.ss-bird-play-burst {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-bird-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-bird-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffeec2;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f2923a, #d96a1c);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 72, 12, 0.48),
+    0 0 calc(34 * var(--k)) rgba(255, 200, 120, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(150, 72, 10, 0.45);
+  animation: ss-bird-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-bird-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-bird-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff4a8, #f6c63b);
+  opacity: 0;
+  animation: ss-bird-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-bird-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #ffe1d6, #f58a70);
+}
+
+.ss-bird-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #cdeea8, #7fc24f);
+}
+
+@keyframes ss-bird-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-bird-hop {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(calc(-16 * var(--k)));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ss-bird-flap {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-4deg);
+  }
+  60% {
+    transform: translateY(0) rotate(4deg);
+  }
+}
+
+@keyframes ss-bird-worm-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 0 0 rgba(200, 240, 130, 0.7));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(200, 240, 130, 0.9));
+  }
+}
+
+@keyframes ss-bird-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-bird-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-bird-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-bird-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖橘色皮肤 */
+
+.ss-bird-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(150, 80, 20, 0.25));
+}
+
+.ss-bird-learn .ss-learn-tile {
+  border-color: #ffe9c2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd29a 0%, #f2923a 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #b95216,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(150, 82, 12, 0.26);
+  color: #6b3a12;
+}
+
+.ss-bird-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #b95216,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(120, 64, 10, 0.34);
+}
+
+.ss-bird-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff6d9;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 236, 170, 0.62),
+    0 calc(5 * var(--k)) 0 #b95216;
+}
+
+.ss-bird-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff6d9;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 236, 170, 0.68),
+    0 calc(5 * var(--k)) 0 #b95216,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(150, 82, 12, 0.26);
+}
+
+.ss-bird-learn .ss-learn-slot {
+  border-color: rgba(214, 130, 60, 0.62);
+  background: rgba(255, 248, 232, 0.58);
+}
+
+.ss-bird-learn .ss-learn-slot-char {
+  color: rgba(150, 92, 24, 0.32);
+}
+
+.ss-bird-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #e8893a;
+  background: #fff4dc;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(200, 120, 40, 0.22);
+}
+
+.ss-bird-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #7a4410;
+}
+
+/* ---------------------------------------------------------------- 练：枝头小鸟主题题面 */
+
+.ss-bird-practice .ss-bird-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(214, 112, 24, 0.55));
+}
+
+.ss-bird-practice .ss-option-btn[data-state='idle'] {
+  border-color: #eccf9a;
+  background: linear-gradient(180deg, #fffdf6 0%, #fdeed2 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(200, 120, 40, 0.14),
+    0 calc(5 * var(--k)) 0 #e2b978;
+  color: #6b3f16;
+}
+
+.ss-bird-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #e6a85f;
+}
+
+/* 听音找字：小橙鸟 + 一圈圈声波 */
+.ss-bird-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-bird-listen-bird {
+  display: block;
+  width: calc(140 * var(--k));
+  height: auto;
+  animation: ss-bird-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-bird-listen-bird svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(150, 80, 20, 0.26));
+}
+
+.ss-bird-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-bird-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(232, 137, 58, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-bird-ripple 1.8s ease-out infinite;
+}
+
+.ss-bird-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-bird-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-bird-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：枝头的小鸟 */
+.ss-bird-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-bird-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-bird-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-bird-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(150, 80, 20, 0.24));
+}
+
+.ss-bird-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(200, 120, 56, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 250, 238, 0.92);
+  color: #b06f1e;
+}
+
+.ss-bird-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：圆滚滚的身体 + 小嘴 */
+.ss-bird-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-bird-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-bird-shape-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(64 * var(--k));
+  height: calc(80 * var(--k));
+  border-radius: 50% 50% 48% 48%;
+  background: #f2923a;
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(4 * var(--k)) rgba(160, 96, 16, 0.22));
+}
+
+.ss-bird-shape-beak {
+  position: absolute;
+  right: calc(-16 * var(--k));
+  top: calc(20 * var(--k));
+  width: calc(18 * var(--k));
+  height: calc(12 * var(--k));
+  background: #ffc04d;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ss-bird-shape-op {
+  color: #c99a5c;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-bird-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #e0a852;
+  border-radius: calc(14 * var(--k));
+  background: #fff6e2;
+  color: #c07a1c;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-bird-shape .ss-bird-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
