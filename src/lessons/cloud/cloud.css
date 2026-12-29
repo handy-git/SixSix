@@ -1,0 +1,533 @@
+/* 云字包专属样式：全部以 .ss-cloud-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-cloud-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：送白云飘上天 */
+
+.ss-cloud-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-cloud-play-counter-icon {
+  border-color: #e8f7ff;
+  background: radial-gradient(circle at 40% 30%, #d9f3ff, #7cc9ee);
+}
+
+.ss-cloud-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(84, 186, 238, 0.98), rgba(32, 124, 188, 0.98));
+  animation: ss-cloud-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-cloud-play-counter-num {
+  display: inline-block;
+  animation: ss-cloud-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 草地上等待送上天的小白云 */
+.ss-cloud-play-cloud {
+  position: absolute;
+  z-index: 5;
+  width: calc(150 * var(--k));
+  height: calc(94 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 160ms ease,
+    opacity 180ms ease;
+  animation: ss-cloud-cloud-in 420ms var(--ss-ease-pop) both;
+}
+
+.ss-cloud-play-cloud svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(6 * var(--k)) rgba(30, 60, 90, 0.3));
+  animation: ss-cloud-cloud-bob 2.6s ease-in-out infinite;
+  animation-delay: var(--cloud-delay, 0s);
+}
+
+.ss-cloud-play-cloud:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* 飘上天的白云 */
+.ss-cloud-play-cloud-sky {
+  position: absolute;
+  z-index: 4;
+  width: calc(156 * var(--k));
+  height: calc(98 * var(--k));
+  transform: translate(-50%, -50%);
+  animation: ss-cloud-cloud-rise 720ms var(--ss-ease-out) both;
+  animation-delay: var(--cloud-delay, 0s);
+  pointer-events: none;
+}
+
+.ss-cloud-play-cloud-sky svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(30, 70, 110, 0.28));
+  animation: ss-cloud-cloud-soar 3.2s ease-in-out infinite;
+  animation-delay: var(--cloud-delay, 0s);
+}
+
+/* 第一朵小白云边的小手指：指尖落在云上，提示从这里开始 */
+.ss-cloud-play-hint {
+  position: absolute;
+  top: calc(74% - 3 * var(--k));
+  left: calc(22% - 24 * var(--k));
+  z-index: 6;
+  width: clamp(36px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(20, 50, 70, 0.3));
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+}
+
+.ss-cloud-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-cloud-play-spark {
+  position: absolute;
+  z-index: 7;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-cloud-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-cloud-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #e6f9ff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #7fd6ff, #2f9ee6);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(16, 84, 136, 0.45),
+    0 0 calc(34 * var(--k)) rgba(120, 214, 255, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(12, 70, 120, 0.45);
+  animation: ss-cloud-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-cloud-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-cloud-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #dff7ff, #4fc1f3);
+  opacity: 0;
+  animation: ss-cloud-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-cloud-cloud-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-cloud-cloud-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k))) rotate(2deg);
+  }
+}
+
+@keyframes ss-cloud-cloud-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-cloud-cloud-soar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-8 * var(--k))) rotate(3deg);
+  }
+}
+
+@keyframes ss-cloud-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-cloud-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-cloud-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-cloud-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：蓝天白云皮肤 */
+
+.ss-cloud-learn-art {
+  width: calc(80 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(20, 80, 120, 0.25));
+}
+
+.ss-cloud-learn .ss-learn-tile {
+  border-color: #e8fbff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #a9e8ff 0%, #4fb8ef 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #1f7cb5,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(12, 60, 96, 0.26);
+  color: #0b3f63;
+}
+
+.ss-cloud-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #1f7cb5,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(8, 46, 76, 0.34);
+}
+
+.ss-cloud-learn .ss-learn-tile[data-over='true'] {
+  border-color: #d6f8ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(160, 236, 255, 0.6),
+    0 calc(5 * var(--k)) 0 #1f7cb5;
+}
+
+.ss-cloud-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #d6f8ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(160, 236, 255, 0.65),
+    0 calc(5 * var(--k)) 0 #1f7cb5,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(12, 60, 96, 0.26);
+}
+
+.ss-cloud-learn .ss-learn-slot {
+  border-color: rgba(86, 158, 196, 0.62);
+  background: rgba(235, 250, 255, 0.55);
+}
+
+.ss-cloud-learn .ss-learn-slot-char {
+  color: rgba(42, 110, 148, 0.32);
+}
+
+.ss-cloud-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #3ea6e0;
+  background: #e8f9ff;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(40, 140, 200, 0.22);
+}
+
+.ss-cloud-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #10405e;
+}
+
+/* ---------------------------------------------------------------- 练：云朵主题题面 */
+
+.ss-cloud-practice .ss-cloud-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(40, 150, 220, 0.55));
+}
+
+.ss-cloud-practice .ss-option-btn[data-state='idle'] {
+  border-color: #bfdbe8;
+  background: linear-gradient(180deg, #fdffff 0%, #e8f6fc 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(50, 130, 170, 0.14),
+    0 calc(5 * var(--k)) 0 #b4d1de;
+  color: #123f58;
+}
+
+.ss-cloud-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #8dc6e0;
+}
+
+/* 听白云：云团 + 扩散风圈（不放喇叭） */
+.ss-cloud-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-cloud-listen-cloud {
+  position: relative;
+  display: block;
+  width: calc(116 * var(--k));
+  height: calc(72 * var(--k));
+  animation: ss-cloud-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-cloud-listen-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes ss-cloud-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+.ss-cloud-listen-rings {
+  position: relative;
+  width: calc(112 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-cloud-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(60, 170, 225, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-cloud-ripple 1.8s ease-out infinite;
+}
+
+.ss-cloud-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-cloud-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图：蓝天白云面板 */
+.ss-cloud-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(150 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-cloud-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-cloud-pic-panel {
+  display: block;
+  width: calc(132 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(20, 80, 120, 0.25));
+}
+
+.ss-cloud-pic-panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-cloud-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(90, 150, 180, 0.36);
+  border-radius: 50%;
+  background: rgba(244, 252, 255, 0.9);
+  color: #2b7ea8;
+}
+
+.ss-cloud-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：二 + 厶 = ？ */
+.ss-cloud-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-cloud-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-cloud-shape-op {
+  color: #8aa8b8;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-cloud-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #bfe3f2;
+  border-radius: calc(14 * var(--k));
+  background: #f0fbff;
+  line-height: 1;
+}
+
+.ss-cloud-shape-part[data-key='true'] {
+  border-color: #66c0e8;
+  background: #e2f6ff;
+}
+
+.ss-cloud-shape-part b {
+  color: #155a82;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-cloud-shape-part i {
+  color: #5a8299;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-cloud-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #7cc4e4;
+  border-radius: calc(14 * var(--k));
+  background: #f4fcff;
+  color: #1b7fb8;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-cloud-shape .ss-cloud-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
