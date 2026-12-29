@@ -1,0 +1,530 @@
+/* 白字包专属样式：全部以 .ss-white-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-white-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：把灰云擦成白云 */
+
+.ss-white-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-white-play-counter-icon {
+  border-color: #e7f4ff;
+  background: radial-gradient(circle at 40% 30%, #f3fbff, #bfe4f8);
+}
+
+.ss-white-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(96, 178, 232, 0.98), rgba(52, 128, 188, 0.98));
+  animation: ss-white-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-white-play-counter-num {
+  display: inline-block;
+  animation: ss-white-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-white-play-cloud {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, calc(128 * var(--k)), 128px);
+  height: clamp(72px, calc(128 * var(--k)), 128px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease,
+    filter 240ms ease;
+}
+
+.ss-white-play-cloud:disabled {
+  cursor: default;
+}
+
+.ss-white-play-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 还没擦的灰云：去色、压暗，像蒙了一层薄雾 */
+.ss-white-play-cloud[data-lit='false'] svg {
+  filter: grayscale(0.95) brightness(0.86) saturate(0.35);
+  opacity: 0.82;
+}
+
+.ss-white-play-cloud[data-next='true'] {
+  animation: ss-white-cloud-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-white-play-cloud[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-white-play-cloud[data-lit='true'] {
+  animation: ss-white-cloud-pop 360ms var(--ss-ease-pop) both;
+}
+
+.ss-white-play-cloud[data-lit='true'] svg {
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(10 * var(--k)) rgba(31, 92, 142, 0.32));
+}
+
+.ss-white-play-spark {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-white-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-white-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #eaf6ff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #6cc4f2, #3f8fc9);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(30, 84, 128, 0.48),
+    0 0 calc(34 * var(--k)) rgba(140, 214, 248, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(24, 68, 108, 0.45);
+  animation: ss-white-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-white-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-white-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffffff, #bfe4f8);
+  opacity: 0;
+  animation: ss-white-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-white-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #fff4a8, #f6c63b);
+}
+
+.ss-white-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #ffe1d6, #f58a70);
+}
+
+@keyframes ss-white-cloud-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    filter: drop-shadow(0 0 calc(12 * var(--k)) rgba(255, 255, 255, 0.85));
+  }
+}
+
+@keyframes ss-white-cloud-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-white-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-white-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-white-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-white-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：蓝天云朵皮肤 */
+
+.ss-white-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(31, 80, 120, 0.25));
+}
+
+.ss-white-learn .ss-learn-tile {
+  border-color: #e7f4ff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #bfe4f8 0%, #6cb6e6 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #3f8fc9,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(28, 70, 108, 0.26);
+  color: #1d4a6e;
+}
+
+.ss-white-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #3f8fc9,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(22, 60, 96, 0.34);
+}
+
+.ss-white-learn .ss-learn-tile[data-over='true'] {
+  border-color: #f4faff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(207, 234, 250, 0.62),
+    0 calc(5 * var(--k)) 0 #3f8fc9;
+}
+
+.ss-white-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #f4faff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(207, 234, 250, 0.68),
+    0 calc(5 * var(--k)) 0 #3f8fc9,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(28, 70, 108, 0.26);
+}
+
+.ss-white-learn .ss-learn-slot {
+  border-color: rgba(96, 158, 204, 0.62);
+  background: rgba(240, 250, 255, 0.58);
+}
+
+.ss-white-learn .ss-learn-slot-char {
+  color: rgba(52, 102, 138, 0.32);
+}
+
+.ss-white-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #6cb6e6;
+  background: #f0f8fd;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(64, 128, 172, 0.22);
+}
+
+.ss-white-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #1d4a6e;
+}
+
+/* ---------------------------------------------------------------- 练：白云主题题面 */
+
+.ss-white-practice .ss-white-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(70, 132, 176, 0.55));
+}
+
+.ss-white-practice .ss-option-btn[data-state='idle'] {
+  border-color: #c6dded;
+  background: linear-gradient(180deg, #fdfff8 0%, #eaf4fb 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(72, 130, 170, 0.14),
+    0 calc(5 * var(--k)) 0 #b6d2e4;
+  color: #22475f;
+}
+
+.ss-white-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #8fbedd;
+}
+
+/* 听音找字：白云插画 + 一圈圈声波 */
+.ss-white-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-white-listen-cloud {
+  display: block;
+  width: calc(140 * var(--k));
+  height: auto;
+  animation: ss-white-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-white-listen-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(31, 80, 120, 0.26));
+}
+
+.ss-white-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-white-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(86, 158, 204, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-white-ripple 1.8s ease-out infinite;
+}
+
+.ss-white-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-white-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-white-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：天上的白云 */
+.ss-white-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-white-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-white-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-white-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(31, 80, 120, 0.24));
+}
+
+.ss-white-pic-sun {
+  position: absolute;
+  top: calc(6 * var(--k));
+  right: calc(16 * var(--k));
+  width: calc(30 * var(--k));
+  height: calc(30 * var(--k));
+  pointer-events: none;
+}
+
+.ss-white-pic-sun i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff6b0, #ffd94d);
+  box-shadow: 0 0 calc(14 * var(--k)) rgba(255, 216, 77, 0.8);
+}
+
+.ss-white-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(86, 138, 176, 0.36);
+  border-radius: 50%;
+  background: rgba(249, 255, 255, 0.92);
+  color: #4f8bb5;
+}
+
+.ss-white-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：一撇 + 方框 + 里面两横 */
+.ss-white-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-white-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-white-shape-box {
+  position: relative;
+  display: block;
+  width: calc(72 * var(--k));
+  height: calc(86 * var(--k));
+  border: calc(6 * var(--k)) solid #6cb6e6;
+  border-radius: calc(10 * var(--k));
+  background: #f5fafe;
+}
+
+.ss-white-shape-pie {
+  position: absolute;
+  top: calc(-2 * var(--k));
+  left: calc(-16 * var(--k));
+  width: calc(6 * var(--k));
+  height: calc(40 * var(--k));
+  border-radius: 999px;
+  background: #6cb6e6;
+  transform: rotate(18deg);
+}
+
+.ss-white-shape-bar {
+  position: absolute;
+  left: calc(10 * var(--k));
+  right: calc(10 * var(--k));
+  height: calc(6 * var(--k));
+  border-radius: 999px;
+  background: #9ccfe9;
+}
+
+.ss-white-shape-bar:nth-of-type(2) {
+  top: calc(24 * var(--k));
+}
+
+.ss-white-shape-bar:nth-of-type(3) {
+  top: calc(52 * var(--k));
+}
+
+.ss-white-shape-op {
+  color: #8caec4;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-white-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #8fbedd;
+  border-radius: calc(14 * var(--k));
+  background: #f5fafe;
+  color: #3f8fc9;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-white-shape .ss-white-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
