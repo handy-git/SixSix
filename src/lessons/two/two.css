@@ -1,0 +1,615 @@
+/* 二字包专属样式：全部以 .ss-two-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-two-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：送胡萝卜给小兔 */
+
+.ss-two-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-two-play-counter-icon {
+  border-color: #ffe9c9;
+  background: radial-gradient(circle at 40% 30%, #ffd9a0, #f2913a);
+}
+
+.ss-two-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(247, 150, 58, 0.98), rgba(206, 104, 26, 0.98));
+  animation: ss-two-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-two-play-counter-num {
+  display: inline-block;
+  animation: ss-two-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-two-play-rabbit {
+  position: absolute;
+  bottom: 7%;
+  left: 9%;
+  z-index: 3;
+  width: calc(238 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(80, 50, 20, 0.28));
+}
+
+.ss-two-play-rabbit svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-two-play[data-complete='true'] .ss-two-play-rabbit {
+  transform-origin: 50% 100%;
+  animation: ss-two-rabbit-cheer 900ms ease-in-out 2;
+}
+
+.ss-two-play-plate-wrap {
+  position: absolute;
+  top: 63%;
+  left: 66%;
+  z-index: 4;
+  width: calc(176 * var(--k));
+  height: calc(96 * var(--k));
+  transform: translate(-50%, -50%);
+}
+
+.ss-two-play-plate {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(8 * var(--k));
+  width: 100%;
+  height: 100%;
+  border: calc(5 * var(--k)) solid #c98a4b;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f6d9a8 0%, #e7b878 100%);
+  box-shadow:
+    inset 0 calc(-5 * var(--k)) 0 rgba(150, 92, 36, 0.3),
+    0 calc(8 * var(--k)) calc(12 * var(--k)) rgba(90, 56, 20, 0.28);
+}
+
+.ss-two-play-plate-carrot {
+  display: block;
+  width: calc(52 * var(--k));
+  height: auto;
+  animation: ss-two-plate-carrot-in 380ms var(--ss-ease-pop) both;
+}
+
+.ss-two-play-plate-carrot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-two-play-carrot {
+  position: absolute;
+  z-index: 5;
+  width: calc(78 * var(--k));
+  height: calc(86 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 160ms ease,
+    opacity 180ms ease;
+  animation: ss-two-carrot-in 420ms var(--ss-ease-pop) both;
+}
+
+.ss-two-play-carrot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(6 * var(--k)) rgba(60, 40, 16, 0.3));
+  animation: ss-two-carrot-bob 2.6s ease-in-out infinite;
+  animation-delay: var(--carrot-delay, 0s);
+}
+
+.ss-two-play-carrot:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-two-play-carrot[data-collected='true'] {
+  pointer-events: none;
+  animation: ss-two-carrot-gone 320ms ease-in forwards;
+}
+
+.ss-two-play-burst {
+  position: fixed;
+  z-index: 28;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-two-play-fly {
+  position: fixed;
+  z-index: 26;
+  display: block;
+  width: calc(62 * var(--k));
+  height: auto;
+  pointer-events: none;
+  animation: ss-two-play-fly 740ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(255, 214, 110, 0.7));
+}
+
+.ss-two-play-fly svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-two-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-two-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe9c9;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffab52, #e2681a);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 74, 16, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 190, 110, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(140, 66, 12, 0.45);
+  animation: ss-two-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-two-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-two-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffe6b0, #f78a2e);
+  opacity: 0;
+  animation: ss-two-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-two-carrot-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-two-carrot-gone {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(20deg);
+  }
+}
+
+@keyframes ss-two-carrot-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k))) rotate(2deg);
+  }
+}
+
+@keyframes ss-two-plate-carrot-in {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(14 * var(--k))) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ss-two-rabbit-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-two-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-two-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-two-play-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -84%) scale(1.18) rotate(-10deg);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translate(calc(-50% + var(--fly-dx)), calc(-50% + var(--fly-dy))) scale(0.24) rotate(18deg);
+  }
+}
+
+@keyframes ss-two-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-two-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖橙木色皮肤 */
+
+.ss-two-learn-carrot {
+  width: calc(76 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(120, 70, 20, 0.25));
+}
+
+.ss-two-learn .ss-learn-tile {
+  border-color: #ffe9c9;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd9a0 0%, #f2913a 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #b85f1a,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 60, 16, 0.26);
+  color: #5c2f08;
+}
+
+.ss-two-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #b85f1a,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(90, 42, 10, 0.34);
+}
+
+.ss-two-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff1d8;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 150, 0.6),
+    0 calc(5 * var(--k)) 0 #b85f1a;
+}
+
+.ss-two-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff1d8;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 214, 150, 0.65),
+    0 calc(5 * var(--k)) 0 #b85f1a,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 60, 16, 0.26);
+}
+
+.ss-two-learn .ss-learn-slot {
+  border-color: rgba(190, 130, 60, 0.62);
+  background: rgba(255, 246, 231, 0.55);
+}
+
+.ss-two-learn .ss-learn-slot-char {
+  color: rgba(150, 92, 36, 0.32);
+}
+
+.ss-two-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #e79a44;
+  background: #fff2df;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(210, 130, 50, 0.22);
+}
+
+.ss-two-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #7a3e0c;
+}
+
+/* ---------------------------------------------------------------- 练：胡萝卜主题题面 */
+
+.ss-two-practice .ss-two-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(220, 130, 40, 0.55));
+}
+
+.ss-two-practice .ss-option-btn[data-state='idle'] {
+  border-color: #e8cdb0;
+  background: linear-gradient(180deg, #fffdf9 0%, #fbeedd 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(190, 120, 50, 0.14),
+    0 calc(5 * var(--k)) 0 #d9b48c;
+  color: #5c3a16;
+}
+
+.ss-two-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #e0a86a;
+}
+
+/* 听数两声：两根胡萝卜 + 涟漪 + 点我听提示 */
+
+.ss-two-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-two-listen-carrots {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(10 * var(--k));
+  animation: ss-two-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-two-listen-carrots svg {
+  display: block;
+  width: calc(74 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(120, 60, 16, 0.25));
+}
+
+@keyframes ss-two-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+.ss-two-listen-rings {
+  position: relative;
+  width: calc(108 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-10 * var(--k));
+}
+
+.ss-two-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(226, 120, 40, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-two-ring 1.8s ease-out infinite;
+}
+
+.ss-two-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-two-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图：木盘里两根胡萝卜 */
+
+.ss-two-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(132 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-two-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-two-pic-plate {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(8 * var(--k));
+  width: calc(116 * var(--k));
+  height: calc(96 * var(--k));
+  border: calc(4 * var(--k)) solid #c98a4b;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f6d9a8 0%, #e7b878 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(150, 92, 36, 0.3),
+    0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(90, 56, 20, 0.25);
+}
+
+.ss-two-pic-plate svg {
+  display: block;
+  width: calc(50 * var(--k));
+  height: auto;
+}
+
+.ss-two-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(170, 110, 50, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 248, 238, 0.9);
+  color: #b8641f;
+}
+
+.ss-two-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：短横 + 长横 = ？ */
+
+.ss-two-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-two-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-two-shape-op {
+  color: #b08a62;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-two-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #f0c99a;
+  border-radius: calc(14 * var(--k));
+  background: #fff7ec;
+  line-height: 1;
+}
+
+.ss-two-shape-part[data-key='true'] {
+  border-color: #eda14e;
+  background: #ffefdb;
+}
+
+.ss-two-shape-part b {
+  color: #8a4a12;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-two-shape-part i {
+  color: #96704a;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-two-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #e8a45a;
+  border-radius: calc(14 * var(--k));
+  background: #fff8ef;
+  color: #c26a1e;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-two-shape .ss-two-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
