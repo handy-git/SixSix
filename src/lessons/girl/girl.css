@@ -1,0 +1,588 @@
+/* 女字包专属样式：全部以 .ss-girl-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-girl-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：给小女孩戴花 */
+
+.ss-girl-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-girl-play-counter-icon {
+  border-color: #ffe0ee;
+  background: radial-gradient(circle at 40% 30%, #ffd6e6, #f27ba6);
+}
+
+.ss-girl-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(242, 123, 166, 0.98), rgba(198, 74, 122, 0.98));
+  animation: ss-girl-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-girl-play-counter-num {
+  display: inline-block;
+  animation: ss-girl-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-girl-play-girl {
+  position: absolute;
+  bottom: 6%;
+  left: 60%;
+  z-index: 3;
+  width: calc(236 * var(--k));
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 calc(10 * var(--k)) calc(12 * var(--k)) rgba(120, 50, 80, 0.28));
+}
+
+.ss-girl-play-girl svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-girl-play[data-complete='true'] .ss-girl-play-girl {
+  transform-origin: 50% 100%;
+  animation: ss-girl-girl-cheer 900ms ease-in-out 2;
+}
+
+/* 还没戴上的小花，依次点一下飞到发上 */
+.ss-girl-play-flower {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, calc(86 * var(--k)), 86px);
+  height: clamp(64px, calc(92 * var(--k)), 92px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease, opacity 180ms ease;
+}
+
+.ss-girl-play-flower svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(6 * var(--k)) rgba(120, 50, 80, 0.28));
+  animation: ss-girl-flower-bob 2.6s ease-in-out infinite;
+}
+
+.ss-girl-play-flower:disabled {
+  cursor: default;
+}
+
+.ss-girl-play-flower[data-next='true'] {
+  animation: ss-girl-flower-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-girl-play-flower[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-girl-play-hint {
+  position: absolute;
+  z-index: 7;
+  width: clamp(34px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  transform: translate(-58%, -112%);
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(90, 40, 64, 0.3));
+}
+
+.ss-girl-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-girl-play-spark {
+  position: absolute;
+  top: 26%;
+  left: 60%;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-girl-play-fox {
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  z-index: 3;
+  width: calc(216 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(90, 40, 64, 0.28));
+}
+
+.ss-girl-play-fox svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-girl-play[data-complete='true'] .ss-girl-play-fox {
+  transform-origin: 50% 100%;
+  animation: ss-girl-fox-cheer 900ms ease-in-out 2;
+}
+
+.ss-girl-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-girl-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe9f1;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f794b8, #d95587);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 48, 88, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 176, 208, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(140, 40, 72, 0.45);
+  animation: ss-girl-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-girl-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-girl-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffd6e6, #f27ba6);
+  opacity: 0;
+  animation: ss-girl-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-girl-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #fff3c9, #ffd27a);
+}
+
+.ss-girl-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #dff0ff, #9ecfff);
+}
+
+@keyframes ss-girl-flower-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-girl-flower-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@keyframes ss-girl-girl-cheer {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateX(-50%) translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateX(-50%) translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-girl-fox-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-girl-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-girl-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-girl-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-girl-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：粉色皮肤 */
+
+.ss-girl-learn-girl {
+  width: calc(118 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(120, 50, 80, 0.25));
+}
+
+.ss-girl-learn .ss-learn-tile {
+  border-color: #ffe9f1;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd3e4 0%, #f28ab0 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #c74f7e,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(110, 40, 70, 0.26);
+  color: #5c2438;
+}
+
+.ss-girl-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #c74f7e,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(96, 32, 60, 0.34);
+}
+
+.ss-girl-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff0f6;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 220, 236, 0.62),
+    0 calc(5 * var(--k)) 0 #c74f7e;
+}
+
+.ss-girl-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff0f6;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 220, 236, 0.68),
+    0 calc(5 * var(--k)) 0 #c74f7e,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(110, 40, 70, 0.26);
+}
+
+.ss-girl-learn .ss-learn-slot {
+  border-color: rgba(214, 104, 146, 0.62);
+  background: rgba(255, 246, 250, 0.58);
+}
+
+.ss-girl-learn .ss-learn-slot-char {
+  color: rgba(150, 60, 96, 0.32);
+}
+
+.ss-girl-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #ef7fae;
+  background: #fff2f7;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(198, 84, 128, 0.22);
+}
+
+.ss-girl-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #6b2a44;
+}
+
+/* ---------------------------------------------------------------- 练：女孩主题题面 */
+
+.ss-girl-practice .ss-girl-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(220, 100, 150, 0.55));
+}
+
+.ss-girl-practice .ss-option-btn[data-state='idle'] {
+  border-color: #f3cfdd;
+  background: linear-gradient(180deg, #fffdf9 0%, #ffeaf2 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(198, 84, 128, 0.14),
+    0 calc(5 * var(--k)) 0 #e8b3c8;
+  color: #5c2438;
+}
+
+.ss-girl-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #eda2c2;
+}
+
+/* 听音找字：小花 + 一圈圈声波 */
+.ss-girl-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-girl-listen-flower {
+  display: block;
+  width: calc(92 * var(--k));
+  height: auto;
+  animation: ss-girl-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-girl-listen-flower svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(120, 50, 80, 0.25));
+}
+
+.ss-girl-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-girl-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(232, 110, 158, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-girl-ripple 1.8s ease-out infinite;
+}
+
+.ss-girl-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-girl-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-girl-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：可爱的小女孩 */
+.ss-girl-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(176 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-girl-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-girl-pic-girl {
+  display: block;
+  width: calc(148 * var(--k));
+  height: auto;
+}
+
+.ss-girl-pic-girl svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(120, 50, 80, 0.24));
+}
+
+.ss-girl-pic-sparkle {
+  position: absolute;
+  top: calc(10 * var(--k));
+  right: calc(-6 * var(--k));
+  width: calc(36 * var(--k));
+  height: auto;
+}
+
+.ss-girl-pic-sparkle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-girl-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(190, 90, 132, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 249, 252, 0.92);
+  color: #c74f7e;
+}
+
+.ss-girl-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：撇点 + 撇 + 横 = ？ */
+.ss-girl-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-girl-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-girl-shape-op {
+  color: #c98aa4;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-girl-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #f2bcd2;
+  border-radius: calc(14 * var(--k));
+  background: #fff4f9;
+  line-height: 1;
+}
+
+.ss-girl-shape-part[data-key='true'] {
+  border-color: #ef7fae;
+  background: #ffe7f1;
+}
+
+.ss-girl-shape-part b {
+  color: #a83a64;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-girl-shape-part i {
+  color: #b06a88;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-girl-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #e08ab0;
+  border-radius: calc(14 * var(--k));
+  background: #fff6fa;
+  color: #c74f7e;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-girl-shape .ss-girl-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
