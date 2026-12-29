@@ -1,0 +1,538 @@
+/* 虫字包专属样式：全部以 .ss-insect-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-insect-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：草地寻宝 */
+
+.ss-insect-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-insect-play-counter-icon {
+  border-color: #dff3c4;
+  background: radial-gradient(circle at 40% 30%, #b7e78a, #63b843);
+}
+
+.ss-insect-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(124, 197, 74, 0.98), rgba(64, 148, 46, 0.98));
+  animation: ss-insect-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-insect-play-counter-num {
+  display: inline-block;
+  animation: ss-insect-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 三片叶子：可点击目标放在计数器下方安全区，父级 z-index 高于狐狸 */
+.ss-insect-play-leaf {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, calc(84 * var(--k)), 84px);
+  height: clamp(64px, calc(84 * var(--k)), 84px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+
+.ss-insect-play-leaf:disabled {
+  cursor: default;
+}
+
+.ss-insect-play-bug {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+
+.ss-insect-play-bug svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(6 * var(--k)) rgba(40, 80, 30, 0.28));
+}
+
+/* 叶子盖在虫子上面；深色描边轮廓保证和草地分出层次 */
+.ss-insect-play-leaf-blade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(160deg, #c8ee8f 0%, #7cc24a 78%);
+  clip-path: polygon(50% 2%, 88% 30%, 100% 66%, 72% 96%, 28% 96%, 0 66%, 12% 30%);
+  filter:
+    drop-shadow(0 0 calc(2 * var(--k)) #2f6b1f)
+    drop-shadow(0 calc(3 * var(--k)) calc(5 * var(--k)) rgba(30, 70, 24, 0.3));
+  transition: transform 320ms cubic-bezier(0.34, 1.3, 0.64, 1), opacity 220ms ease;
+}
+
+.ss-insect-play-leaf-vein {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: calc(5 * var(--k));
+  height: 76%;
+  border-radius: 999px;
+  background: rgba(47, 107, 31, 0.55);
+  transform: translateX(-50%);
+}
+
+.ss-insect-play-leaf[data-next='true'] {
+  animation: ss-insect-leaf-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-insect-play-leaf[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-insect-play-leaf[data-lit='true'] {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.ss-insect-play-leaf[data-lit='true'] .ss-insect-play-leaf-blade {
+  transform: translateY(calc(-26 * var(--k))) rotate(-18deg);
+  opacity: 0;
+}
+
+.ss-insect-play-leaf[data-lit='true'] .ss-insect-play-bug {
+  animation: ss-insect-bug-hop 520ms var(--ss-ease-pop) both;
+}
+
+.ss-insect-play-burst {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-insect-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-insect-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #e6f7cf;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8fd35f, #4fa834);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(40, 96, 28, 0.48),
+    0 0 calc(34 * var(--k)) rgba(160, 220, 110, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(30, 80, 22, 0.45);
+  animation: ss-insect-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-insect-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-insect-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #c8ee9a, #63b843);
+  opacity: 0;
+  animation: ss-insect-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-insect-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #ffe1d6, #f58a70);
+}
+
+.ss-insect-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #fff6b0, #ffb82e);
+}
+
+@keyframes ss-insect-leaf-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 0 0 rgba(190, 235, 140, 0.7));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(190, 235, 140, 0.9));
+  }
+}
+
+@keyframes ss-insect-bug-hop {
+  0% {
+    transform: translateY(calc(10 * var(--k))) scale(0.82);
+  }
+  55% {
+    transform: translateY(calc(-8 * var(--k))) scale(1.12);
+  }
+  100% {
+    transform: translateY(0) scale(1.06);
+  }
+}
+
+@keyframes ss-insect-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-insect-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-insect-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-insect-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：青草绿皮肤 */
+
+.ss-insect-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(40, 90, 30, 0.25));
+}
+
+.ss-insect-learn .ss-learn-tile {
+  border-color: #dff3c4;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #b7e78a 0%, #63b843 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #3f8f2e,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(40, 96, 28, 0.26);
+  color: #2f5a1c;
+}
+
+.ss-insect-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #3f8f2e,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(30, 80, 22, 0.34);
+}
+
+.ss-insect-learn .ss-learn-tile[data-over='true'] {
+  border-color: #f1fbe4;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(226, 246, 196, 0.62),
+    0 calc(5 * var(--k)) 0 #3f8f2e;
+}
+
+.ss-insect-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #f1fbe4;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(226, 246, 196, 0.68),
+    0 calc(5 * var(--k)) 0 #3f8f2e,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(40, 96, 28, 0.26);
+}
+
+.ss-insect-learn .ss-learn-slot {
+  border-color: rgba(96, 160, 60, 0.62);
+  background: rgba(244, 252, 234, 0.58);
+}
+
+.ss-insect-learn .ss-learn-slot-char {
+  color: rgba(56, 110, 34, 0.32);
+}
+
+.ss-insect-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #63b843;
+  background: #f1fbe4;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(80, 150, 48, 0.22);
+}
+
+.ss-insect-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #35671f;
+}
+
+/* ---------------------------------------------------------------- 练：草地主题题面 */
+
+.ss-insect-practice .ss-insect-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(60, 130, 40, 0.55));
+}
+
+.ss-insect-practice .ss-option-btn[data-state='idle'] {
+  border-color: #cfe6ac;
+  background: linear-gradient(180deg, #fffdf6 0%, #f2f9e6 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(96, 160, 60, 0.14),
+    0 calc(5 * var(--k)) 0 #a9d686;
+  color: #35671f;
+}
+
+.ss-insect-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #8fc862;
+}
+
+/* 听音找字：小瓢虫 + 一圈圈声波 */
+.ss-insect-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-insect-listen-bug {
+  display: block;
+  width: calc(140 * var(--k));
+  height: auto;
+  animation: ss-insect-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-insect-listen-bug svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(40, 80, 30, 0.26));
+}
+
+.ss-insect-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-insect-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(96, 160, 60, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-insect-ripple 1.8s ease-out infinite;
+}
+
+.ss-insect-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-insect-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-insect-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：草地上的小虫子 */
+.ss-insect-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-insect-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-insect-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-insect-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(40, 80, 30, 0.24));
+}
+
+.ss-insect-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(80, 140, 50, 0.36);
+  border-radius: 50%;
+  background: rgba(250, 255, 244, 0.92);
+  color: #4f8a2e;
+}
+
+.ss-insect-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：一条竖虫子，头上一点小触角 */
+.ss-insect-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-insect-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-insect-shape-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(58 * var(--k));
+  height: calc(86 * var(--k));
+  border: calc(7 * var(--k)) solid #63b843;
+  border-radius: calc(18 * var(--k)) calc(18 * var(--k)) calc(14 * var(--k)) calc(14 * var(--k));
+  background: #f1fbe4;
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(4 * var(--k)) rgba(40, 96, 28, 0.22));
+}
+
+.ss-insect-shape-antenna {
+  position: absolute;
+  top: calc(-14 * var(--k));
+  width: calc(10 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 50%;
+  background: #63b843;
+}
+
+.ss-insect-shape-line {
+  display: block;
+  width: 62%;
+  height: calc(7 * var(--k));
+  border-radius: 999px;
+  background: #63b843;
+}
+
+.ss-insect-shape-op {
+  color: #7fa85a;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-insect-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #8fc862;
+  border-radius: calc(14 * var(--k));
+  background: #f1fbe4;
+  color: #4f8a2e;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-insect-shape .ss-insect-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
