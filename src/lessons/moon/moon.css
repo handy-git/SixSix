@@ -1,0 +1,484 @@
+/* 月字包专属样式：全部以 .ss-moon-* 开头；公共结构类只复用不重定义 */
+
+.ss-moon-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：拨开挡月亮的云 */
+
+.ss-moon-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-moon-play-counter-icon {
+  border-color: #f3e6ff;
+  background: radial-gradient(circle at 40% 30%, #fff3b0, #f2b93a);
+}
+
+.ss-moon-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(122, 100, 196, 0.98), rgba(68, 54, 128, 0.98));
+  animation: ss-moon-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-moon-play-counter-num {
+  display: inline-block;
+  animation: ss-moon-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-moon-play-cloud {
+  position: absolute;
+  z-index: 5;
+  width: calc(150 * var(--k));
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 260ms ease,
+    transform 320ms ease;
+  animation: ss-moon-cloud-bob 2.8s ease-in-out infinite;
+  animation-delay: var(--cloud-delay, 0s);
+}
+
+.ss-moon-play-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(10, 10, 40, 0.35));
+}
+
+.ss-moon-play-cloud:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.ss-moon-play-cloud[data-collected='true'] {
+  pointer-events: none;
+  animation: ss-moon-cloud-gone 340ms ease-in forwards;
+}
+
+.ss-moon-play-burst {
+  position: fixed;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-moon-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-moon-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #fff3b0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8d76d6, #4a3d96);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(30, 22, 70, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 226, 122, 0.55);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(24, 18, 60, 0.45);
+  animation: ss-moon-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-moon-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-moon-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff7d6, #ffd95e);
+  opacity: 0;
+  animation: ss-moon-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-moon-cloud-bob {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(calc(-5 * var(--k))) rotate(1deg);
+  }
+}
+
+@keyframes ss-moon-cloud-gone {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -130%) scale(0.6) rotate(-10deg);
+  }
+}
+
+@keyframes ss-moon-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-moon-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-moon-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-moon-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：夜空紫皮肤 */
+
+.ss-moon-learn-moon {
+  width: calc(76 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(20, 16, 60, 0.3));
+}
+
+.ss-moon-learn .ss-learn-tile {
+  border-color: #e9e2ff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #6a5f9e 0%, #463d7a 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #2c2458,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(14, 12, 46, 0.3);
+  color: #fff7d6;
+}
+
+.ss-moon-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #2c2458,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(10, 8, 36, 0.38);
+}
+
+.ss-moon-learn .ss-learn-tile[data-over='true'] {
+  border-color: #f3e6ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(233, 226, 255, 0.6),
+    0 calc(5 * var(--k)) 0 #2c2458;
+}
+
+.ss-moon-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #f3e6ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(233, 226, 255, 0.65),
+    0 calc(5 * var(--k)) 0 #2c2458,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(14, 12, 46, 0.3);
+}
+
+.ss-moon-learn .ss-learn-slot {
+  border-color: rgba(158, 142, 210, 0.62);
+  background: rgba(238, 232, 255, 0.16);
+}
+
+.ss-moon-learn .ss-learn-slot-char {
+  color: rgba(233, 226, 255, 0.32);
+}
+
+.ss-moon-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #9d8ad6;
+  background: #ece6ff;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(90, 70, 160, 0.22);
+}
+
+.ss-moon-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #2c2458;
+}
+
+/* ---------------------------------------------------------------- 练：夜空月亮主题题面 */
+
+.ss-moon-practice .ss-moon-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(255, 217, 94, 0.55));
+}
+
+.ss-moon-practice .ss-option-btn[data-state='idle'] {
+  border-color: #cdbfe6;
+  background: linear-gradient(180deg, #fdfbff 0%, #eee8fb 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(90, 70, 150, 0.14),
+    0 calc(5 * var(--k)) 0 #c6b8de;
+  color: #2c2458;
+}
+
+.ss-moon-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #a992d6;
+}
+
+/* 听音：月牙插图 + 涟漪 */
+.ss-moon-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-moon-listen-moon {
+  display: block;
+  width: calc(92 * var(--k));
+  height: auto;
+  animation: ss-moon-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-moon-listen-moon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(20, 16, 60, 0.3));
+}
+
+@keyframes ss-moon-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+.ss-moon-listen-rings {
+  position: relative;
+  width: calc(108 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-10 * var(--k));
+}
+
+.ss-moon-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(200, 180, 255, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-moon-ripple 1.8s ease-out infinite;
+}
+
+.ss-moon-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-moon-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图：夜空里的月亮和小云 */
+.ss-moon-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(150 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-moon-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-moon-pic-moon {
+  display: block;
+  width: calc(112 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(20, 16, 60, 0.3));
+}
+
+.ss-moon-pic-cloud {
+  position: absolute;
+  right: calc(-4 * var(--k));
+  bottom: calc(10 * var(--k));
+  width: calc(58 * var(--k));
+  height: auto;
+}
+
+.ss-moon-pic-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-moon-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(120, 100, 180, 0.36);
+  border-radius: 50%;
+  background: rgba(248, 244, 255, 0.92);
+  color: #5b4a96;
+}
+
+.ss-moon-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：月亮框 + 两横 = ？ */
+.ss-moon-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-moon-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-moon-shape-op {
+  color: #9b8cc4;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-moon-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #d9cdf0;
+  border-radius: calc(14 * var(--k));
+  background: #f4efff;
+  line-height: 1;
+}
+
+.ss-moon-shape-part[data-key='true'] {
+  border-color: #9d8ad6;
+  background: #ebe2ff;
+}
+
+.ss-moon-shape-part b {
+  color: #3a2f6e;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-moon-shape-part i {
+  color: #6b5d96;
+  font-size: clamp(16px, calc(17 * var(--k)), 18px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-moon-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #9d8ad6;
+  border-radius: calc(14 * var(--k));
+  background: #f6f1ff;
+  color: #3a2f6e;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-moon-shape .ss-moon-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
