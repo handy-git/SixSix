@@ -1,0 +1,528 @@
+/* 巴字包专属样式：全部以 .ss-ba-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-ba-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：找出藏在灌木后的小动物 */
+
+.ss-ba-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-ba-play-counter-icon {
+  border-color: #ffe9c8;
+  background: radial-gradient(circle at 40% 30%, #ffd98a, #f08a3c);
+}
+
+.ss-ba-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(244, 138, 60, 0.98), rgba(200, 84, 28, 0.98));
+  animation: ss-ba-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-ba-play-counter-num {
+  display: inline-block;
+  animation: ss-ba-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 动物舞台：父级层级高于狐狸，尾巴按钮盖在动物上方 */
+.ss-ba-play-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ss-ba-play-animal {
+  position: absolute;
+  width: clamp(130px, calc(176 * var(--k)), 176px);
+  transform: translate(-50%, -28%);
+  pointer-events: none;
+}
+
+.ss-ba-play-animal-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(10 * var(--k)) calc(12 * var(--k)) rgba(60, 30, 10, 0.28));
+  animation: ss-ba-wag 900ms ease-in-out 2;
+}
+
+/* 尾巴按钮：找到前露在灌木上方，找到后消失 */
+.ss-ba-play-tail {
+  position: absolute;
+  top: calc(-6 * var(--k));
+  left: 50%;
+  z-index: 5;
+  width: clamp(48px, calc(72 * var(--k)), 72px);
+  height: clamp(48px, calc(72 * var(--k)), 72px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.ss-ba-play-tail-puff {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  box-shadow:
+    inset 0 0 calc(10 * var(--k)) rgba(255, 255, 255, 0.5),
+    0 calc(5 * var(--k)) calc(8 * var(--k)) rgba(60, 40, 20, 0.3);
+  animation: ss-ba-tail-bob 2.4s ease-in-out infinite;
+}
+
+.ss-ba-play-tail[data-tail='squirrel'] .ss-ba-play-tail-puff {
+  background: linear-gradient(135deg, #e89a52 0%, #c96a2e 55%, #a84a1e 100%);
+  transform: rotate(-16deg) scaleY(1.12);
+}
+
+.ss-ba-play-tail[data-tail='bunny'] .ss-ba-play-tail-puff {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3e2e2 60%, #e2c4c4 100%);
+  border-radius: 50%;
+}
+
+.ss-ba-play-tail[data-tail='kitty'] .ss-ba-play-tail-puff {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 8px, #a84f1c 8px 12px),
+    linear-gradient(135deg, #f2a85a, #c96a26);
+  background-blend-mode: multiply;
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  transform: rotate(14deg) scaleY(1.08);
+}
+
+.ss-ba-play-tail:hover {
+  transform: translateX(-50%) scale(1.08);
+}
+
+.ss-ba-play-tail[data-found='true'] {
+  pointer-events: none;
+  animation: ss-ba-tail-gone 300ms ease-in forwards;
+}
+
+.ss-ba-play-burst {
+  position: fixed;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-ba-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-ba-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe9c8;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffab5e, #e8642c);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 60, 16, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 178, 100, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(44 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(120, 48, 12, 0.45);
+  animation: ss-ba-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-ba-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-ba-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffd98a, #8acb7c);
+  opacity: 0;
+  animation: ss-ba-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-ba-tail-gone {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.25) rotate(20deg);
+  }
+}
+
+@keyframes ss-ba-tail-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k))) rotate(2deg);
+  }
+}
+
+@keyframes ss-ba-wag {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-10 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-ba-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-ba-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-ba-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-ba-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖色松鼠皮肤 */
+
+.ss-ba-learn-art {
+  width: calc(84 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(90, 40, 12, 0.25));
+}
+
+.ss-ba-learn .ss-learn-tile {
+  border-color: #ffe0b8;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffb37a 0%, #ef7234 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #a8441a,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(90, 36, 10, 0.26);
+  color: #5a2408;
+}
+
+.ss-ba-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #a8441a,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(70, 28, 8, 0.34);
+}
+
+.ss-ba-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff0dc;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 200, 150, 0.6),
+    0 calc(5 * var(--k)) 0 #a8441a;
+}
+
+.ss-ba-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff0dc;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 200, 150, 0.65),
+    0 calc(5 * var(--k)) 0 #a8441a,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(90, 36, 10, 0.26);
+}
+
+.ss-ba-learn .ss-learn-slot {
+  border-color: rgba(196, 128, 70, 0.62);
+  background: rgba(255, 244, 232, 0.55);
+}
+
+.ss-ba-learn .ss-learn-slot-char {
+  color: rgba(150, 78, 30, 0.32);
+}
+
+.ss-ba-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #ef7234;
+  background: #fff1e6;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(220, 100, 40, 0.22);
+}
+
+.ss-ba-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #6b2c0c;
+}
+
+/* ---------------------------------------------------------------- 练：尾巴主题题面 */
+
+.ss-ba-practice .ss-ba-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(220, 110, 40, 0.55));
+}
+
+.ss-ba-practice .ss-option-btn[data-state='idle'] {
+  border-color: #ecc9a8;
+  background: linear-gradient(180deg, #fffdf9 0%, #ffeede 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(220, 130, 70, 0.16),
+    0 calc(5 * var(--k)) 0 #d8ac86;
+  color: #5a2c10;
+}
+
+.ss-ba-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #eda672;
+}
+
+/* 听音：小松鼠甩尾巴 + 声浪圆环 */
+.ss-ba-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-ba-listen-animal {
+  display: block;
+  width: clamp(100px, calc(132 * var(--k)), 132px);
+  height: auto;
+  animation: ss-ba-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-ba-listen-animal svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(90, 40, 12, 0.25));
+}
+
+@keyframes ss-ba-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+.ss-ba-listen-rings {
+  position: relative;
+  width: calc(120 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-ba-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(238, 120, 50, 0.5);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-ba-ring 1.8s ease-out infinite;
+}
+
+.ss-ba-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-ba-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图：毛茸茸的大尾巴 */
+.ss-ba-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(150 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-ba-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-ba-pic-animal {
+  display: block;
+  width: calc(140 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(90, 40, 12, 0.25));
+}
+
+.ss-ba-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(190, 110, 50, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 248, 240, 0.9);
+  color: #d85f24;
+}
+
+.ss-ba-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：横折 + 竖 + 横 + 竖弯钩 = ？ */
+.ss-ba-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-ba-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-ba-shape-op {
+  color: #b88a6a;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-ba-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #f2c9a4;
+  border-radius: calc(14 * var(--k));
+  background: #fff4ea;
+  line-height: 1;
+}
+
+.ss-ba-shape-part[data-key='true'] {
+  border-color: #ef8a4c;
+  background: #ffe8d8;
+}
+
+.ss-ba-shape-part b {
+  color: #8a3a12;
+  font-family: var(--font-kai);
+  font-size: clamp(22px, calc(34 * var(--k)), 34px);
+  font-weight: 700;
+}
+
+.ss-ba-shape-part i {
+  color: #a86a44;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-ba-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #eda06c;
+  border-radius: calc(14 * var(--k));
+  background: #fff7f0;
+  color: #d85f24;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-ba-shape .ss-ba-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
