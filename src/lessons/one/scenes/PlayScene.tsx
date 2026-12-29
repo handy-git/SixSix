@@ -10,9 +10,9 @@ import { Star } from '../art/Star'
 
 /** 三颗小星星在夜空中的位置：左右留空，不挡木牌和狐狸 */
 const STARS = [
-  { left: '34%', top: '30%' },
-  { left: '55%', top: '22%' },
-  { left: '72%', top: '38%' },
+  { left: '32%', top: '42%' },
+  { left: '52%', top: '36%' },
+  { left: '72%', top: '46%' },
 ] as const
 
 interface BurstFx {

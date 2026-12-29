@@ -9,9 +9,9 @@
 
 .ss-sheep-play-sheep {
   position: absolute;
-  left: 34%;
+  left: 43%;
   top: 58%;
-  z-index: 3;
+  z-index: 5;
   width: calc(300 * var(--k));
   transform: translate(-50%, -50%);
   animation: ss-sheep-sheep-bob 2.8s ease-in-out infinite;

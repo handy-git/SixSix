@@ -12,7 +12,7 @@ import { Sun } from '../art/Sun'
 const BEAMS = [
   { left: '29%', top: '38%' },
   { left: '57%', top: '36%' },
-  { left: '43%', top: '27%' },
+  { left: '43%', top: '44%' },
 ] as const
 
 interface BurstFx {

@@ -9,9 +9,9 @@ import { WhiteCloud } from '../art/WhiteCloud'
 
 /** 三朵灰云在天空里的位置：左右错开，不挡木牌和计数器 */
 const CLOUDS = [
-  { left: '24%', top: '30%' },
-  { left: '53%', top: '22%' },
-  { left: '75%', top: '38%' },
+  { left: '24%', top: '34%' },
+  { left: '52%', top: '40%' },
+  { left: '76%', top: '34%' },
 ] as const
 
 interface SparkFx {

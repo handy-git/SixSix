@@ -11,9 +11,9 @@ import { Flag } from '../art/Flag'
 
 /** 三面小彩旗沿挂绳排开，对应底部三个小朋友 */
 const FLAGS = [
-  { left: '26%', top: '24%', tone: '#ff6b8a' },
-  { left: '50%', top: '18%', tone: '#5cb8e8' },
-  { left: '74%', top: '24%', tone: '#8fc95c' },
+  { left: '26%', top: '38%', tone: '#ff6b8a' },
+  { left: '50%', top: '40%', tone: '#5cb8e8' },
+  { left: '74%', top: '38%', tone: '#8fc95c' },
 ] as const
 
 const CHILD_TONES = ['#ff8a5c', '#5cb8e8', '#8fc95c'] as const

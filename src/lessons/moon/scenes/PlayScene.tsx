@@ -10,7 +10,7 @@ import { Moon } from '../art/Moon'
 
 /** 三朵小云挡在月牙前面：位置错开，互不遮挡 */
 const CLOUDS = [
-  { left: '54%', top: '24%' },
+  { left: '28%', top: '36%' },
   { left: '70%', top: '33%' },
   { left: '56%', top: '45%' },
 ] as const

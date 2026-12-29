@@ -13,7 +13,7 @@
 
 .ss-er-play-rope {
   position: absolute;
-  top: 0;
+  top: calc(128 * var(--k));
   left: 0;
   z-index: 2;
   width: 100%;

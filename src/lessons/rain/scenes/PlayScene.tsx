@@ -11,9 +11,9 @@ import { Umbrella } from '../art/Umbrella'
 
 /** 三滴雨滴从云里落下的位置：左右错开，悬在小伞上方 */
 const DROPS = [
-  { left: '40%', top: '27%', delay: 0 },
-  { left: '60%', top: '33%', delay: -1.1 },
-  { left: '50%', top: '22%', delay: -2.2 },
+  { left: '38%', top: '40%', delay: 0 },
+  { left: '58%', top: '36%', delay: -1.1 },
+  { left: '74%', top: '46%', delay: -2.2 },
 ] as const
 
 interface CatchFx {

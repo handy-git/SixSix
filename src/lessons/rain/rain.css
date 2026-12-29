@@ -81,8 +81,8 @@
 /* 第一滴雨滴旁的小手指：提示从这里开始 */
 .ss-rain-play-hint {
   position: absolute;
-  top: calc(27% - 24 * var(--k));
-  left: calc(40% - 26 * var(--k));
+  top: calc(40% - 24 * var(--k));
+  left: calc(38% - 26 * var(--k));
   z-index: 6;
   width: clamp(36px, calc(48 * var(--k)), 48px);
   pointer-events: none;
