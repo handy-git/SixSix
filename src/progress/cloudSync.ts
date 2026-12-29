@@ -2,7 +2,7 @@ import { progressStore, type CloudProgressItem, type LessonProgress } from '@/pr
 
 export interface CloudSession {
   token: string
-  username: string | null
+  username: string
 }
 
 export type CloudErrorKind = 'network' | 'invalid-response' | 'api' | 'unauthorized'
@@ -46,8 +46,12 @@ function readStoredSession(): CloudSession | null {
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object') return null
     const { token, username } = parsed as { token?: unknown; username?: unknown }
-    if (typeof token !== 'string' || !token) return null
-    return { token, username: typeof username === 'string' && username ? username : null }
+    if (typeof token !== 'string' || !token || typeof username !== 'string' || !username) {
+      // 旧版本的匿名会话不再使用，直接清理
+      localStorage.removeItem(SESSION_KEY)
+      return null
+    }
+    return { token, username }
   } catch {
     return null
   }
@@ -115,32 +119,10 @@ async function requestJson<T>(path: string, payload: unknown, token?: string): P
   return data as T
 }
 
-let guestPromise: Promise<CloudSession> | null = null
-
-/** 确保本机有默认用户令牌（没有就向云端申请一个匿名用户） */
-export async function ensureCloudSession(): Promise<CloudSession> {
-  const existing = readCloudSession()
-  if (existing) return existing
-  if (!guestPromise) {
-    guestPromise = requestJson<{ token?: unknown }>('/api/session/guest', {})
-      .then((data) => {
-        if (typeof data.token !== 'string' || !data.token) {
-          throw new CloudError('invalid-response', '云同步暂时不可用，进度已保存在本机')
-        }
-        const session: CloudSession = { token: data.token, username: null }
-        storeSession(session)
-        return session
-      })
-      .finally(() => {
-        guestPromise = null
-      })
-  }
-  return guestPromise
-}
-
-/** 上传本机进度并取回合并后的完整进度（同一关取较大星星数），同时写回本地 */
+/** 上传本机进度并取回合并后的完整进度（同一关取较大星星数），同时写回本地；未登录只返回本机进度 */
 export async function syncCloudProgress(): Promise<Record<string, LessonProgress>> {
-  const session = await ensureCloudSession()
+  const session = readCloudSession()
+  if (!session) return progressStore.all()
   let data: { progress?: unknown }
   try {
     if (hasPendingReset()) {
@@ -170,30 +152,27 @@ function warningOf(error: unknown): string {
   return error instanceof Error && error.message ? error.message : '进度同步失败，稍后会自动重试'
 }
 
-/** 把当前默认用户升级为账号，并立即把本机进度保存到云端 */
+/** 注册新账号，并立即把本机进度保存到云端 */
 export async function registerCloudAccount(username: string, password: string): Promise<AccountSyncResult> {
-  const session = await ensureCloudSession()
-  let data: { username?: unknown }
-  try {
-    data = await requestJson<{ username?: unknown }>(
-      '/api/session/register',
-      { username: username.trim().toLowerCase(), password },
-      session.token,
-    )
-  } catch (error) {
-    if (error instanceof CloudError && error.kind === 'unauthorized') clearCloudSession()
-    throw error
+  const normalized = username.trim().toLowerCase()
+  const data = await requestJson<{ token?: unknown; username?: unknown }>('/api/session/register', {
+    username: normalized,
+    password,
+  })
+  if (typeof data.token !== 'string' || !data.token) {
+    throw new CloudError('invalid-response', '云同步返回的数据不完整，请稍后再试')
   }
   const next: CloudSession = {
-    token: session.token,
-    username: typeof data.username === 'string' && data.username ? data.username : username.trim().toLowerCase(),
+    token: data.token,
+    username: typeof data.username === 'string' && data.username ? data.username : normalized,
   }
+  setPendingReset(false)
   storeSession(next)
   try {
     const progress = await syncCloudProgress()
-    return { username: next.username ?? '', progress, synced: true }
+    return { username: next.username, progress, synced: true }
   } catch (error) {
-    return { username: next.username ?? '', progress: progressStore.all(), synced: false, warning: warningOf(error) }
+    return { username: next.username, progress: progressStore.all(), synced: false, warning: warningOf(error) }
   }
 }
 

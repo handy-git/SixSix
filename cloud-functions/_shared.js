@@ -88,7 +88,7 @@ export async function requireUser(db, request) {
     .eq('token_hash', hashToken(token))
     .maybeSingle()
   if (error) throw new DbError(error)
-  if (!data) throw new HttpError(401, '登录已失效，请重新登录')
+  if (!data || !data.username) throw new HttpError(401, '登录已失效，请重新登录')
   return data
 }
 

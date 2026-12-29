@@ -63,13 +63,11 @@ function CloudSyncRow({ onOpenAccount }: { onOpenAccount: () => void }) {
       : cloudStatus === 'connecting'
         ? `已绑定账号 ${cloudUsername}，正在同步进度…`
         : `已绑定账号 ${cloudUsername}，进度已同步到云端`
-    : cloudStatus === 'ready'
-      ? '当前是默认用户，进度自动保存在云端；设置账号后可在其他设备登录'
+    : cloudStatus === 'offline'
+      ? '云同步暂时不可用，进度仍保存在本机'
       : cloudStatus === 'connecting'
-        ? '正在分配默认用户并连接云同步…'
-        : cloudStatus === 'offline'
-          ? '云同步暂时不可用，进度仍保存在本机'
-          : '进站会自动分配默认用户并同步进度'
+        ? '正在连接云同步…'
+        : '未登录，进度只保存在本机；注册或登录账号后可跨设备同步'
 
   return (
     <div className="ss-parent-row">
@@ -156,7 +154,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error && error.message ? error.message : '操作失败，请稍后再试'
 }
 
-/** 账号同步：把当前默认用户设置账号密码，或登录已有账号同步进度 */
+/** 账号同步：注册账号保存本机进度，或登录已有账号同步进度 */
 export function CloudAccountModal({ open, onClose, onBack }: CloudAccountModalProps) {
   const cloudStatus = useAppStore((s) => s.cloudStatus)
   const cloudUsername = useAppStore((s) => s.cloudUsername)
@@ -232,7 +230,7 @@ export function CloudAccountModal({ open, onClose, onBack }: CloudAccountModalPr
     setFeedback(null)
     try {
       await logoutCloud()
-      setFeedback({ tone: 'ok', text: '已退出账号，本机进度仍保留，并以新的默认用户保存' })
+      setFeedback({ tone: 'ok', text: '已退出账号，本机进度仍保留，仅保存在本机' })
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -246,13 +244,11 @@ export function CloudAccountModal({ open, onClose, onBack }: CloudAccountModalPr
       : cloudStatus === 'connecting'
         ? '正在同步进度…'
         : '进度已同步到云端'
-    : cloudStatus === 'ready'
-      ? '当前是默认用户：进度自动保存到云端，设置账号后可在其他设备登录同步'
+    : cloudStatus === 'offline'
+      ? '云同步暂时不可用，进度仍保存在本机'
       : cloudStatus === 'connecting'
-        ? '正在分配默认用户并连接云同步…'
-        : cloudStatus === 'offline'
-          ? '云同步暂时不可用，进度仍保存在本机'
-          : '进入网站会自动分配默认用户并同步进度'
+        ? '正在连接云同步…'
+        : '未登录：进度只保存在本机，注册或登录账号后可跨设备同步'
 
   return (
     <Modal
@@ -306,7 +302,7 @@ export function CloudAccountModal({ open, onClose, onBack }: CloudAccountModalPr
               退出账号
             </Button>
           </div>
-          <p className="ss-sync-hint">退出后本机进度仍会保留，并挂到新的默认用户名下。</p>
+          <p className="ss-sync-hint">退出后本机进度仍会保留，仅保存在本机，直到再次登录。</p>
         </div>
       ) : (
         <div className="ss-sync-panel">
@@ -366,7 +362,7 @@ export function CloudAccountModal({ open, onClose, onBack }: CloudAccountModalPr
             </label>
             <p className="ss-sync-hint">
               {mode === 'register'
-                ? '设置后会把当前默认用户的进度保存到这个账号。'
+                ? '注册后会创建账号，并把本机进度保存到云端。'
                 : '登录后会把云端进度和本机进度合并，同一关取较多的星星，然后自动同步。'}
             </p>
             {error && (

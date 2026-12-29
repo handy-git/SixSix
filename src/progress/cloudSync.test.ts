@@ -3,7 +3,6 @@ import { progressStore } from './progressStore'
 import {
   CloudError,
   clearCloudSession,
-  ensureCloudSession,
   loginCloudAccount,
   readCloudSession,
   registerCloudAccount,
@@ -57,14 +56,21 @@ describe('cloudSync 前端同步流程', () => {
     clearCloudSession()
   })
 
-  it('没有令牌时创建默认匿名用户，之后复用同一个令牌', async () => {
-    const fetchMock = mockFetch(() => jsonResponse({ token: 'guest-token' }))
-    const first = await ensureCloudSession()
-    const second = await ensureCloudSession()
-    expect(first).toEqual({ token: 'guest-token', username: null })
-    expect(second).toEqual(first)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(readCloudSession()).toEqual({ token: 'guest-token', username: null })
+  it('未登录时只使用本机进度，不请求云端', async () => {
+    progressStore.record('apple', 2)
+    const fetchMock = mockFetch(() => {
+      throw new Error('未登录不应请求云端')
+    })
+    const progress = await syncCloudProgress()
+    expect(progress.apple?.stars).toBe(2)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(readCloudSession()).toBeNull()
+  })
+
+  it('旧版本的匿名会话会被清理并按未登录处理', async () => {
+    localStorage.setItem('sixsix.cloud.session.v1', JSON.stringify({ token: 'guest-token', username: null }))
+    expect(readCloudSession()).toBeNull()
+    expect(localStorage.getItem('sixsix.cloud.session.v1')).toBeNull()
   })
 
   it('同步时上报本机进度并合并云端进度', async () => {
@@ -93,17 +99,17 @@ describe('cloudSync 前端同步流程', () => {
     expect(progressStore.all().apple?.stars).toBe(3)
   })
 
-  it('设置账号密码后立刻把当前进度同步到云端', async () => {
+  it('注册新账号不需要游客令牌，并立刻把当前进度同步到云端', async () => {
     progressStore.record('apple', 2)
     localStorage.setItem('sixsix.cloud.session.v1', JSON.stringify({ token: 'guest-token', username: null }))
     const fetchMock = mockFetch((url, init) => {
       if (url === '/api/session/register') {
-        expect(authHeader(init)).toBe('Bearer guest-token')
+        expect(authHeader(init)).toBeNull()
         expect(JSON.parse(String(init?.body))).toEqual({ username: 'mama', password: 'secret123' })
-        return jsonResponse({ ok: true, username: 'mama' })
+        return jsonResponse({ token: 'account-token', username: 'mama' })
       }
       if (url === '/api/progress/sync') {
-        expect(authHeader(init)).toBe('Bearer guest-token')
+        expect(authHeader(init)).toBe('Bearer account-token')
         expect(JSON.parse(String(init?.body)).items).toEqual([{ lesson_id: 'apple', stars: 2 }])
         return jsonResponse({ progress: [{ lesson_id: 'apple', stars: 2 }] })
       }
@@ -112,7 +118,7 @@ describe('cloudSync 前端同步流程', () => {
 
     const result = await registerCloudAccount('Mama', 'secret123')
     expect(result).toMatchObject({ username: 'mama', synced: true })
-    expect(readCloudSession()).toEqual({ token: 'guest-token', username: 'mama' })
+    expect(readCloudSession()).toEqual({ token: 'account-token', username: 'mama' })
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
@@ -170,6 +176,7 @@ describe('cloudSync 前端同步流程', () => {
 
   it('云函数不可用（返回 HTML）时抛出 invalid-response，本地进度保留', async () => {
     progressStore.record('apple', 2)
+    localStorage.setItem('sixsix.cloud.session.v1', JSON.stringify({ token: 't1', username: 'mama' }))
     mockFetch(
       () =>
         new Response('<!doctype html><html></html>', {

@@ -47,7 +47,7 @@ interface AppState {
   adminJump: boolean
   /** 云同步连接状态；offline 时进度仍正常存在本机 */
   cloudStatus: CloudStatus
-  /** 已绑定的账号名；null 表示默认匿名用户 */
+  /** 已登录的账号名；null 表示未登录、进度只存本机 */
   cloudUsername: string | null
   init(): Promise<void>
   setSoundEnabled(enabled: boolean): void
@@ -158,6 +158,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   syncCloud: async () => {
     const epoch = progressEpoch
+    if (!cloud.readCloudSession()) {
+      set({ cloudStatus: 'idle', cloudUsername: null })
+      return
+    }
     set({ cloudStatus: 'connecting' })
     try {
       const progress = await cloud.syncCloudProgress()
@@ -213,8 +217,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   logoutCloud: async () => {
     progressEpoch += 1
     cloud.clearCloudSession()
-    set({ cloudUsername: null })
-    await get().syncCloud()
+    set({ cloudStatus: 'idle', cloudUsername: null })
   },
 }))
 
