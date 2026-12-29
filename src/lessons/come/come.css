@@ -1,0 +1,619 @@
+/* 来字包专属样式：全部以 .ss-come-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-come-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：风铃迎客 */
+
+.ss-come-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-come-play-counter-icon {
+  border-color: #ffe9c9;
+  background: radial-gradient(circle at 40% 30%, #ffd9a6, #f2924a);
+}
+
+.ss-come-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(242, 146, 74, 0.98), rgba(196, 96, 32, 0.98));
+  animation: ss-come-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-come-play-counter-num {
+  display: inline-block;
+  animation: ss-come-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-come-play-fox-wrap {
+  position: absolute;
+  z-index: 5;
+  left: 11%;
+  top: 84%;
+  width: calc(142 * var(--k));
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.ss-come-play-fox {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(9 * var(--k)) rgba(58, 36, 16, 0.3));
+  transform-origin: 50% 100%;
+  animation: ss-come-fox-hop 2.8s ease-in-out infinite;
+}
+
+.ss-come-play[data-complete='true'] .ss-come-play-fox {
+  animation: ss-come-fox-cheer 900ms ease-in-out 2;
+}
+
+.ss-come-play-chime {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, calc(86 * var(--k)), 86px);
+  height: clamp(64px, calc(86 * var(--k)), 86px);
+  padding: 0;
+  border: calc(4 * var(--k)) dashed rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.52), rgba(255, 232, 200, 0.22));
+  box-shadow:
+    0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(90, 56, 22, 0.22),
+    inset 0 0 calc(16 * var(--k)) rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease,
+    background 220ms ease;
+}
+
+.ss-come-play-chime:disabled {
+  cursor: default;
+}
+
+.ss-come-play-chime svg {
+  display: block;
+  width: 62%;
+  height: auto;
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(2 * var(--k)) rgba(90, 56, 22, 0.25));
+}
+
+.ss-come-play-chime[data-next='true'] {
+  color: #fff5b8;
+  animation: ss-come-chime-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-come-play-chime[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-come-play-chime[data-lit='true'] {
+  border-style: solid;
+  border-color: #fff6c2;
+  background: radial-gradient(circle at 38% 30%, #fff7b0, #f6c63b 62%, #e59a1b);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 rgba(148, 92, 12, 0.38),
+    0 0 calc(24 * var(--k)) rgba(255, 224, 104, 0.78);
+  color: #fffdf0;
+  animation: ss-come-chime-lit 360ms var(--ss-ease-pop) both;
+}
+
+.ss-come-play-guest {
+  position: absolute;
+  z-index: 6;
+  width: calc(118 * var(--k));
+  height: calc(62 * var(--k));
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.ss-come-play-guest svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transform: translateY(72%);
+  transition:
+    opacity 260ms ease,
+    transform 360ms var(--ss-ease-pop);
+}
+
+.ss-come-play-guest[data-shown='true'] svg {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ss-come-play-hint {
+  position: absolute;
+  z-index: 7;
+  width: clamp(34px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  transform: translate(-58%, -112%);
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(58, 36, 16, 0.3));
+}
+
+.ss-come-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-come-play-spark {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-come-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-come-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe9c9;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffab6e, #e8733f);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(122, 58, 18, 0.48),
+    0 0 calc(34 * var(--k)) rgba(255, 178, 112, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(122, 58, 18, 0.45);
+  animation: ss-come-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-come-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-come-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff4a8, #f6c63b);
+  opacity: 0;
+  animation: ss-come-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-come-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #ffe1d6, #f58a70);
+}
+
+.ss-come-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #dff0ff, #6fc7e8);
+}
+
+@keyframes ss-come-fox-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(calc(-6 * var(--k))) rotate(1.5deg);
+  }
+}
+
+@keyframes ss-come-fox-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-come-chime-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow:
+      0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(90, 56, 22, 0.22),
+      0 0 0 0 rgba(255, 242, 160, 0.7);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow:
+      0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(90, 56, 22, 0.22),
+      0 0 0 calc(10 * var(--k)) rgba(255, 242, 160, 0);
+  }
+}
+
+@keyframes ss-come-chime-lit {
+  0% {
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-come-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-come-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-come-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-come-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：暖橙色皮肤 */
+
+.ss-come-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(74, 44, 18, 0.25));
+}
+
+.ss-come-learn .ss-learn-tile {
+  border-color: #ffe9c9;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffd9a6 0%, #f2924a 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #c96a28,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(90, 48, 18, 0.26);
+  color: #5a2f10;
+}
+
+.ss-come-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #c96a28,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(74, 36, 14, 0.34);
+}
+
+.ss-come-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff3d9;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 226, 170, 0.62),
+    0 calc(5 * var(--k)) 0 #c96a28;
+}
+
+.ss-come-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff3d9;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 226, 170, 0.68),
+    0 calc(5 * var(--k)) 0 #c96a28,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(90, 48, 18, 0.26);
+}
+
+.ss-come-learn .ss-learn-slot {
+  border-color: rgba(196, 126, 58, 0.62);
+  background: rgba(255, 246, 235, 0.58);
+}
+
+.ss-come-learn .ss-learn-slot-char {
+  color: rgba(140, 84, 32, 0.32);
+}
+
+.ss-come-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #e8944a;
+  background: #fff3e4;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(190, 118, 48, 0.22);
+}
+
+.ss-come-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #7a4218;
+}
+
+/* ---------------------------------------------------------------- 练：迎客主题题面 */
+
+.ss-come-practice .ss-come-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(214, 126, 52, 0.55));
+}
+
+.ss-come-practice .ss-option-btn[data-state='idle'] {
+  border-color: #ecc9a4;
+  background: linear-gradient(180deg, #fffdf8 0%, #fdeee0 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(196, 126, 58, 0.14),
+    0 calc(5 * var(--k)) 0 #e3b98c;
+  color: #5a3415;
+}
+
+.ss-come-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #e8a76a;
+}
+
+/* 听音找字：小风铃 + 一圈圈声波 */
+.ss-come-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-come-listen-chime {
+  display: block;
+  width: calc(120 * var(--k));
+  height: auto;
+  animation: ss-come-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-come-listen-chime svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(90, 56, 22, 0.26));
+}
+
+.ss-come-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-come-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(232, 115, 63, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-come-ripple 1.8s ease-out infinite;
+}
+
+.ss-come-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-come-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-come-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：招手的小客人 */
+.ss-come-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-come-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-come-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-come-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(90, 56, 22, 0.24));
+}
+
+.ss-come-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(170, 104, 44, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 249, 241, 0.92);
+  color: #b0682c;
+}
+
+.ss-come-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：横 + 竖 + 撇捺 = ？ */
+.ss-come-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-come-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-come-shape-glyph {
+  position: relative;
+  display: block;
+  width: calc(84 * var(--k));
+  height: calc(92 * var(--k));
+}
+
+.ss-come-shape-glyph i {
+  position: absolute;
+  display: block;
+  border-radius: calc(6 * var(--k));
+  background: linear-gradient(180deg, #ffab6e 0%, #e8733f 100%);
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(4 * var(--k)) rgba(122, 58, 18, 0.22));
+}
+
+.ss-come-shape-top {
+  top: 0;
+  left: 50%;
+  width: calc(56 * var(--k));
+  height: calc(12 * var(--k));
+  transform: translateX(-50%);
+}
+
+.ss-come-shape-mid {
+  top: calc(10 * var(--k));
+  left: 50%;
+  width: calc(12 * var(--k));
+  height: calc(60 * var(--k));
+  transform: translateX(-50%);
+}
+
+.ss-come-shape-leg {
+  bottom: 0;
+  width: calc(12 * var(--k));
+  height: calc(42 * var(--k));
+}
+
+.ss-come-shape-leg-left {
+  left: calc(16 * var(--k));
+  transform: rotate(26deg);
+  transform-origin: top center;
+}
+
+.ss-come-shape-leg-right {
+  right: calc(16 * var(--k));
+  transform: rotate(-26deg);
+  transform-origin: top center;
+}
+
+.ss-come-shape-op {
+  color: #c99a76;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-come-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #e8a76a;
+  border-radius: calc(14 * var(--k));
+  background: #fff5ea;
+  color: #d2692a;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-come-shape .ss-come-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
