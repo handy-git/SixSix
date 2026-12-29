@@ -1,0 +1,370 @@
+/* 「几」字包专属样式：全部以 .ss-several-* 开头；公共结构类（.ss-play-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+/* ---------------------------------------------------------------- 玩：数小果子 */
+
+.ss-several-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-several-play-fruit {
+  position: absolute;
+  z-index: 4;
+  width: clamp(84px, calc(104 * var(--k)), 104px);
+  height: clamp(84px, calc(104 * var(--k)), 104px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease;
+}
+
+.ss-several-play-fruit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(60, 40, 20, 0.28));
+  animation: ss-several-fruit-bob 2.8s ease-in-out infinite;
+  animation-delay: var(--fruit-delay, 0s);
+}
+
+.ss-several-play-fruit:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-several-play-fruit[data-counted='true'] {
+  pointer-events: none;
+}
+
+.ss-several-play-fruit[data-counted='true'] svg {
+  animation: ss-several-fruit-bounce 1.4s var(--ss-ease-pop) infinite;
+}
+
+.ss-several-play-fruit-ring {
+  position: absolute;
+  inset: -9%;
+  border: calc(6 * var(--k)) solid #ffe45c;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 168, 0.5) 0%, rgba(255, 225, 77, 0.22) 55%, rgba(255, 225, 77, 0) 74%);
+  box-shadow:
+    0 0 calc(14 * var(--k)) calc(3 * var(--k)) rgba(255, 228, 92, 0.85),
+    inset 0 0 calc(12 * var(--k)) rgba(255, 240, 150, 0.8);
+  pointer-events: none;
+  animation: ss-several-ring-pulse 1.6s ease-in-out infinite;
+}
+
+.ss-several-play-fruit-badge {
+  position: absolute;
+  left: 50%;
+  top: -16%;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  width: clamp(34px, calc(46 * var(--k)), 46px);
+  height: clamp(34px, calc(46 * var(--k)), 46px);
+  border: calc(3 * var(--k)) solid #fff1b8;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffd95e, #f2a52b);
+  color: #6d3d0d;
+  font-family: var(--font-kai);
+  font-size: clamp(20px, calc(28 * var(--k)), 28px);
+  font-weight: 700;
+  line-height: 1;
+  transform: translateX(-50%);
+  animation: ss-several-badge-pop 360ms var(--ss-ease-pop) both;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(120, 70, 10, 0.35));
+}
+
+.ss-several-play-counter-icon {
+  border-color: #ffe3c4;
+  background: radial-gradient(circle at 40% 30%, #ffe66a, #ffb81f);
+}
+
+.ss-several-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(255, 204, 74, 0.98), rgba(226, 146, 26, 0.98));
+  animation: ss-several-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-several-play-counter-num {
+  display: inline-block;
+  animation: ss-several-counter-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-several-play-burst {
+  position: fixed;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-several-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-several-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #fff1b8;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd95e, #f2a52b);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 92, 16, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 226, 94, 0.65);
+  color: #6d3d0d;
+  font-family: var(--font-title);
+  font-size: calc(46 * var(--k));
+  letter-spacing: 3px;
+  animation: ss-several-celebrate-pop 2.2s var(--ss-ease-pop) both;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(255, 255, 255, 0.55);
+}
+
+.ss-several-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-several-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff3a0, #8ed14e);
+  opacity: 0;
+  animation: ss-several-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+/* ---------------------------------------------------------------- 认：果盘插画皮肤 */
+
+.ss-several-learn-art {
+  width: calc(84 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(80, 40, 20, 0.25));
+}
+
+/* ---------------------------------------------------------------- 练：果子题面 */
+
+.ss-several-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(230, 150, 60, 0.55));
+}
+
+.ss-several-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-several-listen-bowl {
+  display: block;
+  width: calc(100 * var(--k));
+  height: auto;
+  animation: ss-several-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-several-listen-bowl svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(120, 70, 30, 0.25));
+}
+
+.ss-several-listen-rings {
+  position: relative;
+  width: calc(108 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-10 * var(--k));
+}
+
+.ss-several-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(230, 150, 60, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-several-ripple 1.8s ease-out infinite;
+}
+
+.ss-several-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+.ss-several-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(132 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-several-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-several-pic-bowl {
+  display: block;
+  width: calc(116 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(120, 70, 30, 0.25));
+}
+
+.ss-several-pic-bowl svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------- 动效 */
+
+@keyframes ss-several-fruit-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(calc(-7 * var(--k))) rotate(1.2deg);
+  }
+}
+
+@keyframes ss-several-fruit-bounce {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  40% {
+    transform: translate(-50%, -50%) translateY(calc(-12 * var(--k)));
+  }
+}
+
+@keyframes ss-several-ring-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes ss-several-badge-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-several-counter-bump {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ss-several-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-several-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) translateY(calc(20 * var(--k)));
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.06) translateY(0);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ss-several-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+@keyframes ss-several-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-several-ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
