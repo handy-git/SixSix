@@ -1,5 +1,27 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mergeCloudProgress, progressStore, toCloudProgressItems, type LessonProgress } from './progressStore'
+
+function createStorage(initial: Record<string, string> = {}): Storage {
+  const values = new Map(Object.entries(initial))
+  return {
+    get length() {
+      return values.size
+    },
+    clear: () => values.clear(),
+    getItem: (key) => values.get(key) ?? null,
+    key: (index) => [...values.keys()][index] ?? null,
+    removeItem: (key) => values.delete(key),
+    setItem: (key, value) => values.set(key, value),
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('localStorage', createStorage())
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('progressStore cloud helpers', () => {
   it('toCloudProgressItems 只导出 1–3 星记录', () => {
@@ -40,5 +62,20 @@ describe('progressStore cloud helpers', () => {
     const local = { apple: { stars: 1, learnedAt: 1 } }
     expect(mergeCloudProgress(local, { nope: true })).toEqual(local)
     expect(progressStore.all()).toEqual({})
+  })
+
+  it('all 过滤非法星星数、时间戳和课时记录', () => {
+    localStorage.setItem('sixsix.progress.v1', JSON.stringify({
+      apple: { stars: 2, learnedAt: 123 },
+      zero: { stars: 0, learnedAt: 123 },
+      tooMany: { stars: 4, learnedAt: 123 },
+      badTime: { stars: 3, learnedAt: -1 },
+      badText: { stars: '2', learnedAt: 123 },
+      nullItem: null,
+    }))
+
+    expect(progressStore.all()).toEqual({
+      apple: { stars: 2, learnedAt: 123 },
+    })
   })
 })

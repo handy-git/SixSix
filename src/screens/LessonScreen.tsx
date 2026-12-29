@@ -50,7 +50,16 @@ export function LessonScreen() {
           </span>
         </>
       }
-      overlay={<ExitModal open={confirmExit} onCancel={() => setConfirmExit(false)} onConfirm={openMap} />}
+      overlay={
+        <ExitModal
+          open={confirmExit}
+          onCancel={() => setConfirmExit(false)}
+          onConfirm={() => {
+            driver.dispose()
+            openMap()
+          }}
+        />
+      }
     >
       {Scene && <Scene stage={stage} lesson={lesson} driver={driver} />}
     </StageShell>

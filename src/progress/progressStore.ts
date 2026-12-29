@@ -15,7 +15,20 @@ function read(): Record<string, LessonProgress> {
     const raw = localStorage.getItem(KEY)
     if (!raw) return {}
     const parsed: unknown = JSON.parse(raw)
-    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, LessonProgress>) : {}
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+
+    const valid: Record<string, LessonProgress> = {}
+    for (const [lessonId, item] of Object.entries(parsed)) {
+      if (!lessonId || !item || typeof item !== 'object') continue
+      const record = item as { stars?: unknown; learnedAt?: unknown }
+      if (!Number.isInteger(record.stars) || (record.stars as number) < 1 || (record.stars as number) > 3) continue
+      if (!Number.isFinite(record.learnedAt) || (record.learnedAt as number) < 0) continue
+      valid[lessonId] = {
+        stars: record.stars as number,
+        learnedAt: record.learnedAt as number,
+      }
+    }
+    return valid
   } catch {
     return {}
   }

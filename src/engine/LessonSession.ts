@@ -70,6 +70,7 @@ export class LessonSession {
 
   /** 每帧调用：驱动当前环节的计时，并在自动推进的环节到点后切到下一环节 */
   update(now: number): StageEffect[] {
+    if (this.snapshot.finished) return []
     const { stage } = this.snapshot
     const effects = stage.update(now)
     const delay = stage.autoAdvanceDelayMs()
@@ -100,6 +101,7 @@ export class LessonSession {
   }
 
   dispatch(action: StageAction, now: number): StageEffect[] {
+    if (this.snapshot.finished) return []
     switch (action.type) {
       case 'next':
         return this.snapshot.stage.isDone() ? this.leaveCurrent(now) : []

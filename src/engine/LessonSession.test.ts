@@ -334,6 +334,9 @@ describe('LessonSession', () => {
     session.dispatch({ type: 'next' }, speakAt + 10)
     expect(session.getSnapshot().finished).toBe(true)
     expect(finished).toEqual([2])
+    expect(session.dispatch({ type: 'next' }, speakAt + 11)).toEqual([])
+    expect(session.update(speakAt + 12)).toEqual([])
+    expect(finished).toEqual([2])
   })
 
   it('说环节：点击字/词/句可以直接切换当前要读的内容', () => {

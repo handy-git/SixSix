@@ -70,6 +70,7 @@ narrator.setEnabled(initialSound)
 
 /** 每次重置/切换账号递增，防止旧的异步同步结果覆盖新状态 */
 let progressEpoch = 0
+let syncRequestEpoch = 0
 
 function isTransportError(error: unknown): boolean {
   return error instanceof cloud.CloudError && (error.kind === 'network' || error.kind === 'invalid-response')
@@ -158,21 +159,23 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   syncCloud: async () => {
     const epoch = progressEpoch
+    const syncEpoch = ++syncRequestEpoch
     if (!cloud.readCloudSession()) {
+      if (syncEpoch !== syncRequestEpoch) return
       set({ cloudStatus: 'idle', cloudUsername: null })
       return
     }
     set({ cloudStatus: 'connecting' })
     try {
       const progress = await cloud.syncCloudProgress()
-      if (epoch !== progressEpoch) return
+      if (epoch !== progressEpoch || syncEpoch !== syncRequestEpoch) return
       set({
         progress,
         cloudStatus: 'ready',
         cloudUsername: cloud.readCloudSession()?.username ?? null,
       })
     } catch {
-      if (epoch !== progressEpoch) return
+      if (epoch !== progressEpoch || syncEpoch !== syncRequestEpoch) return
       const session = cloud.readCloudSession()
       set({ cloudStatus: 'offline', cloudUsername: session?.username ?? null })
     }
