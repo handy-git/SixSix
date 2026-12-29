@@ -1,0 +1,54 @@
+import { useId } from 'react'
+import { Bush, Cloud, Flower, GrassTuft, PineTree, Rock, RoundTree, RoundTreeDefs, SceneDefs } from '@/art/backgrounds'
+
+function useUid(prefix: string): (name: string) => string {
+  const uid = useId().replace(/:/g, '')
+  return (name: string) => `ss-${prefix}-${name}-${uid}`
+}
+
+/** 玩环节背景：晴朗的清晨天空，白云轻轻飘，远处树林一层一层 */
+export function PlayBackdrop() {
+  const id = useUid('fly-play')
+  return (
+    <svg className="ss-backdrop" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
+      <SceneDefs id={id} />
+      <RoundTreeDefs />
+      <defs>
+        <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#bfe6ff" />
+          <stop offset="55%" stopColor="#e3f4ff" />
+          <stop offset="100%" stopColor="#fdf3d8" />
+        </linearGradient>
+        <linearGradient id={id('hillFar')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#bcd9b0" />
+          <stop offset="100%" stopColor="#8fbf86" />
+        </linearGradient>
+        <linearGradient id={id('hillNear')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#7cc94f" />
+          <stop offset="100%" stopColor="#4ea239" />
+        </linearGradient>
+      </defs>
+      <rect width="1280" height="720" fill={`url(#${id('sky')})`} />
+      <Cloud x={150} y={96} s={0.9} opacity={0.85} fill="#ffffff" />
+      <Cloud x={620} y={64} s={0.7} opacity={0.7} fill="#ffffff" />
+      <Cloud x={980} y={120} s={0.8} opacity={0.8} fill="#ffffff" />
+      <g filter={`url(#${id('soft')})`}>
+        <path d="M0 360 C 160 300, 320 326, 480 356 C 640 296, 820 316, 980 354 C 1110 310, 1210 312, 1280 330 L 1280 470 L 0 470 Z" fill={`url(#${id('hillFar')})`} opacity="0.9" />
+        <path d="M0 400 C 220 356, 420 374, 620 400 C 830 364, 1050 370, 1280 392 L 1280 480 L 0 480 Z" fill="#9ed08e" opacity="0.72" />
+      </g>
+      <path d="M-80 720 C 120 600, 260 520, 420 500 C 560 482, 680 520, 800 500 C 960 474, 1120 560, 1360 720 Z" fill={`url(#${id('hillNear')})`} />
+      <PineTree x={104} y={690} s={1.2} />
+      <RoundTree x={1180} y={700} s={1.04} tone="warm" />
+      <PineTree x={1240} y={712} s={0.9} />
+      <Bush x={210} y={712} s={1} tone="dark" />
+      <Bush x={1110} y={710} s={1.02} tone="light" />
+      <Rock x={1216} y={714} s={0.8} />
+      <Flower x={268} y={706} s={1} color="#fff6b0" />
+      <Flower x={306} y={718} s={0.85} color="#ffd6e2" core="#ff9a3d" />
+      <Flower x={1052} y={710} s={0.95} color="#fff" />
+      <GrassTuft x={166} y={716} s={1.1} />
+      <GrassTuft x={880} y={716} s={0.95} />
+      <GrassTuft x={1160} y={716} s={1.1} />
+    </svg>
+  )
+}
