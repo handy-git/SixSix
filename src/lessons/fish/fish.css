@@ -1,0 +1,545 @@
+/* 鱼字包专属样式：全部以 .ss-fish-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-fish-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：池塘喂小鱼 */
+
+.ss-fish-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-fish-play-counter-icon {
+  border-color: #fff3c0;
+  background: radial-gradient(circle at 40% 30%, #ffe9a8, #f2b93b);
+}
+
+.ss-fish-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(84, 186, 238, 0.98), rgba(32, 124, 188, 0.98));
+  animation: ss-fish-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-fish-play-counter-num {
+  display: inline-block;
+  animation: ss-fish-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-fish-play-fish {
+  position: absolute;
+  bottom: 10%;
+  left: 12%;
+  z-index: 3;
+  width: calc(250 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(10, 50, 80, 0.28));
+}
+
+.ss-fish-play-fish svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-fish-play[data-complete='true'] .ss-fish-play-fish {
+  transform-origin: 50% 100%;
+  animation: ss-fish-cheer 900ms ease-in-out 2;
+}
+
+.ss-fish-play-pellet {
+  position: absolute;
+  z-index: 5;
+  width: calc(78 * var(--k));
+  height: calc(78 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 160ms ease,
+    opacity 180ms ease;
+  animation: ss-fish-pellet-in 420ms var(--ss-ease-pop) both;
+}
+
+.ss-fish-play-pellet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(5 * var(--k)) rgba(20, 60, 90, 0.3));
+  animation: ss-fish-pellet-bob 2.6s ease-in-out infinite;
+  animation-delay: var(--pellet-delay, 0s);
+}
+
+.ss-fish-play-pellet:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-fish-play-pellet[data-collected='true'] {
+  pointer-events: none;
+  animation: ss-fish-pellet-gone 320ms ease-in forwards;
+}
+
+.ss-fish-play-burst {
+  position: fixed;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-fish-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-fish-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #e6f9ff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #7fd6ff, #2f9ee6);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(16, 84, 136, 0.45),
+    0 0 calc(34 * var(--k)) rgba(120, 214, 255, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(12, 70, 120, 0.45);
+  animation: ss-fish-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-fish-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-fish-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #dff7ff, #4fc1f3);
+  opacity: 0;
+  animation: ss-fish-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+@keyframes ss-fish-pellet-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-fish-pellet-gone {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(20deg);
+  }
+}
+
+@keyframes ss-fish-pellet-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k))) rotate(2deg);
+  }
+}
+
+@keyframes ss-fish-cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(calc(-12 * var(--k))) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes ss-fish-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-fish-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-fish-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-fish-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：蓝色水底皮肤 */
+
+.ss-fish-learn-fish {
+  width: calc(84 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(10, 60, 100, 0.25));
+}
+
+.ss-fish-learn .ss-learn-tile {
+  border-color: #e8fbff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #a9e8ff 0%, #4fb8ef 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #1f7cb5,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(12, 60, 96, 0.26);
+  color: #0b3f63;
+}
+
+.ss-fish-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #1f7cb5,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(8, 46, 76, 0.34);
+}
+
+.ss-fish-learn .ss-learn-tile[data-over='true'] {
+  border-color: #d6f8ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(160, 236, 255, 0.6),
+    0 calc(5 * var(--k)) 0 #1f7cb5;
+}
+
+.ss-fish-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #d6f8ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(160, 236, 255, 0.65),
+    0 calc(5 * var(--k)) 0 #1f7cb5,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(12, 60, 96, 0.26);
+}
+
+.ss-fish-learn .ss-learn-slot {
+  border-color: rgba(86, 158, 196, 0.62);
+  background: rgba(235, 250, 255, 0.55);
+}
+
+.ss-fish-learn .ss-learn-slot-char {
+  color: rgba(42, 110, 148, 0.32);
+}
+
+.ss-fish-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #3ea6e0;
+  background: #e8f9ff;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(40, 140, 200, 0.22);
+}
+
+.ss-fish-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #10405e;
+}
+
+/* ---------------------------------------------------------------- 练：鱼主题题面 */
+
+.ss-fish-practice .ss-fish-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(40, 150, 220, 0.55));
+}
+
+.ss-fish-practice .ss-option-btn[data-state='idle'] {
+  border-color: #bfdbe8;
+  background: linear-gradient(180deg, #fdffff 0%, #e8f6fc 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(50, 130, 170, 0.14),
+    0 calc(5 * var(--k)) 0 #b4d1de;
+  color: #123f58;
+}
+
+.ss-fish-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #8dc6e0;
+}
+
+/* 听吐泡泡声：小鱼插图 + 上浮泡泡 */
+.ss-fish-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-fish-listen-fish {
+  display: block;
+  width: calc(110 * var(--k));
+  height: auto;
+  animation: ss-fish-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-fish-listen-fish svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(20, 80, 120, 0.25));
+}
+
+@keyframes ss-fish-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+.ss-fish-listen-bubbles {
+  position: relative;
+  width: calc(108 * var(--k));
+  height: calc(30 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-fish-listen-bubbles i {
+  position: absolute;
+  bottom: 0;
+  border: 3px solid rgba(60, 170, 225, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-fish-bubble-rise 1.8s ease-out infinite;
+}
+
+.ss-fish-listen-bubbles i:nth-child(1) {
+  left: 30%;
+  width: calc(20 * var(--k));
+  height: calc(20 * var(--k));
+}
+
+.ss-fish-listen-bubbles i:nth-child(2) {
+  right: 26%;
+  width: calc(14 * var(--k));
+  height: calc(14 * var(--k));
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-fish-bubble-rise {
+  0% {
+    opacity: 0.9;
+    transform: translateY(calc(10 * var(--k))) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-24 * var(--k))) scale(1.15);
+  }
+}
+
+/* 看图：池塘里的小鱼 */
+.ss-fish-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(150 * var(--k));
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-fish-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-fish-pic-fish {
+  display: block;
+  width: calc(130 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(20, 80, 120, 0.25));
+}
+
+.ss-fish-pic-fish svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-fish-pic-sparkle {
+  position: absolute;
+  top: calc(-4 * var(--k));
+  right: calc(-8 * var(--k));
+  width: calc(36 * var(--k));
+  height: auto;
+}
+
+.ss-fish-pic-sparkle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-fish-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(90, 150, 180, 0.36);
+  border-radius: 50%;
+  background: rgba(244, 252, 255, 0.9);
+  color: #2b7ea8;
+}
+
+.ss-fish-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：刀字头 + 田 + 一 = ？ */
+.ss-fish-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-fish-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-fish-shape-op {
+  color: #8aa8b8;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-fish-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #bfe3f2;
+  border-radius: calc(14 * var(--k));
+  background: #f0fbff;
+  line-height: 1;
+}
+
+.ss-fish-shape-part[data-key='true'] {
+  border-color: #66c0e8;
+  background: #e2f6ff;
+}
+
+.ss-fish-shape-part b {
+  color: #155a82;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-fish-shape-part i {
+  color: #5a8299;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-fish-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #7cc4e4;
+  border-radius: calc(14 * var(--k));
+  background: #f4fcff;
+  color: #1b7fb8;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-fish-shape .ss-fish-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
