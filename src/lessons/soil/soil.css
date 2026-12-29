@@ -1,0 +1,553 @@
+/* 土字包专属样式：全部以 .ss-soil-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-soil-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：给种子盖泥土 */
+
+.ss-soil-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-soil-play-counter-icon {
+  border-color: #ffe9d6;
+  background: radial-gradient(circle at 40% 30%, #f2c18a, #a86a35);
+}
+
+.ss-soil-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(176, 112, 54, 0.98), rgba(110, 63, 28, 0.98));
+  animation: ss-soil-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-soil-play-counter-num {
+  display: inline-block;
+  animation: ss-soil-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-soil-play-step {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, calc(96 * var(--k)), 96px);
+  height: clamp(72px, calc(96 * var(--k)), 96px);
+  padding: 0;
+  border: calc(4 * var(--k)) dashed rgba(255, 244, 224, 0.78);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.4), rgba(176, 112, 54, 0.18));
+  box-shadow:
+    0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(58, 34, 14, 0.22),
+    inset 0 0 calc(16 * var(--k)) rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease,
+    background 220ms ease;
+}
+
+.ss-soil-play-step:disabled {
+  cursor: default;
+}
+
+.ss-soil-play-step svg {
+  display: block;
+  width: 82%;
+  height: auto;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(3 * var(--k)) rgba(66, 38, 14, 0.28));
+}
+
+.ss-soil-play-step[data-next='true'] {
+  border-color: #fff1c2;
+  color: #fff5b8;
+  animation: ss-soil-step-pulse 1.4s ease-in-out infinite;
+}
+
+.ss-soil-play-step[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-soil-play-step[data-lit='true'] {
+  border-style: solid;
+  border-color: #ffe6ec;
+  background: radial-gradient(circle at 38% 30%, #fff3f6, #ffd6e2 58%, #f59ab0);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 rgba(150, 66, 92, 0.34),
+    0 0 calc(24 * var(--k)) rgba(255, 214, 226, 0.78);
+  animation: ss-soil-step-lit 360ms var(--ss-ease-pop) both;
+}
+
+.ss-soil-play-hint {
+  position: absolute;
+  z-index: 7;
+  width: clamp(34px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  transform: translate(-58%, -112%);
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(26, 40, 20, 0.3));
+}
+
+.ss-soil-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-soil-play-spark {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-soil-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-soil-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffeef3;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f7a8bd, #d9648a);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(120, 42, 70, 0.48),
+    0 0 calc(34 * var(--k)) rgba(247, 168, 189, 0.7);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(110, 36, 58, 0.45);
+  animation: ss-soil-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-soil-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-soil-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff4a8, #f6c63b);
+  opacity: 0;
+  animation: ss-soil-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-soil-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #ffd6e2, #f59ab0);
+}
+
+.ss-soil-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #e4ffd0, #8fd46e);
+}
+
+@keyframes ss-soil-step-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow:
+      0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(58, 34, 14, 0.22),
+      0 0 0 0 rgba(255, 242, 160, 0.7);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow:
+      0 calc(5 * var(--k)) calc(12 * var(--k)) rgba(58, 34, 14, 0.22),
+      0 0 0 calc(10 * var(--k)) rgba(255, 242, 160, 0);
+  }
+}
+
+@keyframes ss-soil-step-lit {
+  0% {
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ss-soil-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-soil-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-soil-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-soil-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：泥土暖色皮肤 */
+
+.ss-soil-learn-art {
+  width: calc(88 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(58, 34, 14, 0.25));
+}
+
+.ss-soil-learn .ss-learn-tile {
+  border-color: #ffe9d6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #e9b87e 0%, #b57a3e 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #8a5527,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(58, 34, 14, 0.26);
+  color: #4a2a10;
+}
+
+.ss-soil-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #8a5527,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(46, 26, 10, 0.34);
+}
+
+.ss-soil-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fff3df;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 231, 190, 0.62),
+    0 calc(5 * var(--k)) 0 #8a5527;
+}
+
+.ss-soil-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fff3df;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 231, 190, 0.68),
+    0 calc(5 * var(--k)) 0 #8a5527,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(58, 34, 14, 0.26);
+}
+
+.ss-soil-learn .ss-learn-slot {
+  border-color: rgba(160, 106, 54, 0.62);
+  background: rgba(255, 244, 228, 0.58);
+}
+
+.ss-soil-learn .ss-learn-slot-char {
+  color: rgba(110, 63, 28, 0.32);
+}
+
+.ss-soil-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #b57a3e;
+  background: #fbeedd;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(138, 85, 39, 0.22);
+}
+
+.ss-soil-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #5a3414;
+}
+
+/* ---------------------------------------------------------------- 练：泥土主题题面 */
+
+.ss-soil-practice .ss-soil-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(150, 96, 46, 0.55));
+}
+
+.ss-soil-practice .ss-option-btn[data-state='idle'] {
+  border-color: #ddc4a4;
+  background: linear-gradient(180deg, #fffaf2 0%, #f4e6d2 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(138, 85, 39, 0.14),
+    0 calc(5 * var(--k)) 0 #cba97e;
+  color: #4a2a10;
+}
+
+.ss-soil-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #b98a54;
+}
+
+/* 听音找字：土堆插画 + 一圈圈声波 */
+.ss-soil-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-soil-listen-mound {
+  display: block;
+  width: calc(140 * var(--k));
+  height: auto;
+  animation: ss-soil-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-soil-listen-mound svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(66, 38, 14, 0.26));
+}
+
+.ss-soil-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-soil-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(160, 106, 54, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-soil-ripple 1.8s ease-out infinite;
+}
+
+.ss-soil-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+@keyframes ss-soil-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-soil-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* 看图找字：一垄软软的泥土 */
+.ss-soil-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-soil-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-soil-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-soil-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(66, 38, 14, 0.24));
+}
+
+.ss-soil-pic-bed {
+  position: absolute;
+  bottom: calc(10 * var(--k));
+  left: 50%;
+  width: 72%;
+  height: calc(20 * var(--k));
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9a6130, #6e3f1c);
+  opacity: 0.9;
+}
+
+.ss-soil-pic-bed i {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #563013;
+  opacity: 0.35;
+}
+
+.ss-soil-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(138, 85, 39, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 249, 240, 0.92);
+  color: #8a5527;
+}
+
+.ss-soil-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：上横短、下横长、一竖站中间 */
+.ss-soil-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-soil-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-soil-shape-glyph {
+  position: relative;
+  display: block;
+  width: calc(92 * var(--k));
+  height: calc(86 * var(--k));
+}
+
+.ss-soil-shape-glyph i {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c98a4b 0%, #8a5527 100%);
+  filter: drop-shadow(0 calc(4 * var(--k)) calc(4 * var(--k)) rgba(66, 38, 14, 0.22));
+}
+
+.ss-soil-shape-top {
+  top: 4%;
+  left: 22%;
+  width: 56%;
+  height: calc(12 * var(--k));
+}
+
+.ss-soil-shape-stem {
+  top: 16%;
+  left: 45%;
+  width: calc(12 * var(--k));
+  height: 72%;
+}
+
+.ss-soil-shape-bottom {
+  bottom: 2%;
+  left: 6%;
+  width: 88%;
+  height: calc(13 * var(--k));
+}
+
+.ss-soil-shape-op {
+  color: #a98a6a;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-soil-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #b98a54;
+  border-radius: calc(14 * var(--k));
+  background: #fbeedd;
+  color: #8a5527;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-soil-shape .ss-soil-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
