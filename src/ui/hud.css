@@ -653,7 +653,7 @@
 .ss-map-fox {
   position: absolute;
   bottom: -2.5%;
-  left: 1%;
+  left: max(3%, calc(var(--ss-safe-left) + 8px));
   z-index: 4;
   height: calc(400 * var(--k));
   width: auto;
@@ -664,7 +664,7 @@
 
 .ss-map-bubble {
   top: 17%;
-  left: 2.2%;
+  left: max(4.5%, calc(var(--ss-safe-left) + 16px));
   width: calc(304 * var(--k));
   padding: calc(16 * var(--k)) calc(22 * var(--k));
 }
@@ -3703,5 +3703,12 @@
 @media (max-width: 900px) {
   .ss-play-banner {
     left: 61%;
+  }
+}
+
+/* 小横屏刘海/微信 WebView 安全区兜底：保证地图气泡不贴左侧 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ss-map-bubble {
+    left: max(5%, calc(var(--ss-safe-left) + 18px));
   }
 }
