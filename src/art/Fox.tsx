@@ -8,7 +8,7 @@ interface FoxProps {
   style?: CSSProperties
 }
 
-/** 绿围巾小狐狸向导：四种正面姿势（挥手 / 开心 / 指路 / 欢呼）和一种侧身看苹果树的姿势 */
+/** 绿围巾小狐狸向导：四种正面姿势（挥手 / 开心 / 指路 / 欢呼）和一种侧身看果树的姿势 */
 export function Fox({ pose = 'wave', className, style }: FoxProps) {
   if (pose === 'look') return <FoxLook className={className} style={style} />
   return <FoxFront pose={pose} className={className} style={style} />
@@ -264,7 +264,7 @@ function FoxFront({ pose, className, style }: { pose: Exclude<FoxPose, 'look'>; 
   )
 }
 
-/** 侧身望着苹果树的姿势（玩环节） */
+/** 侧身望着果树的姿势（玩环节） */
 function FoxLook({ className, style }: { className?: string; style?: CSSProperties }) {
   const { id } = useFoxDefs()
   const cream = `url(#${id('cream')})`

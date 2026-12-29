@@ -31,7 +31,7 @@ export interface SpeakLevel {
   line: string
   /** 进入这一级时朗读的引导语 */
   speech: string
-  /** 语音识别额外认可的近音说法，例如单字「苹」也接受「平」 */
+  /** 语音识别额外认可的近音说法 */
   accept?: string[]
 }
 
@@ -44,7 +44,7 @@ export interface ShapePart {
 }
 
 export interface LearnShape {
-  /** 字形口诀，例如「草字头 + 平 = 苹」 */
+  /** 字形口诀：由若干字形部件拼成目标字 */
   tip: string
   parts: ShapePart[]
 }

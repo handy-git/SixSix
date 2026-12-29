@@ -1,4 +1,3 @@
-import { LESSON_ORDER } from './order'
 import type { LessonPackage } from './types'
 
 type LessonModule = { default: LessonPackage }
@@ -12,6 +11,10 @@ function idFromPath(path: string): string {
 
 function compareIds(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
+}
+
+function orderRank(lesson: LessonPackage): number {
+  return lesson.order ?? Number.MAX_SAFE_INTEGER
 }
 
 export function listLessonIds(): string[] {
@@ -31,17 +34,17 @@ export async function loadLesson(id: string): Promise<LessonPackage> {
   const lesson = module.default
   if (!lesson) throw new Error(`字包 ${id} 需要默认导出 LessonPackage`)
   if (lesson.content.id !== id) throw new Error(`字包目录 ${id} 与 content.id ${lesson.content.id} 不一致`)
+  if (lesson.order !== undefined && !Number.isFinite(lesson.order)) {
+    throw new Error(`字包 ${id} 的 order 必须是数字`)
+  }
   return lesson
 }
 
-const orderRank = new Map(LESSON_ORDER.map((id, index) => [id, index]))
-
 export async function loadAllLessons(): Promise<LessonPackage[]> {
   const lessons = await Promise.all(listLessonIds().map(loadLesson))
-  // 统一按 src/lessons/order.ts 的顺序排；没登记的排最后，按 id 字母序
+  // 字包自带 order；没写的排最后，再按 id 字母序，公共层不维护字包清单
   return lessons.sort(
     (a, b) =>
-      (orderRank.get(a.content.id) ?? Number.MAX_SAFE_INTEGER) -
-        (orderRank.get(b.content.id) ?? Number.MAX_SAFE_INTEGER) || compareIds(a.content.id, b.content.id),
+      orderRank(a) - orderRank(b) || compareIds(a.content.id, b.content.id),
   )
 }

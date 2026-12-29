@@ -295,7 +295,7 @@ export function HomeBackdrop() {
       <path d="M0 470 C 220 432, 420 450, 640 468 C 860 438, 1080 452, 1280 462 L 1280 720 L 0 720 Z" fill="#6fc441" opacity="0.55" />
       {/* 小溪 */}
       <path d="M 836 470 C 920 486, 1010 520, 1080 566 C 1140 606, 1210 650, 1290 676 L 1290 720 L 1020 720 C 1010 668, 960 620, 896 574 C 858 544, 828 506, 812 482 Z" fill={`url(#${id('water')})`} />
-      <g className="ss-water-shimmer">
+      <g className="ss-stream-shimmer">
         <path d="M 856 492 C 926 510, 1000 544, 1060 588 C 1108 624, 1168 658, 1240 690" stroke="#e9fbff" strokeWidth="7" strokeLinecap="round" fill="none" opacity="0.6" />
         <path d="M 900 566 C 940 584, 980 610, 1012 640" stroke="#e9fbff" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.5" />
         <path d="M 1110 640 C 1150 660, 1190 680, 1230 700" stroke="#d3f5ff" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.5" />

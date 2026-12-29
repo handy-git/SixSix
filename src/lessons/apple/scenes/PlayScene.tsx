@@ -66,7 +66,7 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
   }
 
   return (
-    <div className="ss-play-scene" data-complete={done ? 'true' : 'false'}>
+    <div className="ss-apple-play-scene" data-complete={done ? 'true' : 'false'}>
       <div className="ss-wood-banner ss-play-banner">
         <span>{lesson.content.play.line}</span>
         <button
@@ -81,7 +81,7 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
           <ReplaySpeakerIcon size={22} />
         </button>
       </div>
-      <div className="ss-play-counter" aria-live="polite" data-done={done ? 'true' : 'false'} ref={counterRef}>
+      <div className="ss-play-counter ss-apple-play-counter" aria-live="polite" data-done={done ? 'true' : 'false'} ref={counterRef}>
         <span className="ss-play-counter-icon">
           <Apple detailed={false} />
         </span>
@@ -89,7 +89,7 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
           <strong>{lesson.content.char}</strong>
           <small>{lesson.content.pinyin}</small>
         </span>
-        <strong key={steps} className="ss-play-counter-num">
+        <strong key={steps} className="ss-play-counter-num ss-apple-play-counter-num">
           {Math.min(steps, goal)}/{goal}
         </strong>
       </div>
@@ -100,7 +100,7 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
           <button
             key={i}
             type="button"
-            className="ss-play-apple"
+            className="ss-apple-play-apple"
             data-big={apple.big ? 'true' : 'false'}
             data-collected={isCollected ? 'true' : 'false'}
             data-next={nextIndex === i ? 'true' : 'false'}
@@ -108,21 +108,21 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label={`第 ${i + 1} 个苹果`}
             onClick={(e) => pick(i, e)}
           >
-            {nextIndex === i && <span className="ss-play-apple-ring" aria-hidden />}
+            {nextIndex === i && <span className="ss-apple-play-apple-ring" aria-hidden />}
             <Apple />
           </button>
         )
       })}
 
       {burst && (
-        <span className="ss-play-burst" style={{ left: burst.x, top: burst.y }} aria-hidden>
+        <span className="ss-apple-play-burst" style={{ left: burst.x, top: burst.y }} aria-hidden>
           <SparkleBurst playKey={burst.id} count={13} />
         </span>
       )}
 
       {flying && (
         <span
-          className="ss-play-fly"
+          className="ss-apple-play-fly"
           style={{ left: flying.x, top: flying.y, '--fly-dx': `${flying.dx}px`, '--fly-dy': `${flying.dy}px` } as CSSProperties}
           aria-hidden
         >
@@ -131,9 +131,9 @@ export function PlayScene({ stage, lesson, driver }: StageSceneProps) {
       )}
 
       {done && (
-        <span className="ss-play-celebrate" aria-live="polite">
-          <span className="ss-play-celebrate-text">摘完啦！记住「苹」</span>
-          <span className="ss-play-confetti" aria-hidden>
+        <span className="ss-apple-play-celebrate" aria-live="polite">
+          <span className="ss-apple-play-celebrate-text">摘完啦！记住「苹」</span>
+          <span className="ss-apple-play-confetti" aria-hidden>
             {Array.from({ length: 14 }, (_, i) => (
               <i key={i} style={{ '--confetti-i': i } as CSSProperties} />
             ))}

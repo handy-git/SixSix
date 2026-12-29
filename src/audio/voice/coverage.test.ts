@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appleContent } from '@/lessons/apple/content'
-import { waterContent } from '@/lessons/water/content'
+import { loadAllLessons } from '@/lessons/registry'
 import { ordinal } from '@/engine/stages'
 import type { LessonContent } from '@/content/types'
 import { findVoiceClip } from './index'
@@ -51,7 +50,10 @@ function collectSpokenTexts(content: LessonContent): string[] {
   return [...texts]
 }
 
-describe.each([appleContent, waterContent])('$id 预生成语音覆盖', (content) => {
+// 通过 registry 自动遍历所有字包，新增字包后不需要回来改这里
+const lessons = await loadAllLessons()
+
+describe.each(lessons.map((lesson) => lesson.content))('$id 预生成语音覆盖', (content) => {
   it('引擎和场景实际会朗读的固定文案都有音频', () => {
     const missing = collectSpokenTexts(content).filter((text) => !findVoiceClip(text))
     expect(missing).toEqual([])

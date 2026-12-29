@@ -53,7 +53,7 @@ export function PlayBackdrop() {
       <ellipse cx="520" cy="676" rx="34" ry="9" fill="#e6c58a" opacity="0.75" />
       <ellipse cx="668" cy="616" rx="28" ry="8" fill="#e6c58a" opacity="0.7" />
       {/* 大苹果树 */}
-      <g className="ss-play-tree">
+      <g className="ss-apple-play-tree">
         <ellipse cx="716" cy="646" rx="190" ry="34" fill="#2f6a2a" opacity="0.35" />
         <path d="M 676 640 C 690 590, 686 520, 676 448 L 756 448 C 748 520, 750 590, 772 640 C 746 654, 702 654, 676 640 Z" fill={`url(#${id('trunk')})`} />
         <path d="M 700 630 C 708 560, 706 500, 700 452 M 734 630 C 730 560, 734 500, 740 452" stroke="#7a4a26" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.55" />

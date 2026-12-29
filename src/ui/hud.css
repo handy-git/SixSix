@@ -1645,24 +1645,6 @@
   cursor: pointer;
 }
 
-.ss-practice-listen-art {
-  display: block;
-  width: clamp(76px, calc(108 * var(--k)), 108px);
-  height: auto;
-  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(80, 40, 20, 0.22));
-  animation: ss-practice-listen-bob 2.4s ease-in-out infinite;
-}
-
-@keyframes ss-practice-listen-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(calc(-5 * var(--k)));
-  }
-}
-
 @keyframes ss-listen-tap {
   0%,
   100% {
@@ -3419,16 +3401,6 @@
   }
 }
 
-@keyframes ss-apple-float {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) translateY(0);
-  }
-  50% {
-    transform: translate(-50%, -50%) translateY(calc(-7 * var(--k)));
-  }
-}
-
 @keyframes ss-lock-shake {
   0%,
   100% {
@@ -3454,18 +3426,6 @@
   50% {
     transform: translateX(-50%) scale(1.07);
     opacity: 0.9;
-  }
-}
-
-@keyframes ss-ring-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.06);
-    opacity: 0.85;
   }
 }
 
@@ -3783,10 +3743,6 @@
   touch-action: pan-y;
 }
 
-.ss-practice-listen-art,
-.ss-water-listen-drop,
-.ss-play-apple svg,
-.ss-play-apple-ring,
 .ss-hw-start-dot,
 .ss-ambient-beam--right,
 .ss-ambient-speck,

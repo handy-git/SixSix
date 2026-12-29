@@ -31,7 +31,7 @@ import waterWriteDone from './water-write-done.wav'
 import waterWriteSpeech from './water-write-speech.wav'
 
 /** 乌鸦喝水字包的全部预生成语音 */
-export const waterVoiceClips: VoiceClip[] = [
+const voiceClips: VoiceClip[] = [
   {
     id: 'water-char',
     src: waterChar,
@@ -162,3 +162,5 @@ export const waterVoiceClips: VoiceClip[] = [
     texts: ['太棒了！你已经认识了水！'],
   },
 ]
+
+export default voiceClips

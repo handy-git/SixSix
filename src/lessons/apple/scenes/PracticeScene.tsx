@@ -55,7 +55,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="点一下，再听一遍题目"
             onClick={replayTask}
           >
-            <Apple className="ss-practice-listen-art" />
+            <Apple className="ss-apple-practice-listen-art" />
           </button>
         )}
 

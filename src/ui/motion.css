@@ -318,8 +318,8 @@
   animation: ss-cloud-drift 18s var(--ss-ease-soft) infinite alternate;
 }
 
-.ss-water-shimmer {
-  animation: ss-water-shimmer 4.2s var(--ss-ease-soft) infinite;
+.ss-stream-shimmer {
+  animation: ss-stream-shimmer 4.2s var(--ss-ease-soft) infinite;
 }
 
 @keyframes ss-cloud-drift {
@@ -331,7 +331,7 @@
   }
 }
 
-@keyframes ss-water-shimmer {
+@keyframes ss-stream-shimmer {
   0%,
   100% {
     opacity: 0.52;

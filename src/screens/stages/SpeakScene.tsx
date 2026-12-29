@@ -12,7 +12,7 @@ const LEVEL_LABEL: Record<SpeakLevelKind, string> = { char: '字', word: '词', 
 const LISTEN_MS = 3000
 
 /**
- * 说（苹果字包）：苹 → 苹果 → 苹果红红的，甜甜的
+ * 说：按字 → 词 → 句三级框架，文案、拼音和语音全部来自当前字包。
  * 中间只有一个话筒：点一下开始，显示动态收音特效，3 秒后自动判定通过并进入下一级。
  */
 export function SpeakScene({ stage, lesson, driver }: StageSceneProps) {

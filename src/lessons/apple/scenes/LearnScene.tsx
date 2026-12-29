@@ -318,7 +318,7 @@ export function LearnScene({ stage, lesson, driver }: StageSceneProps) {
           <div className="ss-learn-pinyin">{pinyin}</div>
           <HanziDemo lesson={lesson} onComplete={() => driver.dispatch({ type: 'learnWritingDone' })} />
           <div className="ss-learn-word-row">
-            <Apple className="ss-learn-apple" detailed={false} />
+            <Apple className="ss-apple-learn-art" detailed={false} />
             <span className="ss-learn-word">{word}</span>
           </div>
         </div>

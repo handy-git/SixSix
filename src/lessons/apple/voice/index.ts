@@ -35,7 +35,7 @@ import appleWriteDone from './apple-write-done.wav'
 import appleWriteSpeech from './apple-write-speech.wav'
 
 /** 苹果字包的全部预生成语音 */
-export const appleVoiceClips: VoiceClip[] = [
+const voiceClips: VoiceClip[] = [
   {
     id: 'apple-char',
     src: appleChar,
@@ -170,3 +170,5 @@ export const appleVoiceClips: VoiceClip[] = [
     texts: ['太棒了！你已经认识了苹果的“苹”字，还会读苹果啦！'],
   },
 ]
+
+export default voiceClips
