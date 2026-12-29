@@ -1,0 +1,509 @@
+/* 五字包专属样式：全部以 .ss-five-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-five-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：五只小蝴蝶找花朵 */
+
+.ss-five-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-five-play-counter-icon {
+  border-color: #fff3c0;
+  background: radial-gradient(circle at 40% 30%, #ffe66a, #ffb81f);
+}
+
+.ss-five-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(214, 120, 186, 0.98), rgba(158, 72, 130, 0.98));
+  animation: ss-five-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-five-play-counter-num {
+  display: inline-block;
+  animation: ss-five-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 花朵上的站位 */
+.ss-five-perch {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: end center;
+  width: clamp(64px, calc(92 * var(--k)), 92px);
+  height: clamp(70px, calc(100 * var(--k)), 100px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ss-five-perch-ring {
+  width: clamp(46px, calc(64 * var(--k)), 64px);
+  height: calc(14 * var(--k));
+  border: calc(3 * var(--k)) dashed rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 calc(12 * var(--k)) rgba(255, 255, 255, 0.4);
+}
+
+.ss-five-perch-bird {
+  display: block;
+  width: clamp(64px, calc(92 * var(--k)), 92px);
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(58, 62, 20, 0.28));
+  animation: ss-five-perch-bob 2.6s ease-in-out infinite;
+}
+
+/* 草地上等着的小蝴蝶 */
+.ss-five-butterfly {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(80px, calc(116 * var(--k)), 116px);
+  height: clamp(80px, calc(110 * var(--k)), 110px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease;
+}
+
+.ss-five-butterfly svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(58, 62, 20, 0.28));
+  animation: ss-five-butterfly-bob 2.8s ease-in-out infinite;
+  animation-delay: var(--butterfly-delay, 0s);
+}
+
+.ss-five-butterfly[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-five-butterfly[data-collected='true'] {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ss-five-butterfly:disabled {
+  cursor: default;
+}
+
+/* 飞过去的小蝴蝶残影 */
+.ss-five-fly {
+  position: absolute;
+  z-index: 8;
+  width: calc(76 * var(--k));
+  height: auto;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: ss-five-fly 720ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(255, 190, 224, 0.7));
+}
+
+.ss-five-fly svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-five-burst {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-five-play-hint {
+  position: absolute;
+  z-index: 7;
+  width: clamp(34px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  transform: translate(-58%, -112%);
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(26, 54, 20, 0.3));
+}
+
+.ss-five-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-five-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-five-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #fff1b8;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f6a7d6, #cf5fa6);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(112, 50, 92, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 190, 224, 0.65);
+  color: #fff8f2;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(90, 30, 70, 0.55);
+  animation: ss-five-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-five-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-five-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffe9f4, #f794c4);
+  opacity: 0;
+  animation: ss-five-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-five-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #e6d6ff, #9b78d8);
+}
+
+.ss-five-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #fff6b0, #ffb52e);
+}
+
+@keyframes ss-five-butterfly-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(calc(-7 * var(--k))) rotate(2deg);
+  }
+}
+
+@keyframes ss-five-perch-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-4 * var(--k)));
+  }
+}
+
+@keyframes ss-five-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -84%) scale(1.16) rotate(-10deg);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translate(calc(-50% + var(--fly-dx)), calc(-50% + var(--fly-dy))) scale(0.24) rotate(18deg);
+  }
+}
+
+@keyframes ss-five-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-five-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-five-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ss-five-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：粉紫暖黄皮肤 */
+
+.ss-five-learn-art {
+  width: calc(96 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(80, 50, 80, 0.25));
+}
+
+.ss-five-learn .ss-learn-tile {
+  border-color: #f6d7ec;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #f9d2e8 0%, #ee95c9 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #b55a96,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(110, 48, 92, 0.26);
+  color: #5c2548;
+}
+
+.ss-five-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #b55a96,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(90, 36, 76, 0.34);
+}
+
+.ss-five-learn .ss-learn-tile[data-over='true'] {
+  border-color: #fdeef7;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(247, 214, 238, 0.62),
+    0 calc(5 * var(--k)) 0 #b55a96;
+}
+
+.ss-five-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #fdeef7;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(247, 214, 238, 0.68),
+    0 calc(5 * var(--k)) 0 #b55a96,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(110, 48, 92, 0.26);
+}
+
+.ss-five-learn .ss-learn-slot {
+  border-color: rgba(184, 108, 156, 0.62);
+  background: rgba(255, 244, 251, 0.58);
+}
+
+.ss-five-learn .ss-learn-slot-char {
+  color: rgba(128, 68, 106, 0.32);
+}
+
+.ss-five-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #d47cb8;
+  background: #fdf0f8;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(160, 86, 132, 0.22);
+}
+
+.ss-five-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #71325c;
+}
+
+/* ---------------------------------------------------------------- 练：蝴蝶主题题面 */
+
+.ss-five-practice .ss-five-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(247, 148, 196, 0.55));
+}
+
+.ss-five-practice .ss-option-btn[data-state='idle'] {
+  border-color: #eccfdd;
+  background: linear-gradient(180deg, #fff8fd 0%, #fbeaf5 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(160, 86, 132, 0.14),
+    0 calc(5 * var(--k)) 0 #d9a9cf;
+  color: #5c2f52;
+}
+
+.ss-five-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #d98fbd;
+}
+
+/* 听音找字：小蝴蝶 + 一圈圈声波 */
+.ss-five-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-five-listen-butterfly {
+  display: block;
+  width: calc(132 * var(--k));
+  height: auto;
+  animation: ss-five-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-five-listen-butterfly svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(80, 44, 72, 0.26));
+}
+
+.ss-five-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-five-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(184, 108, 156, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-five-ripple 1.8s ease-out infinite;
+}
+
+.ss-five-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+/* 看图找字：五只小蝴蝶歇在小花上 */
+.ss-five-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-five-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-five-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-five-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(80, 44, 72, 0.24));
+}
+
+.ss-five-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(148, 84, 124, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 250, 253, 0.92);
+  color: #a85f92;
+}
+
+.ss-five-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：沿用公共字形面板，仅微调间距 */
+.ss-five-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-five-shape .ss-five-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
+
+@keyframes ss-five-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-five-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
