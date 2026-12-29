@@ -12,13 +12,26 @@ pnpm build
 
 验证视口：`1280×720`、`844×390`、`667×375`；`390×844` 显示旋转提示。
 
-## 架构与边界
+## 技术架构
 
-- 技术栈：React 19 + Vite + TypeScript + Zustand + `hanzi-writer` + `animal-island-ui`；流程固定为首页 → 地图 → `玩 → 认 → 练 → 写 → 说` → 结算 → 地图。
-- 字包放在 `src/lessons/<id>/`，`registry.ts` 自动发现；展示顺序写在各字包 `index.ts` 的 `order` 字段，公共层不维护字包清单或排序表。
-- 公共阶段组件在 `src/screens/stages/`：`HanziDemo`、`HanziWriterCard`、`SpeakScene`、`WriteScene`、`ResultScene`。其他公共层：`src/ui`、`src/art`、`src/engine`、`src/audio`、`src/progress`、`src/lessons/types.ts`。
-- 公共层禁止出现具体汉字、字包名、业务文案、专属 class/keyframes 或 design token。公共 CSS 只放通用结构类。
-- 团队并行新增字包：只新增自己的 `src/lessons/<id>/`，不改公共文件、其他字包、地图、注册表或测试清单。
+```mermaid
+flowchart LR
+  Root["六六识字"]
+
+  Root --> App["前端<br/>React 19 · Vite · TypeScript · Zustand<br/>StageShell · StepProgress · screens/stages"]
+  Root --> Flow["学习流程<br/>玩 → 认 → 练 → 写 → 说 → 结算"]
+  Root --> Lesson["字包<br/>src/lessons/&lt;id&gt;/<br/>content · hanzi · art · scenes · voice · css"]
+  Root --> Core["公共能力<br/>学习引擎 · 音频 · 素材样式"]
+  Root --> Data["数据与同步<br/>localStorage · Cloud Functions · PostgreSQL"]
+```
+
+### 边界约束
+
+- 字包只依赖公共层和自身文件，不 import 其他字包；写、说、结算默认引用公共阶段组件，确有差异才在字包内覆盖。
+- 公共层禁止出现具体汉字、字包名、业务文案、专属 class/keyframes 或 design token；公共 CSS 只放通用结构类。
+- 展示顺序写在各字包 `index.ts` 的 `order` 字段；公共层不维护字包清单、排序表或语音名单。
+- 新增字包：只新增自己的 `src/lessons/<id>/`，不改公共文件、其他字包、地图、注册表或测试清单。
+- 只有新增 Stage/Action、题型 `kind`、校验字段、引擎规则或公共阶段组件时才修改公共层。
 
 ## 新增一个字
 
