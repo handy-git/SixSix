@@ -1,0 +1,565 @@
+/* 三字包专属样式：全部以 .ss-three-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-three-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：三只小鸟排队 */
+
+.ss-three-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-three-play-counter-icon {
+  border-color: #fff3c0;
+  background: radial-gradient(circle at 40% 30%, #ffe66a, #ffb81f);
+}
+
+.ss-three-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(255, 183, 58, 0.98), rgba(214, 128, 22, 0.98));
+  animation: ss-three-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-three-play-counter-num {
+  display: inline-block;
+  animation: ss-three-bump 320ms var(--ss-ease-pop) both;
+}
+
+/* 树枝上的站位 */
+.ss-three-perch {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: end center;
+  width: clamp(64px, calc(92 * var(--k)), 92px);
+  height: clamp(70px, calc(100 * var(--k)), 100px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ss-three-perch-ring {
+  width: clamp(46px, calc(64 * var(--k)), 64px);
+  height: calc(14 * var(--k));
+  border: calc(3 * var(--k)) dashed rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 calc(12 * var(--k)) rgba(255, 255, 255, 0.4);
+}
+
+.ss-three-perch-bird {
+  display: block;
+  width: clamp(64px, calc(92 * var(--k)), 92px);
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(58, 62, 20, 0.28));
+  animation: ss-three-perch-bob 2.6s ease-in-out infinite;
+}
+
+/* 脚边等着的小鸟 */
+.ss-three-bird {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(80px, calc(116 * var(--k)), 116px);
+  height: clamp(80px, calc(110 * var(--k)), 110px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease;
+}
+
+.ss-three-bird svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(58, 62, 20, 0.28));
+  animation: ss-three-bird-bob 2.8s ease-in-out infinite;
+  animation-delay: var(--bird-delay, 0s);
+}
+
+.ss-three-bird[data-next='true']:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ss-three-bird[data-collected='true'] {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ss-three-bird:disabled {
+  cursor: default;
+}
+
+/* 飞过去的小鸟残影 */
+.ss-three-fly {
+  position: absolute;
+  z-index: 8;
+  width: calc(76 * var(--k));
+  height: auto;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: ss-three-fly 720ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  filter: drop-shadow(0 0 calc(10 * var(--k)) rgba(255, 230, 90, 0.7));
+}
+
+.ss-three-fly svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-three-burst {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ss-three-play-hint {
+  position: absolute;
+  z-index: 7;
+  width: clamp(34px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  transform: translate(-58%, -112%);
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(26, 54, 20, 0.3));
+}
+
+.ss-three-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-three-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 20%;
+  pointer-events: none;
+}
+
+.ss-three-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #fff1b8;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd95e, #f2a52b);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(150, 92, 16, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 226, 94, 0.65);
+  color: #6d3d0d;
+  font-family: var(--font-title);
+  font-size: calc(48 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(255, 255, 255, 0.55);
+  animation: ss-three-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-three-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-three-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff3a0, #8ed14e);
+  opacity: 0;
+  animation: ss-three-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+.ss-three-play-confetti i:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #d6efff, #6db7f2);
+}
+
+.ss-three-play-confetti i:nth-child(3n) {
+  background: linear-gradient(135deg, #ffe1d6, #f58a70);
+}
+
+@keyframes ss-three-bird-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(calc(-7 * var(--k))) rotate(1.2deg);
+  }
+}
+
+@keyframes ss-three-perch-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-4 * var(--k)));
+  }
+}
+
+@keyframes ss-three-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -84%) scale(1.16) rotate(-10deg);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translate(calc(-50% + var(--fly-dx)), calc(-50% + var(--fly-dy))) scale(0.24) rotate(18deg);
+  }
+}
+
+@keyframes ss-three-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-three-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-three-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ss-three-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 认：天蓝暖黄皮肤 */
+
+.ss-three-learn-art {
+  width: calc(96 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(40, 60, 80, 0.25));
+}
+
+.ss-three-learn .ss-learn-tile {
+  border-color: #e3f3ff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #bfe3fb 0%, #6db7f2 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #3f83c8,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(28, 66, 100, 0.26);
+  color: #1e4462;
+}
+
+.ss-three-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #3f83c8,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(22, 56, 90, 0.34);
+}
+
+.ss-three-learn .ss-learn-tile[data-over='true'] {
+  border-color: #f0f9ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(214, 238, 255, 0.62),
+    0 calc(5 * var(--k)) 0 #3f83c8;
+}
+
+.ss-three-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #f0f9ff;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(214, 238, 255, 0.68),
+    0 calc(5 * var(--k)) 0 #3f83c8,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(28, 66, 100, 0.26);
+}
+
+.ss-three-learn .ss-learn-slot {
+  border-color: rgba(96, 148, 190, 0.62);
+  background: rgba(240, 249, 255, 0.58);
+}
+
+.ss-three-learn .ss-learn-slot-char {
+  color: rgba(52, 96, 128, 0.32);
+}
+
+.ss-three-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #5b9fdd;
+  background: #f0f9ff;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(74, 132, 176, 0.22);
+}
+
+.ss-three-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #22506f;
+}
+
+/* ---------------------------------------------------------------- 练：小鸟主题题面 */
+
+.ss-three-practice .ss-three-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(255, 190, 40, 0.55));
+}
+
+.ss-three-practice .ss-option-btn[data-state='idle'] {
+  border-color: #bcd8ee;
+  background: linear-gradient(180deg, #fdfff8 0%, #eaf4fc 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(74, 132, 176, 0.14),
+    0 calc(5 * var(--k)) 0 #a9cbe6;
+  color: #22455f;
+}
+
+.ss-three-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #7fb8e0;
+}
+
+/* 听音找字：小黄鸟 + 一圈圈声波 */
+.ss-three-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-three-listen-bird {
+  display: block;
+  width: calc(132 * var(--k));
+  height: auto;
+  animation: ss-three-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-three-listen-bird svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(44, 72, 96, 0.26));
+}
+
+.ss-three-listen-rings {
+  position: relative;
+  width: calc(116 * var(--k));
+  height: calc(16 * var(--k));
+  margin-top: calc(-8 * var(--k));
+}
+
+.ss-three-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(96, 158, 208, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-three-ripple 1.8s ease-out infinite;
+}
+
+.ss-three-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+/* 看图找字：三只小鸟站在树枝上 */
+.ss-three-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(196 * var(--k));
+  height: calc(156 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-three-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-three-pic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-three-pic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(44, 72, 96, 0.24));
+}
+
+.ss-three-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(34px, calc(40 * var(--k)), 40px);
+  height: clamp(34px, calc(40 * var(--k)), 40px);
+  border: 2px solid rgba(88, 136, 172, 0.36);
+  border-radius: 50%;
+  background: rgba(249, 253, 255, 0.92);
+  color: #4f82a8;
+}
+
+.ss-three-pic-tip svg {
+  width: 68%;
+  height: 68%;
+  filter: none;
+}
+
+/* 看字形找字：上短下长的三横 */
+.ss-three-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(128 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-three-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, calc(10 * var(--k)), 12px);
+}
+
+.ss-three-shape-bars {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--k));
+  height: calc(86 * var(--k));
+}
+
+.ss-three-shape-bars i {
+  display: block;
+  height: calc(12 * var(--k));
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8ec9f6 0%, #3f83c8 100%);
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(3 * var(--k)) rgba(40, 86, 120, 0.22));
+}
+
+.ss-three-shape-bars i:nth-child(1) {
+  width: calc(64 * var(--k));
+}
+
+.ss-three-shape-bars i:nth-child(2) {
+  width: calc(84 * var(--k));
+}
+
+.ss-three-shape-bars i:nth-child(3) {
+  width: calc(104 * var(--k));
+}
+
+.ss-three-shape-op {
+  color: #7fa3bd;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-three-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #6ea8d2;
+  border-radius: calc(14 * var(--k));
+  background: #f2f9ff;
+  color: #3f83c8;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-three-shape .ss-three-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
+
+@keyframes ss-three-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-three-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
