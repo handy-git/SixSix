@@ -23,7 +23,7 @@ const LearnScene = createLearnScene({
 })
 
 export const waterPackage: LessonPackage = {
-  order: 1,
+  order: 23,
   content: waterContent,
   hanzi: waterHanzi,
   art: {

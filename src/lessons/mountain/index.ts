@@ -23,7 +23,7 @@ const LearnScene = createLearnScene({
 })
 
 export const mountainPackage: LessonPackage = {
-  order: 3,
+  order: 7,
   content: mountainContent,
   hanzi: mountainHanzi,
   art: {

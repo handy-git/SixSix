@@ -19,7 +19,6 @@ assertLessonMatchesHanzi(appleContent, appleHanzi)
 const LearnScene = createLearnScene({ Art: Apple, artClassName: 'ss-apple-learn-art' })
 
 export const applePackage: LessonPackage = {
-  order: 2,
   content: appleContent,
   hanzi: appleHanzi,
   art: {
