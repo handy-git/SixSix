@@ -1,0 +1,520 @@
+/* 火字包专属样式：全部以 .ss-fire-* 开头；公共结构类（.ss-learn-* / .ss-practice-* / .ss-option-btn 等）只复用不重定义 */
+
+.ss-fire-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- 玩：暖暖的小火堆 */
+
+.ss-fire-play {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-fire-play-counter-icon {
+  border-color: #ffe9b8;
+  background: radial-gradient(circle at 40% 30%, #ffd66a, #ff8a2f);
+}
+
+.ss-fire-play-counter[data-done='true'] {
+  background: linear-gradient(180deg, rgba(255, 138, 47, 0.98), rgba(206, 78, 28, 0.98));
+  animation: ss-fire-counter-cheer 520ms var(--ss-ease-pop) both;
+}
+
+.ss-fire-play-counter-num {
+  display: inline-block;
+  animation: ss-fire-bump 320ms var(--ss-ease-pop) both;
+}
+
+.ss-fire-play-fox {
+  bottom: -2%;
+  left: 7%;
+  height: calc(420 * var(--k));
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(60, 30, 10, 0.28));
+}
+
+.ss-fire-play-fire {
+  position: absolute;
+  top: 64%;
+  left: 56%;
+  z-index: 4;
+  width: calc(280 * var(--k));
+  height: calc(240 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  touch-action: manipulation;
+}
+
+.ss-fire-play-fire svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(12 * var(--k)) rgba(120, 50, 10, 0.35));
+}
+
+/* 火苗外层按层级长大，内层轻轻摇摆 */
+.ss-fire-campfire-flame {
+  transform-origin: 50% 100%;
+}
+
+.ss-fire-campfire-flame[data-level='0'] {
+  transform: scale(0.55);
+}
+
+.ss-fire-campfire-flame[data-level='1'] {
+  transform: scale(0.8);
+}
+
+.ss-fire-campfire-flame[data-level='2'] {
+  transform: scale(1);
+}
+
+.ss-fire-campfire-flame-sway {
+  transform-origin: 50% 100%;
+  animation: ss-fire-flame-sway 1.8s ease-in-out infinite;
+}
+
+/* 火堆背后的暖光，随火苗层级变大 */
+.ss-fire-play-fire::before {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  z-index: -1;
+  width: calc(220 * var(--k));
+  height: calc(220 * var(--k));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 184, 80, 0.42) 0%, rgba(255, 130, 50, 0) 70%);
+  content: '';
+  transform: translate(-50%, 0);
+  transition: transform 400ms var(--ss-ease-out), opacity 400ms ease;
+}
+
+.ss-fire-play[data-complete='true'] .ss-fire-play-fire::before {
+  transform: translate(-50%, 0) scale(1.35);
+}
+
+.ss-fire-play-hint {
+  position: absolute;
+  top: 52%;
+  left: 56%;
+  z-index: 6;
+  width: clamp(36px, calc(48 * var(--k)), 48px);
+  pointer-events: none;
+  filter: drop-shadow(0 calc(3 * var(--k)) calc(4 * var(--k)) rgba(60, 30, 10, 0.3));
+  animation: ss-listen-tap 1.3s ease-in-out infinite;
+}
+
+.ss-fire-play-hint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-fire-play-spark {
+  position: absolute;
+  top: 46%;
+  left: 56%;
+  z-index: 8;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ss-fire-play-celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: start center;
+  padding-top: 21%;
+  pointer-events: none;
+}
+
+.ss-fire-play-celebrate-text {
+  padding: calc(12 * var(--k)) calc(36 * var(--k));
+  border: calc(4 * var(--k)) solid #ffe9b8;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffb14a, #ef5a24);
+  box-shadow:
+    0 calc(6 * var(--k)) 0 rgba(140, 50, 10, 0.45),
+    0 0 calc(34 * var(--k)) rgba(255, 170, 70, 0.65);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: calc(50 * var(--k));
+  letter-spacing: 3px;
+  text-shadow: 0 calc(2 * var(--k)) 0 rgba(120, 40, 10, 0.45);
+  animation: ss-fire-celebrate-pop 2.2s var(--ss-ease-pop) both;
+}
+
+.ss-fire-play-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+.ss-fire-play-confetti i {
+  position: absolute;
+  top: calc(18% + var(--confetti-i) * 1.5%);
+  left: calc(30% + var(--confetti-i) * 3.6%);
+  width: calc(18 * var(--k));
+  height: calc(10 * var(--k));
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffe066, #ff7a2f);
+  opacity: 0;
+  animation: ss-fire-confetti-fall 1.25s var(--ss-ease-out) both;
+  animation-delay: calc(var(--confetti-i) * 34ms);
+}
+
+/* ---------------------------------------------------------------- 认：暖橙色字块皮肤 */
+
+.ss-fire-learn-flame {
+  width: calc(76 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 calc(8 * var(--k)) calc(10 * var(--k)) rgba(120, 50, 10, 0.25));
+}
+
+.ss-fire-learn .ss-learn-tile {
+  border-color: #ffe9c4;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, #ffc884 0%, #f78a3a 100%);
+  box-shadow:
+    0 calc(5 * var(--k)) 0 #b8541c,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 50, 10, 0.26);
+  color: #632a08;
+}
+
+.ss-fire-learn .ss-learn-tile[data-dragging='true'] {
+  box-shadow:
+    0 calc(9 * var(--k)) 0 #b8541c,
+    0 calc(18 * var(--k)) calc(22 * var(--k)) rgba(90, 30, 8, 0.34);
+}
+
+.ss-fire-learn .ss-learn-tile[data-over='true'] {
+  border-color: #ffe9b8;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 200, 120, 0.6),
+    0 calc(5 * var(--k)) 0 #b8541c;
+}
+
+.ss-fire-learn .ss-learn-tile[data-selected='true'] {
+  border-color: #ffe9b8;
+  box-shadow:
+    0 0 0 clamp(3px, calc(5 * var(--k)), 5px) rgba(255, 200, 120, 0.65),
+    0 calc(5 * var(--k)) 0 #b8541c,
+    0 calc(10 * var(--k)) calc(14 * var(--k)) rgba(120, 50, 10, 0.26);
+}
+
+.ss-fire-learn .ss-learn-slot {
+  border-color: rgba(216, 140, 70, 0.62);
+  background: rgba(255, 246, 232, 0.55);
+}
+
+.ss-fire-learn .ss-learn-slot-char {
+  color: rgba(160, 90, 30, 0.32);
+}
+
+.ss-fire-learn .ss-learn-slot[data-filled='true'] {
+  border-color: #f78a3a;
+  background: #fff1e0;
+  box-shadow: inset 0 calc(-3 * var(--k)) 0 rgba(220, 110, 40, 0.22);
+}
+
+.ss-fire-learn .ss-learn-slot[data-filled='true'] .ss-learn-slot-char {
+  color: #6a3208;
+}
+
+/* ---------------------------------------------------------------- 练：火主题题面 */
+
+.ss-fire-practice .ss-fire-practice-slot[data-filled='true'] {
+  filter: drop-shadow(0 calc(2 * var(--k)) calc(3 * var(--k)) rgba(255, 150, 40, 0.55));
+}
+
+.ss-fire-practice .ss-option-btn[data-state='idle'] {
+  border-color: #f2cdb0;
+  background: linear-gradient(180deg, #fffdf8 0%, #ffefdf 100%);
+  box-shadow:
+    inset 0 calc(-4 * var(--k)) 0 rgba(210, 120, 50, 0.14),
+    0 calc(5 * var(--k)) 0 #e8b892;
+  color: #63320f;
+}
+
+.ss-fire-practice .ss-option-btn[data-state='idle']:not(:disabled):hover {
+  border-color: #f0a868;
+}
+
+/* 听噼啪声：跳动的火苗 + 声纹圈 */
+.ss-fire-listen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, calc(4 * var(--k)), 4px);
+  height: calc(150 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-fire-listen-flame {
+  display: block;
+  width: calc(92 * var(--k));
+  height: auto;
+  animation: ss-fire-listen-bob 2.4s ease-in-out infinite;
+}
+
+.ss-fire-listen-flame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--k)) calc(7 * var(--k)) rgba(120, 50, 10, 0.25));
+}
+
+.ss-fire-listen-rings {
+  position: relative;
+  width: calc(108 * var(--k));
+  height: calc(18 * var(--k));
+  margin-top: calc(-10 * var(--k));
+}
+
+.ss-fire-listen-rings i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(240, 120, 40, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ss-fire-ring 1.8s ease-out infinite;
+}
+
+.ss-fire-listen-rings i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+/* 看图：暖暖的小火堆 */
+.ss-fire-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(148 * var(--k));
+  height: calc(176 * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.ss-fire-pic:hover {
+  transform: scale(1.05);
+}
+
+.ss-fire-pic-fire {
+  display: block;
+  width: calc(132 * var(--k));
+  height: calc(172 * var(--k));
+  filter: drop-shadow(0 calc(6 * var(--k)) calc(8 * var(--k)) rgba(120, 50, 10, 0.25));
+}
+
+.ss-fire-pic-fire svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ss-fire-pic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--k));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+  border: 2px solid rgba(200, 110, 40, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 248, 238, 0.9);
+  color: #c86418;
+}
+
+.ss-fire-pic-tip svg {
+  width: 68%;
+  height: 68%;
+}
+
+/* 看字形：一点 + 撇捺 = ？ */
+.ss-fire-shape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(110 * var(--k));
+  padding: calc(8 * var(--k)) calc(12 * var(--k));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ss-fire-shape-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, calc(8 * var(--k)), 10px);
+}
+
+.ss-fire-shape-op {
+  color: #b98a6a;
+  font-family: var(--font-title);
+  font-size: clamp(20px, calc(30 * var(--k)), 30px);
+  line-height: 1;
+}
+
+.ss-fire-shape-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: calc(4 * var(--k)) clamp(8px, calc(14 * var(--k)), 14px);
+  border: 3px solid #f2c49a;
+  border-radius: calc(14 * var(--k));
+  background: #fff6ec;
+  line-height: 1;
+}
+
+.ss-fire-shape-part[data-key='true'] {
+  border-color: #f09850;
+  background: #ffedd8;
+}
+
+.ss-fire-shape-part b {
+  color: #8a3f10;
+  font-family: var(--font-kai);
+  font-size: clamp(24px, calc(36 * var(--k)), 36px);
+  font-weight: 700;
+}
+
+.ss-fire-shape-part i {
+  color: #a86f4a;
+  font-size: clamp(14px, calc(17 * var(--k)), 17px);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ss-fire-shape-ask {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(38px, calc(58 * var(--k)), 58px);
+  height: clamp(38px, calc(58 * var(--k)), 58px);
+  border: 3px dashed #f09850;
+  border-radius: calc(14 * var(--k));
+  background: #fff8f0;
+  color: #c86418;
+  font-family: var(--font-title);
+  font-size: clamp(22px, calc(32 * var(--k)), 32px);
+  line-height: 1;
+}
+
+.ss-fire-shape .ss-fire-pic-tip {
+  position: static;
+  margin-top: calc(2 * var(--k));
+}
+
+@keyframes ss-fire-flame-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes ss-fire-listen-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-5 * var(--k)));
+  }
+}
+
+@keyframes ss-fire-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes ss-fire-bump {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-fire-counter-cheer {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  45% {
+    transform: translateX(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes ss-fire-celebrate-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(20 * var(--k))) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.03);
+  }
+}
+
+@keyframes ss-fire-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-20 * var(--k))) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(180 * var(--k))) rotate(160deg);
+  }
+}
