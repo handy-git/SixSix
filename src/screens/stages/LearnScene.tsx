@@ -34,7 +34,8 @@ function computeLayout(count: number, width: number, height: number): PuzzleLayo
   const size = Math.round(Math.max(50, Math.min(116, 116 * k)))
   const gap = Math.round(Math.max(8, 12 * k))
   const total = count * size + (count - 1) * gap
-  const rowCx = width * 0.585
+  // 稍偏右给左上角狐狸气泡让位，避免最左边虚位被气泡盖住
+  const rowCx = width * 0.64
   const rowCy = Math.max(height * 0.24, 68)
   const slots = Array.from({ length: count }, (_, i) => ({
     x: rowCx - total / 2 + size / 2 + i * (size + gap),
@@ -91,9 +92,15 @@ export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnS
   const [usedTiles, setUsedTiles] = useState<number[]>([])
   const [drag, setDrag] = useState<{ tile: number; dx: number; dy: number; over: number | null } | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
-  const dragRef = useRef<{ tile: number; startX: number; startY: number; rect: DOMRect; moved: boolean } | null>(
-    null,
-  )
+  const dragRef = useRef<{
+    tile: number
+    startX: number
+    startY: number
+    grabX: number
+    grabY: number
+    rect: DOMRect
+    moved: boolean
+  } | null>(null)
 
   // 进入拼句阶段：重置本局状态，随机分配每个字块的飞散落点
   useEffect(() => {
@@ -174,10 +181,23 @@ export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnS
       setSelected(null)
       driver.dispatch({ type: 'learnDrop', slot, char: ch })
     }
-    const begin = (tile: number, x: number, y: number): void => {
+    const begin = (tile: number, x: number, y: number, source: EventTarget | null): void => {
       if (!canDrag || !layout || usedTiles.includes(tile)) return
       sfx.unlock()
-      dragRef.current = { tile, startX: x, startY: y, rect: el.getBoundingClientRect(), moved: false }
+      const box = (source as Element | null)?.closest?.('.ss-learn-tile') as HTMLElement | null
+      const boxRect = box?.getBoundingClientRect()
+      // 记下手指和字块中心的偏移：落点按看得见的字块中心判定，不按手指
+      const grabX = boxRect ? boxRect.left + boxRect.width / 2 - x : 0
+      const grabY = boxRect ? boxRect.top + boxRect.height / 2 - y : 0
+      dragRef.current = {
+        tile,
+        startX: x,
+        startY: y,
+        grabX,
+        grabY,
+        rect: el.getBoundingClientRect(),
+        moved: false,
+      }
     }
     const move = (x: number, y: number): void => {
       const info = dragRef.current
@@ -188,7 +208,7 @@ export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnS
         if (Math.hypot(dx, dy) < 8) return
         info.moved = true
       }
-      setDrag({ tile: info.tile, dx, dy, over: findSlotAt(x, y, info.rect) })
+      setDrag({ tile: info.tile, dx, dy, over: findSlotAt(x + info.grabX, y + info.grabY, info.rect) })
     }
     const finish = (x: number, y: number, cancelled: boolean): void => {
       const info = dragRef.current
@@ -202,7 +222,7 @@ export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnS
         setSelected((cur) => (cur === info.tile ? null : info.tile))
         return
       }
-      const slot = findSlotAt(x, y, info.rect)
+      const slot = findSlotAt(x + info.grabX, y + info.grabY, info.rect)
       if (slot !== null) drop(info.tile, slot)
     }
 
@@ -222,7 +242,7 @@ export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnS
       // 阻止页面滚动和长按选字，否则拖动会被系统手势吃掉
       if (event.cancelable) event.preventDefault()
       const touch = event.touches[0]!
-      begin(tile, touch.clientX, touch.clientY)
+      begin(tile, touch.clientX, touch.clientY, event.target)
     }
     const onTouchMove = (event: TouchEvent): void => {
       if (!dragRef.current) return
@@ -254,7 +274,7 @@ export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnS
       const tile = tileIndexFrom(event.target)
       if (tile === null) return
       event.preventDefault()
-      begin(tile, event.clientX, event.clientY)
+      begin(tile, event.clientX, event.clientY, event.target)
     }
     const onMouseMove = (event: MouseEvent): void => {
       if (Date.now() - lastTouchAt < 800) return
@@ -335,7 +355,7 @@ export function createLearnScene({ Art, artClassName, wrapperClassName }: LearnS
       )}
 
       {inPuzzle && (
-        <div className="ss-learn-puzzle" ref={puzzleRef} data-phase={phase}>
+        <div className="ss-learn-puzzle" ref={puzzleRef} data-phase={phase} data-dragging={drag ? 'true' : 'false'}>
           {layout && (
             <>
               {sentenceChars.map((ch, slot) => {

@@ -7,10 +7,17 @@ export const narrator = new Narrator()
 
 /** 把引擎吐出的旁白/音效请求真正播出来 */
 export function playEffects(effects: StageEffect[], onSpeechEnd?: () => void): void {
+  let hadSay = false
+  let speaking = false
   for (const effect of effects) {
     if (effect.kind === 'sfx') sfx.play(effect.name)
-    else narrator.say(effect.text, onSpeechEnd)
+    else {
+      hadSay = true
+      speaking = narrator.say(effect.text, onSpeechEnd)
+    }
   }
+  // 静音、无语音引擎或没有可用音频时不会触发结束回调，补一次 speechEnd 让流程继续
+  if (hadSay && !speaking) queueMicrotask(() => onSpeechEnd?.())
 }
 
 /** 首次触摸时解锁音频，并让所有按钮按下都有一声轻响 */

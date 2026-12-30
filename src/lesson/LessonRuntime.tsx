@@ -32,7 +32,7 @@ export class LessonDriver {
 
   /** 把最近一句旁白再读一遍 */
   replayVoice = (): void => {
-    if (this.lastSpeech) narrator.say(this.lastSpeech)
+    if (this.lastSpeech) narrator.say(this.lastSpeech, this.speechEnded)
   }
 
   /** 管理员跳关：直接跳到第 index 个环节（0=玩 … 4=说） */

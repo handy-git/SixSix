@@ -37,37 +37,60 @@ export interface PlayState {
 
 export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState> {
   readonly type = 'play' as const
+  private readonly char: string
+  private readonly doneSpeech: string
+  private readonly doneSpeechMs: number
+  private doneAt = 0
+  private finalSpeechDone = false
 
   constructor(private readonly lesson: LoadedLesson) {
     super({ steps: 0, goal: lesson.content.play.goal ?? 3, done: false })
+    this.char = lesson.content.char
+    this.doneSpeech = lesson.content.play.doneSpeech ?? this.char
+    this.doneSpeechMs = estimateSpeechMs(this.doneSpeech)
   }
 
   enter(): StageEffect[] {
+    this.doneAt = 0
+    this.finalSpeechDone = false
     this.set({ steps: 0, done: false })
     return [{ kind: 'say', text: this.lesson.content.play.speech }]
   }
 
-  update(): StageEffect[] {
+  update(now: number): StageEffect[] {
+    if (
+      this.state.done &&
+      !this.finalSpeechDone &&
+      now - this.doneAt >= this.doneSpeechMs + 800
+    ) {
+      // 没有语音结束回调时走兜底时长，避免一直停在完成画面
+      this.finalSpeechDone = true
+    }
     return []
   }
 
-  dispatch(action: StageAction): StageEffect[] {
+  dispatch(action: StageAction, now: number): StageEffect[] {
+    if (action.type === 'speechEnd') {
+      if (this.state.done) this.finalSpeechDone = true
+      return []
+    }
     if (action.type !== 'playStep' || this.state.done) return []
-    const { char, play } = this.lesson.content
     const steps = Math.min(this.state.goal, this.state.steps + 1)
     const done = steps >= this.state.goal
     this.set({ steps, done })
     if (done) {
+      this.doneAt = now
+      this.finalSpeechDone = false
       // 最后一步是玩环节的小高潮，顺势把本字再说一遍
       return [
         { kind: 'sfx', name: 'strokeDone' },
-        { kind: 'say', text: play.doneSpeech ?? char },
+        { kind: 'say', text: this.doneSpeech },
       ]
     }
     // 每一次有效操作都读一遍这个字，玩里就建立初步印象
     return [
       { kind: 'sfx', name: 'pop' },
-      { kind: 'say', text: char },
+      { kind: 'say', text: this.char },
     ]
   }
 
@@ -80,7 +103,8 @@ export class PlayStage extends StateHolder<PlayState> implements Stage<PlayState
   }
 
   autoAdvanceDelayMs(): number | null {
-    return TIMING.playAdvanceMs
+    // 收尾语音没读完不切到认环节
+    return this.state.done && this.finalSpeechDone ? TIMING.playAdvanceMs : null
   }
 }
 
@@ -114,6 +138,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
   private phaseAt = 0
   private writingDone = false
   private speechDone = false
+  private sentenceSpeechDone = false
   private finalSpeechDone = false
 
   constructor(lesson: LoadedLesson) {
@@ -142,6 +167,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
     this.phaseAt = now
     this.writingDone = false
     this.speechDone = false
+    this.sentenceSpeechDone = false
     this.finalSpeechDone = false
     this.set({ phase: 'writing', filled: this.chars.map(() => false), matched: 0, wrongSlot: null, wrongTick: 0 })
     return [{ kind: 'say', text: this.introSpeech }]
@@ -157,8 +183,8 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
       return []
     }
     if (phase === 'sentence') {
-      const shownMs = Math.max(TIMING.learnSentenceMs, this.sentenceSpeechMs)
-      if (now - this.phaseAt >= shownMs) {
+      const speechSettled = this.sentenceSpeechDone || now - this.phaseAt >= this.sentenceSpeechMs + 800
+      if (now - this.phaseAt >= TIMING.learnSentenceMs && speechSettled) {
         this.phaseAt = now
         this.set({ phase: 'scatter' })
         // 狐狸气泡变成“把字拖回原位”时同步给出语音提醒
@@ -184,6 +210,10 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
       case 'speechEnd':
         if (phase === 'done') {
           this.finalSpeechDone = true
+          return []
+        }
+        if (phase === 'sentence') {
+          this.sentenceSpeechDone = true
           return []
         }
         if (phase !== 'writing') return []
@@ -244,6 +274,7 @@ export class LearnStage extends StateHolder<LearnState> implements Stage<LearnSt
 
   private startSentence(now: number): StageEffect[] {
     this.phaseAt = now
+    this.sentenceSpeechDone = false
     this.set({ phase: 'sentence' })
     return [{ kind: 'say', text: this.sentenceSpeech }]
   }
@@ -265,7 +296,11 @@ export interface WriteState {
 export class WriteStage extends StateHolder<WriteState> implements Stage<WriteState> {
   readonly type = 'write' as const
   private readonly names: string[]
+  private readonly doneSpeech: string
+  private readonly doneSpeechMs: number
   private lastInteraction = 0
+  private doneAt = 0
+  private finalSpeechDone = false
 
   constructor(private readonly lesson: LoadedLesson) {
     super({
@@ -277,16 +312,27 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
       hintTick: 0,
     })
     this.names = lesson.content.write.strokeNames ?? []
+    this.doneSpeech = lesson.content.write.doneLine ?? '全都写对啦'
+    this.doneSpeechMs = estimateSpeechMs(this.doneSpeech)
   }
 
   enter(now: number): StageEffect[] {
     this.lastInteraction = now
+    this.doneAt = 0
+    this.finalSpeechDone = false
     const { write } = this.lesson.content
     return [{ kind: 'say', text: write.speech ?? write.line }]
   }
 
   update(now: number): StageEffect[] {
-    if (!this.state.done && now - this.lastInteraction >= TIMING.writeIdleHintMs) {
+    if (this.state.done) {
+      if (!this.finalSpeechDone && now - this.doneAt >= this.doneSpeechMs + 800) {
+        // 没有语音结束回调时走兜底时长，避免一直停在完成画面
+        this.finalSpeechDone = true
+      }
+      return []
+    }
+    if (now - this.lastInteraction >= TIMING.writeIdleHintMs) {
       this.lastInteraction = now
       this.set({ hintTick: this.state.hintTick + 1 })
     }
@@ -294,6 +340,10 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
   }
 
   dispatch(action: StageAction, now: number): StageEffect[] {
+    if (action.type === 'speechEnd') {
+      if (this.state.done) this.finalSpeechDone = true
+      return []
+    }
     if (action.type === 'writerMistake' || action.type === 'writerStrokeDone') {
       this.lastInteraction = now
     }
@@ -310,7 +360,9 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
         const nextIndex = Math.min(this.state.strokeCount, this.state.strokeCount - Math.max(0, action.remaining))
         const effects: StageEffect[] = [{ kind: 'sfx', name: 'strokeDone' }]
         if (finished) {
-          effects.push({ kind: 'say', text: this.lesson.content.write.doneLine ?? '全都写对啦' })
+          this.doneAt = now
+          this.finalSpeechDone = false
+          effects.push({ kind: 'say', text: this.doneSpeech })
         } else {
           effects.push(...this.strokeAnnouncement(nextIndex))
         }
@@ -340,7 +392,8 @@ export class WriteStage extends StateHolder<WriteState> implements Stage<WriteSt
   }
 
   autoAdvanceDelayMs(): number | null {
-    return TIMING.writeAdvanceMs
+    // 写完的收尾语音没读完不切到说环节
+    return this.state.done && this.finalSpeechDone ? TIMING.writeAdvanceMs : null
   }
 
   /** 第 index 笔的朗读：有笔画名读“第二笔，撇”，没有就不读 */
@@ -370,7 +423,10 @@ export interface PracticeState {
 
 export class PracticeStage extends StateHolder<PracticeState> implements Stage<PracticeState> {
   readonly type = 'practice' as const
+  private readonly correctSpeech: string
+  private readonly correctSpeechMs: number
   private correctAt = 0
+  private correctSpeechDone = false
   private wrongAt = 0
   private readonly random: () => number
 
@@ -389,9 +445,12 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
       wrongIndex: null,
     })
     this.random = random
+    this.correctSpeech = `答对了，这是「${lesson.content.char}」字。`
+    this.correctSpeechMs = estimateSpeechMs(this.correctSpeech)
   }
 
   enter(): StageEffect[] {
+    this.correctSpeechDone = false
     this.set(this.buildRound(0))
     return [this.prompt()]
   }
@@ -401,27 +460,38 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
     if (s.wrongIndex !== null && now - this.wrongAt >= TIMING.wrongResetMs) {
       this.set({ wrongIndex: null })
     }
-    if (s.phase === 'correct' && now - this.correctAt >= TIMING.chooseRoundMs) {
-      if (s.round + 1 >= s.totalRounds) {
-        this.set({ phase: 'done' })
-      } else {
-        this.set(this.buildRound(s.round + 1))
-        return [this.prompt()]
+    if (s.phase === 'correct') {
+      if (!this.correctSpeechDone && now - this.correctAt >= this.correctSpeechMs + 800) {
+        // 没有语音结束回调时走兜底时长，避免卡在答对反馈
+        this.correctSpeechDone = true
+      }
+      if (this.correctSpeechDone && now - this.correctAt >= TIMING.chooseRoundMs) {
+        if (s.round + 1 >= s.totalRounds) {
+          this.set({ phase: 'done' })
+        } else {
+          this.set(this.buildRound(s.round + 1))
+          return [this.prompt()]
+        }
       }
     }
     return []
   }
 
   dispatch(action: StageAction, now: number): StageEffect[] {
+    if (action.type === 'speechEnd') {
+      if (this.state.phase === 'correct') this.correctSpeechDone = true
+      return []
+    }
     if (action.type !== 'choose' || this.state.phase !== 'asking') return []
     const chosen = this.state.options[action.index]
     if (chosen === undefined) return []
     if (chosen === this.lesson.content.char) {
       this.correctAt = now
+      this.correctSpeechDone = false
       this.set({ phase: 'correct', correctTick: this.state.correctTick + 1 })
       return [
         { kind: 'sfx', name: 'correct' },
-        { kind: 'say', text: `答对了，这是「${this.lesson.content.char}」字。` },
+        { kind: 'say', text: this.correctSpeech },
       ]
     }
     this.wrongAt = now
@@ -441,7 +511,7 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
   }
 
   autoAdvanceDelayMs(): number | null {
-    return TIMING.chooseAdvanceMs
+    return this.state.phase === 'done' ? TIMING.chooseAdvanceMs : null
   }
 
   private buildRound(round: number): PracticeState {

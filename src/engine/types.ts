@@ -81,19 +81,22 @@ export function estimateSpeechMs(text: string, msPerChar = 280, padMs = 500): nu
 }
 
 export const TIMING = {
-  /** 玩完成后留出一段时间，让孩子看清“今天认识的字”再进入认字 */
+  /** 玩：收尾语音读完后，留出一段时间让孩子看清“今天认识的字”再进入认字 */
   playAdvanceMs: 2200,
   /** 认：写字动画的兜底时长（场景没回调 learnWritingDone 时也在这么久之后进入句子） */
   learnWritingMs: 5200,
-  /** 认：整句展示的最短时长 */
+  /** 认：整句展示的最短时长（还要等整句语音真正读完） */
   learnSentenceMs: 1600,
   /** 认：字块从句子飞散到四周的动画时长 */
   learnScatterMs: 700,
   /** 认：完成语音读完后停留多久再进入练 */
   learnAdvanceMs: 1200,
+  /** 写：写完的语音读完后停留多久进入说 */
   writeAdvanceMs: 1600,
   writeIdleHintMs: 5000,
+  /** 练：答对语音读完且至少展示这么久，才切下一题 */
   chooseRoundMs: 900,
+  /** 练：全部完成后停留多久进入写 */
   chooseAdvanceMs: 700,
   wrongResetMs: 700,
   speakAdvanceMs: 1300,
