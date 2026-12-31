@@ -10,12 +10,14 @@
 
 | EdgeOne Makers · 国际站 | EdgeOne Makers · 中国站 |
 | :---: | :---: |
-| [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://edgeone.ai/pages/new?project-name=SixSix&repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20build) | [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://console.cloud.tencent.com/edgeone/makers/new?repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20build) |
+| [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://edgeone.ai/pages/new?project-name=six-six&repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20run%20build&root-directory=.%2F&output-directory=dist&integrations=postgres) | [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://console.cloud.tencent.com/edgeone/makers/new?project-name=six-six&repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20run%20build&root-directory=.%2F&output-directory=dist&integrations=postgres) |
 
 </div>
 
+部署配置：框架预设 **Vite**，根目录 `./`，输出目录 `dist`，编译命令 `pnpm run build`，安装命令 `pnpm install`（一键部署链接已自动填好）。
+
 > [!IMPORTANT]
-> 部署后请在 EdgeOne Makers 中为项目绑定 PostgreSQL 数据库，`edgeone.json` 会在部署时自动执行 `db/migrations/` 下的建表脚本。云同步接口的 `SIX_URL`、`SIX_SECRET_KEY` 由数据库集成自动注入；未绑定数据库时游戏仍可正常玩，学习进度只保存在本机。
+> 部署链接已声明 `postgres` 集成，平台会绑定托管 PostgreSQL 并自动执行 `db/migrations/` 下的建表脚本；云同步接口的 `SIX_URL`、`SIX_SECRET_KEY` 由数据库集成自动注入。未绑定数据库时游戏仍可正常玩，学习进度只保存在本机。
 
 ## 开始玩
 
