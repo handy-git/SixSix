@@ -10,7 +10,7 @@ import { OpenFlower } from '../art/OpenFlower'
 
 /** 三朵小花苞在草地上排成一排：第一朵最先亮起光环 */
 const BUDS = [
-  { left: '30%', top: '63%' },
+  { left: '34%', top: '63%' },
   { left: '50%', top: '58%' },
   { left: '70%', top: '63%' },
 ] as const

@@ -17,9 +17,9 @@ const PERCHES = [
 
 /** 脚边等着飞上来的三只小鸟 */
 const BIRDS = [
-  { left: '24%', top: '70%' },
-  { left: '34%', top: '78%' },
-  { left: '44%', top: '70%' },
+  { left: '36%', top: '70%' },
+  { left: '46%', top: '78%' },
+  { left: '56%', top: '70%' },
 ] as const
 
 interface FlyFx {

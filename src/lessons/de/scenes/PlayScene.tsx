@@ -18,7 +18,7 @@ interface PalPair {
 
 /** 三对小动物与它们的东西：小兔—胡萝卜、小猫—小鱼、小鸡—小虫 */
 const PAIRS: PalPair[] = [
-  { Animal: Bunny, Item: Carrot, animalPos: { left: '24%', top: '45%' }, itemPos: { left: '22%', top: '72%' } },
+  { Animal: Bunny, Item: Carrot, animalPos: { left: '24%', top: '45%' }, itemPos: { left: '30%', top: '72%' } },
   { Animal: Cat, Item: Fish, animalPos: { left: '52%', top: '41%' }, itemPos: { left: '54%', top: '79%' } },
   { Animal: Chick, Item: Worm, animalPos: { left: '78%', top: '47%' }, itemPos: { left: '80%', top: '70%' } },
 ]

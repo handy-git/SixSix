@@ -1259,7 +1259,7 @@
 .ss-play-fox {
   bottom: -2%;
   left: 2%;
-  height: calc(440 * var(--k));
+  height: calc(240 * var(--k));
   animation: ss-fox-bob 3.2s ease-in-out infinite;
   transform-origin: 50% 100%;
 }

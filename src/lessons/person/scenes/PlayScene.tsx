@@ -10,7 +10,7 @@ import { LittlePerson } from '../art/LittlePerson'
 
 /** 散在草地上的三个小人儿，左右各留空，不挡队伍 */
 const SCATTER = [
-  { left: '17%', top: '68%' },
+  { left: '34%', top: '68%' },
   { left: '83%', top: '64%' },
   { left: '27%', top: '48%' },
 ] as const

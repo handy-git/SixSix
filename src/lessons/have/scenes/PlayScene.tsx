@@ -11,7 +11,7 @@ import { Ball, Bear, Star } from '../art/Treasures'
 
 /** 三件小宝贝散在草地上：左半区，不挡宝箱 */
 const TREASURES = [
-  { left: '26%', top: '74%', Art: Bear },
+  { left: '32%', top: '74%', Art: Bear },
   { left: '40%', top: '82%', Art: Ball },
   { left: '53%', top: '72%', Art: Star },
 ] as const

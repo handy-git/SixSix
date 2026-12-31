@@ -11,7 +11,7 @@ import { Girl } from '../art/Girl'
 
 /** 散在草地上的三朵小花，左右各留空，不挡小女孩 */
 const SCATTER = [
-  { left: '18%', top: '66%' },
+  { left: '34%', top: '66%' },
   { left: '83%', top: '62%' },
   { left: '30%', top: '46%' },
 ] as const
