@@ -24,6 +24,7 @@ export const smallContent = {
     doneSpeech: '小猫喵喵叫！拼好啦！',
     words: [{ text: '小猫' }, { text: '大小' }],
     shape: {
+      groups: [[0], [1], [2]],
       tip: '竖钩 + 撇 + 点 = 小',
       parts: [
         { text: '亅', name: '中间竖钩' },

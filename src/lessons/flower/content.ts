@@ -24,6 +24,7 @@ export const flowerContent = {
     doneSpeech: '花园里有小花！拼好啦！',
     words: [{ text: '花朵' }, { text: '花园' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4, 5, 6]],
       tip: '艹 + 化 = 花',
       parts: [
         { text: '艹', name: '草字头', radical: true },

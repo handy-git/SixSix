@@ -24,6 +24,7 @@ export const fewContent = {
     doneSpeech: '果子少了一颗！拼好啦！',
     words: [{ text: '多少' }, { text: '很少' }],
     shape: {
+      groups: [[0, 1, 2], [3]],
       tip: '竖 + 撇 + 点 + 长撇 = 少',
       parts: [
         { text: '丨', name: '中间一竖' },

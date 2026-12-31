@@ -24,6 +24,7 @@ export const boyContent = {
     doneSpeech: '男孩在拍皮球！拼好啦！',
     words: [{ text: '男孩' }, { text: '男生' }],
     shape: {
+      groups: [[0, 1, 2, 3, 4], [5, 6]],
       tip: '田 + 力 = 男',
       parts: [
         { text: '田', name: '田' },

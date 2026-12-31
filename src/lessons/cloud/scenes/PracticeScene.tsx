@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Cloud } from '../art/Cloud'
 import { PlayCloud } from '../art/PlayCloud'
@@ -113,19 +114,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：上面两横，下面撇折加点，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-cloud-shape-parts" aria-hidden>
-              <span className="ss-cloud-shape-part">
-                <b>二</b>
-                <i>两横</i>
-              </span>
-              <span className="ss-cloud-shape-op">+</span>
-              <span className="ss-cloud-shape-part" data-key="true">
-                <b>厶</b>
-                <i>撇折加点</i>
-              </span>
-              <span className="ss-cloud-shape-op">=</span>
-              <span className="ss-cloud-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-cloud-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

@@ -24,6 +24,7 @@ export const powerContent = {
     doneSpeech: '大力拔萝卜！拼好啦！',
     words: [{ text: '力气' }, { text: '用力' }],
     shape: {
+      groups: [[0], [1]],
       tip: '横折钩弯一弯，一撇伸出去',
       parts: [{ text: '力', name: '横折钩加一撇' }],
     },

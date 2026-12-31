@@ -24,6 +24,7 @@ export const hitContent = {
     doneSpeech: '我们一起打球！拼好啦！',
     words: [{ text: '打球' }, { text: '打开' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4]],
       tip: '扌 + 丁 = 打',
       parts: [
         { text: '扌', name: '提手旁', radical: true },

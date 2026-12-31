@@ -24,6 +24,7 @@ export const downContent = {
     doneSpeech: '小雨滴往下落！拼好啦！',
     words: [{ text: '下雨' }, { text: '下面' }],
     shape: {
+      groups: [[0], [1], [2]],
       tip: '一横、一竖、一个点，竖在中间点在右',
       parts: [
         { text: '一', name: '横' },

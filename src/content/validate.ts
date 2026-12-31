@@ -112,7 +112,17 @@ function assertShape(value: unknown, where: string): LearnShape {
       radical: part.radical === true ? true : undefined,
     }
   })
-  return { tip: str(shape.tip, `${where}.tip`), parts }
+  const rawGroups = list(shape.groups, `${where}.groups`)
+  if (rawGroups.length > 3) throw new ContentError(`${where}.groups 最多 3 组`)
+  const groups = rawGroups.map((group, i) =>
+    list(group, `${where}.groups[${i}]`).map((n, j) => {
+      if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) {
+        throw new ContentError(`${where}.groups[${i}][${j}] 应该是非负整数`)
+      }
+      return n
+    }),
+  )
+  return { tip: str(shape.tip, `${where}.tip`), parts, groups }
 }
 
 function assertPracticeTask(value: unknown, where: string, char: string): PracticeTask {
@@ -271,6 +281,25 @@ export function assertLessonMatchesHanzi(lesson: LessonContent, hanzi: HanziStro
   for (const word of lesson.learn.words) {
     if (!word.text.includes(lesson.char)) {
       throw new ContentError(`lesson.learn.words 里的 "${word.text}" 不包含目标字「${lesson.char}」`)
+    }
+  }
+  const shape = lesson.learn.shape
+  if (shape) {
+    const total = hanzi.strokes.length
+    const seen = new Set<number>()
+    for (const group of shape.groups) {
+      for (const index of group) {
+        if (index >= total) {
+          throw new ContentError(`lesson.learn.shape.groups 里的笔画下标 ${index} 超出「${lesson.char}」的 ${total} 笔`)
+        }
+        if (seen.has(index)) {
+          throw new ContentError(`lesson.learn.shape.groups 里的笔画下标 ${index} 重复了`)
+        }
+        seen.add(index)
+      }
+    }
+    if (seen.size !== total) {
+      throw new ContentError(`lesson.learn.shape.groups 需要覆盖「${lesson.char}」的全部 ${total} 笔`)
     }
   }
 }

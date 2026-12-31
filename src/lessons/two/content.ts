@@ -24,6 +24,7 @@ export const twoContent = {
     doneSpeech: '一加一等于二！拼好啦！',
     words: [{ text: '二月' }, { text: '十二' }],
     shape: {
+      groups: [[0], [1]],
       tip: '两横排整齐，上短下长',
       parts: [
         { text: '一', name: '上面短横' },

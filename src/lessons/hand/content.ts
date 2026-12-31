@@ -24,6 +24,7 @@ export const handContent = {
     doneSpeech: '我有一双小手！拼好啦！',
     words: [{ text: '小手' }, { text: '拍手' }],
     shape: {
+      groups: [[0, 1, 2], [3]],
       tip: '一撇两横，竖钩勾起来',
       parts: [{ text: '手', name: '一只小手' }],
     },

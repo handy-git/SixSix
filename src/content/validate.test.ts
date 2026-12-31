@@ -110,4 +110,34 @@ describe('内容校验', () => {
     badLevel.speak.levels[0]!.kind = 'poem' as unknown as typeof badLevel.speak.levels[0]['kind']
     expect(() => assertLesson(badLevel)).toThrow('未知级别')
   })
+  it('字形分组最多 3 组，且每组都是非负整数', () => {
+    const tooMany = clone(lessonJson)
+    tooMany.learn.shape!.groups = [[0], [1], [2], [3, 4, 5, 6, 7]]
+    expect(() => assertLesson(tooMany)).toThrow('最多 3 组')
+
+    const badIndex = clone(lessonJson)
+    badIndex.learn.shape!.groups = [[0, 1, 2], [-1, 3, 4, 5, 6, 7]] as unknown as number[][]
+    expect(() => assertLesson(badIndex)).toThrow('非负整数')
+  })
+
+  it('字形分组要覆盖全部笔画且不能重复', () => {
+    const missing = clone(lessonJson)
+    missing.learn.shape!.groups = [[0, 1, 2], [3, 4, 5, 6]]
+    expect(() =>
+      assertLessonMatchesHanzi(assertLesson(missing), assertHanzi(hanziPing, '苹')),
+    ).toThrow('全部 8 笔')
+
+    const duplicated = clone(lessonJson)
+    duplicated.learn.shape!.groups = [[0, 1, 2], [3, 4, 5, 6, 7, 7]]
+    expect(() =>
+      assertLessonMatchesHanzi(assertLesson(duplicated), assertHanzi(hanziPing, '苹')),
+    ).toThrow('重复')
+
+    const outOfRange = clone(lessonJson)
+    outOfRange.learn.shape!.groups = [[0, 1, 2], [3, 4, 5, 6, 8]]
+    expect(() =>
+      assertLessonMatchesHanzi(assertLesson(outOfRange), assertHanzi(hanziPing, '苹')),
+    ).toThrow('超出')
+  })
+
 })

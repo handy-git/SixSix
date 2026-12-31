@@ -24,6 +24,7 @@ export const deContent = {
     doneSpeech: '我的小书包！拼好啦！',
     words: [{ text: '我的' }, { text: '好的' }],
     shape: {
+      groups: [[0, 1, 2, 3, 4], [5, 6, 7]],
       tip: '白 + 勺 = 的',
       parts: [
         { text: '白', name: '白字旁', radical: true },

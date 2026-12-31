@@ -24,6 +24,7 @@ export const sheepContent = {
     doneSpeech: '小羊爱吃青草！拼好啦！',
     words: [{ text: '小羊' }, { text: '山羊' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4], [5]],
       tip: '羊字头 + 三横一竖 = 羊',
       parts: [
         { text: '丷', name: '羊字头', radical: true },

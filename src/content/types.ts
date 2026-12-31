@@ -47,6 +47,11 @@ export interface LearnShape {
   /** 字形口诀：由若干字形部件拼成目标字 */
   tip: string
   parts: ShapePart[]
+  /**
+   * 看字形找字用的笔画分组：每组是若干笔画下标（0 起），最多 3 组、互不重复且覆盖全部笔画。
+   * 只渲染笔画形状，不显示文字说明。
+   */
+  groups: number[][]
 }
 
 /**

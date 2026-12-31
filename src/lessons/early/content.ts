@@ -24,6 +24,7 @@ export const earlyContent = {
     doneSpeech: '早起身体好！拼好啦！',
     words: [{ text: '早上' }, { text: '早晨' }],
     shape: {
+      groups: [[0, 1, 2, 3], [4, 5]],
       tip: '上面一个日，下面一个十',
       parts: [{ text: '日', name: '小日子' }, { text: '十', name: '十字' }],
     },

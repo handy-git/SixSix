@@ -24,6 +24,7 @@ export const soilContent = {
     doneSpeech: '小花种在土里！拼好啦！',
     words: [{ text: '泥土' }, { text: '土地' }],
     shape: {
+      groups: [[0, 1], [2]],
       tip: '上横短，下横长，一竖站在中间',
       parts: [{ text: '土', name: '两横一竖' }],
     },

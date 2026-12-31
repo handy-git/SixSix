@@ -24,6 +24,7 @@ export const returnContent = {
     doneSpeech: '小鸭回家了！拼好啦！',
     words: [{ text: '回家' }, { text: '回来' }],
     shape: {
+      groups: [[0, 1, 5], [2, 3, 4]],
       tip: '大口套小口，就是回',
       parts: [
         { text: '口', name: '大口框' },

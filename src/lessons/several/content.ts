@@ -24,6 +24,7 @@ export const severalContent = {
     doneSpeech: '桌上有几个梨！拼好啦！',
     words: [{ text: '几个' }, { text: '几只' }],
     shape: {
+      groups: [[0], [1]],
       tip: '撇 + 横折弯钩 = 几',
       parts: [
         { text: '丿', name: '撇' },

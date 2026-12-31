@@ -24,6 +24,7 @@ export const leContent = {
     doneSpeech: '花儿开了！拼好啦！',
     words: [{ text: '好了' }, { text: '来了' }],
     shape: {
+      groups: [[0], [1]],
       tip: '横撇带头，竖钩跟上',
       parts: [
         { text: '横撇', name: '横撇' },

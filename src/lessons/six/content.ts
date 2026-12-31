@@ -24,6 +24,7 @@ export const sixContent = {
     doneSpeech: '六只小蜜蜂！拼好啦！',
     words: [{ text: '六个' }, { text: '六月' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '一点一横，撇点分开像小房子',
       parts: [{ text: '六', name: '一点一横，两条小短腿' }],
     },

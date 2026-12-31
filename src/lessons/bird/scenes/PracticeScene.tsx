@@ -4,6 +4,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Bird } from '../art/Bird'
 
@@ -91,13 +92,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label={`看字形：${shape?.tip ?? '圆滚滚的小鸟'}，点一下听题目`}
             onClick={replayTask}
           >
-            <span className="ss-bird-shape-parts" aria-hidden>
-              <span className="ss-bird-shape-body">
-                <i className="ss-bird-shape-beak" />
-              </span>
-              <span className="ss-bird-shape-op">=</span>
-              <span className="ss-bird-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-bird-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

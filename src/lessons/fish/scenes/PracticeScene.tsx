@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Fish } from '../art/Fish'
 
@@ -115,24 +116,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：刀字头加田加一横，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-fish-shape-parts" aria-hidden>
-              <span className="ss-fish-shape-part" data-key="true">
-                <b>⺈</b>
-                <i>刀字头</i>
-              </span>
-              <span className="ss-fish-shape-op">+</span>
-              <span className="ss-fish-shape-part">
-                <b>田</b>
-                <i>中间田</i>
-              </span>
-              <span className="ss-fish-shape-op">+</span>
-              <span className="ss-fish-shape-part">
-                <b>一</b>
-                <i>下面横</i>
-              </span>
-              <span className="ss-fish-shape-op">=</span>
-              <span className="ss-fish-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-fish-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

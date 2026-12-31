@@ -24,6 +24,7 @@ export const kingContent = {
     doneSpeech: '老虎是大王！拼好啦！',
     words: [{ text: '大王' }, { text: '国王' }],
     shape: {
+      groups: [[0, 1, 3], [2]],
       tip: '三横一竖 = 王',
       parts: [
         { text: '三横', name: '三横' },

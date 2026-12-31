@@ -24,6 +24,7 @@ export const mouthContent = {
     doneSpeech: '张开口笑哈哈！拼好啦！',
     words: [{ text: '门口' }, { text: '开口' }],
     shape: {
+      groups: [[0, 1], [2]],
       tip: '方方一个小方框，最后一横封口',
       parts: [
         { text: '方框', name: '方方的框' },

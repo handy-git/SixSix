@@ -24,6 +24,7 @@ export const knifeContent = {
     doneSpeech: '小刀切西瓜！拼好啦！',
     words: [{ text: '小刀' }, { text: '水果刀' }],
     shape: {
+      groups: [[0], [1]],
       tip: '横折钩 + 撇 = 刀',
       parts: [
         { text: '横折钩', name: '刀身', radical: true },

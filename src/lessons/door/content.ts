@@ -24,6 +24,7 @@ export const doorContent = {
     doneSpeech: '打开小木门！拼好啦！',
     words: [{ text: '大门' }, { text: '开门' }],
     shape: {
+      groups: [[0], [1, 2]],
       tip: '点 + 竖 + 横折钩 = 门',
       parts: [
         { text: '丶', name: '点' },

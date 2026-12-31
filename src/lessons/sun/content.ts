@@ -24,6 +24,7 @@ export const sunContent = {
     doneSpeech: '日出东方红！拼好啦！',
     words: [{ text: '日出' }, { text: '日光' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '方方的小日子，里面藏着一横',
       parts: [{ text: '日', name: '方方的小日子' }],
     },

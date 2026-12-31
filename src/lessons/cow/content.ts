@@ -24,6 +24,7 @@ export const cowContent = {
     doneSpeech: '小牛爱吃青草！拼好啦！',
     words: [{ text: '小牛' }, { text: '牛奶' }],
     shape: {
+      groups: [[0], [1, 2], [3]],
       tip: '一撇角 + 两横一竖 = 牛',
       parts: [
         { text: '丿', name: '小牛角', radical: true },

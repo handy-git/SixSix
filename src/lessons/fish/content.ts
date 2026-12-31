@@ -24,6 +24,7 @@ export const fishContent = {
     doneSpeech: '小鱼水里游！拼好啦！',
     words: [{ text: '小鱼' }, { text: '金鱼' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4, 5, 6], [7]],
       tip: '刀字头 + 田 + 一 = 鱼',
       parts: [
         { text: '⺈', name: '刀字头', radical: true },

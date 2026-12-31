@@ -24,6 +24,7 @@ export const fruitContent = {
     doneSpeech: '树上结满果子！拼好啦！',
     words: [{ text: '水果' }, { text: '果园' }],
     shape: {
+      groups: [[0, 1, 2, 3], [4, 5, 6, 7]],
       tip: '田 + 木 = 果',
       parts: [
         { text: '田', name: '田' },

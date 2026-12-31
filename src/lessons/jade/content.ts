@@ -24,6 +24,7 @@ export const jadeContent = {
     doneSpeech: '玉石亮晶晶！拼好啦！',
     words: [{ text: '玉石' }, { text: '玉米' }],
     shape: {
+      groups: [[0, 1, 2, 3], [4]],
       tip: '王 + 点 = 玉',
       parts: [
         { text: '王', name: '王' },

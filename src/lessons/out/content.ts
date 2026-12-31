@@ -24,6 +24,7 @@ export const outContent = {
     doneSpeech: '太阳出来啦！拼好啦！',
     words: [{ text: '出来' }, { text: '出门' }],
     shape: {
+      groups: [[0, 1, 2, 3, 4]],
       tip: '两座小山叠起来，就是出',
       parts: [
         { text: '山', name: '小山在上' },

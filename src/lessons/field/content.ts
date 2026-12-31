@@ -24,6 +24,7 @@ export const fieldContent = {
     doneSpeech: '小青蛙在田里！拼好啦！',
     words: [{ text: '田地' }, { text: '稻田' }],
     shape: {
+      groups: [[0, 1, 4], [2, 3]],
       tip: '大口框里，横竖分开四小块',
       parts: [
         { text: '囗', name: '大口框', radical: true },

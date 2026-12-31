@@ -24,6 +24,7 @@ export const electricContent = {
     doneSpeech: '电灯亮晶晶！拼好啦！',
     words: [{ text: '电灯' }, { text: '电话' }],
     shape: {
+      groups: [[0, 1, 2, 3], [4]],
       tip: '日字框下面，藏着一个竖弯钩',
       parts: [
         { text: '日', name: '日字框' },

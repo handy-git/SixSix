@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { CloudPuff } from '../art/CloudPuff'
 import { Moon } from '../art/Moon'
@@ -103,19 +104,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：月亮框加两横，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-moon-shape-parts" aria-hidden>
-              <span className="ss-moon-shape-part">
-                <b>月亮框</b>
-                <i>外面弯弯的</i>
-              </span>
-              <span className="ss-moon-shape-op">+</span>
-              <span className="ss-moon-shape-part" data-key="true">
-                <b>两横</b>
-                <i>里面两横</i>
-              </span>
-              <span className="ss-moon-shape-op">=</span>
-              <span className="ss-moon-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-moon-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

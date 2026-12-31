@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { BerryBowl } from '../art/BerryBowl'
 
@@ -102,29 +103,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：竖、撇、点、长撇，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-few-shape-parts" aria-hidden>
-              <span className="ss-few-shape-part" data-key="true">
-                <b>竖</b>
-                <i>中间</i>
-              </span>
-              <span className="ss-few-shape-op">+</span>
-              <span className="ss-few-shape-part">
-                <b>撇</b>
-                <i>左边</i>
-              </span>
-              <span className="ss-few-shape-op">+</span>
-              <span className="ss-few-shape-part">
-                <b>点</b>
-                <i>右边</i>
-              </span>
-              <span className="ss-few-shape-op">+</span>
-              <span className="ss-few-shape-part">
-                <b>长撇</b>
-                <i>落下</i>
-              </span>
-              <span className="ss-few-shape-op">=</span>
-              <span className="ss-few-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-few-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

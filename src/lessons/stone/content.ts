@@ -24,6 +24,7 @@ export const stoneContent = {
     doneSpeech: '捡起小石头！拼好啦！',
     words: [{ text: '石头' }, { text: '石子' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4]],
       tip: '一横盖在上面，撇下来，下面一个方方的小日子',
       parts: [{ text: '石', name: '一块小石头' }],
     },

@@ -24,6 +24,7 @@ export const ziContent = {
     doneSpeech: '小种子发芽了！拼好啦！',
     words: [{ text: '种子' }, { text: '孩子' }],
     shape: {
+      groups: [[0, 1], [2]],
       tip: '横撇 + 竖钩 + 一横，像小种子顶出芽',
       parts: [{ text: '子', name: '小种子' }],
     },

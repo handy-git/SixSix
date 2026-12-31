@@ -24,6 +24,7 @@ export const sitContent = {
     doneSpeech: '小猫坐下了！拼好啦！',
     words: [{ text: '坐下' }, { text: '请坐' }],
     shape: {
+      groups: [[0, 1], [2, 3], [4, 5, 6]],
       tip: '两个人 + 土 = 坐',
       parts: [
         { text: '人', name: '人' },

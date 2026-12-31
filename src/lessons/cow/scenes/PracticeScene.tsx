@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Cow } from '../art/Cow'
 
@@ -112,19 +113,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：一撇在上，两横中间，一竖穿下来，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-cow-shape-parts" aria-hidden>
-              <span className="ss-cow-shape-part">
-                <b>丿</b>
-                <i>小牛角</i>
-              </span>
-              <span className="ss-cow-shape-op">+</span>
-              <span className="ss-cow-shape-part" data-key="true">
-                <b>两横一竖</b>
-                <i>牛身子</i>
-              </span>
-              <span className="ss-cow-shape-op">=</span>
-              <span className="ss-cow-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-cow-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

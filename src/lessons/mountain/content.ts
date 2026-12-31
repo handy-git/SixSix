@@ -24,6 +24,7 @@ export const mountainContent = {
     doneSpeech: '小鸟飞上山！拼好啦！',
     words: [{ text: '大山' }, { text: '爬山' }],
     shape: {
+      groups: [[0], [1], [2]],
       tip: '中间高，两边低，三座小山峰连起来',
       parts: [{ text: '山', name: '三座小山峰' }],
     },

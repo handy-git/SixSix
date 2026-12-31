@@ -24,6 +24,7 @@ export const openContent = {
     doneSpeech: '花儿开了！拼好啦！',
     words: [{ text: '开花' }, { text: '开门' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '两横 + 廾 = 开',
       parts: [
         { text: '一', name: '两横' },

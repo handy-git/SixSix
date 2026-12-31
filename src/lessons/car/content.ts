@@ -24,6 +24,7 @@ export const carContent = {
     doneSpeech: '爸爸开汽车！拼好啦！',
     words: [{ text: '汽车' }, { text: '火车' }],
     shape: {
+      groups: [[0, 1, 2], [3]],
       tip: '横 + 撇折 + 横 + 竖',
       parts: [
         { text: '横', name: '第一笔横' },

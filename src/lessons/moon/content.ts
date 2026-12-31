@@ -24,6 +24,7 @@ export const moonContent = {
     doneSpeech: '弯弯的月亮！拼好啦！',
     words: [{ text: '月亮' }, { text: '月牙' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '月亮框里两横 = 月',
       parts: [
         { text: '月', name: '月字框', radical: true },

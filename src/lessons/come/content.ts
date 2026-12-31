@@ -24,6 +24,7 @@ export const comeContent = {
     doneSpeech: '客人来我家！拼好啦！',
     words: [{ text: '走来' }, { text: '过来' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4], [5, 6]],
       tip: '一横在上，撇捺在下，中间一竖把字串起来',
       parts: [{ text: '来', name: '走来的来' }],
     },

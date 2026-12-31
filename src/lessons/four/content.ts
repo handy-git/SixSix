@@ -24,6 +24,7 @@ export const fourContent = {
     doneSpeech: '四只小鼓响！拼好啦！',
     words: [{ text: '四个' }, { text: '四只' }],
     shape: {
+      groups: [[0, 1, 4], [2, 3]],
       tip: '大口框里面，一撇一竖弯',
       parts: [
         { text: '囗', name: '大口框' },

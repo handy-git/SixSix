@@ -24,6 +24,7 @@ export const faceContent = {
     doneSpeech: '香香的面包！拼好啦！',
     words: [{ text: '面包' }, { text: '面条' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4, 5, 6, 7, 8]],
       tip: '厂 + 而 = 面',
       parts: [
         { text: '厂', name: '厂' },

@@ -24,6 +24,7 @@ export const erContent = {
     doneSpeech: '儿童节真快乐！拼好啦！',
     words: [{ text: '儿童' }, { text: '儿子' }],
     shape: {
+      groups: [[0], [1]],
       tip: '撇 + 竖弯钩 = 儿',
       parts: [
         { text: '丿', name: '撇' },

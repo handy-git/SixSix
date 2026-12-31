@@ -24,6 +24,7 @@ export const thousandContent = {
     doneSpeech: '秋千荡得高！拼好啦！',
     words: [{ text: '秋千' }],
     shape: {
+      groups: [[0], [1, 2]],
       tip: '一撇一横，中间一竖立起来',
       parts: [{ text: '千', name: '一撇、一横、一竖' }],
     },

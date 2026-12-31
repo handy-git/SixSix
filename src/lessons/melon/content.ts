@@ -24,6 +24,7 @@ export const melonContent = {
     doneSpeech: '西瓜大又甜！拼好啦！',
     words: [{ text: '西瓜' }, { text: '甜瓜' }],
     shape: {
+      groups: [[0], [1, 2], [3, 4]],
       tip: '瓜藤上结着圆滚滚的大西瓜',
       parts: [{ text: '瓜', name: '圆滚滚的大西瓜' }],
     },

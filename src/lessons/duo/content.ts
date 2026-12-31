@@ -24,6 +24,7 @@ export const duoContent = {
     doneSpeech: '一朵大红花！拼好啦！',
     words: [{ text: '花朵' }, { text: '云朵' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4, 5]],
       tip: '几 + 木 = 朵',
       parts: [
         { text: '几', name: '几' },

@@ -24,6 +24,7 @@ export const tallContent = {
     doneSpeech: '大楼真高！拼好啦！',
     words: [{ text: '高楼' }, { text: '高大' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4], [5, 6, 7, 8, 9]],
       tip: '点横 + 小口 + 口框 = 高',
       parts: [
         { text: '点横', name: '点横' },

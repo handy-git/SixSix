@@ -4,6 +4,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { SoilMound } from '../art/SoilMound'
 
@@ -94,15 +95,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label={`看字形：${shape?.tip ?? '两横一竖'}，点一下听题目`}
             onClick={replayTask}
           >
-            <span className="ss-soil-shape-parts" aria-hidden>
-              <span className="ss-soil-shape-glyph">
-                <i className="ss-soil-shape-top" />
-                <i className="ss-soil-shape-stem" />
-                <i className="ss-soil-shape-bottom" />
-              </span>
-              <span className="ss-soil-shape-op">=</span>
-              <span className="ss-soil-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-soil-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

@@ -24,6 +24,7 @@ export const airContent = {
     doneSpeech: '气球飞上天！拼好啦！',
     words: [{ text: '气球' }, { text: '空气' }],
     shape: {
+      groups: [[0], [1, 2], [3]],
       tip: '撇 + 两横 + 横折弯钩 = 气',
       parts: [
         { text: '丿', name: '撇', radical: true },

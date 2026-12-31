@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
 import { ReplaySpeakerIcon } from '@/art/icons'
@@ -6,6 +5,7 @@ import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import { Squirrel } from '../art/Squirrel'
 
 /**
@@ -92,19 +92,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：横折竖横竖弯钩，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-ba-shape-parts" aria-hidden>
-              {shape.parts.map((part, i) => (
-                <Fragment key={`${part.text}-${i}`}>
-                  {i > 0 && <span className="ss-ba-shape-op">+</span>}
-                  <span className="ss-ba-shape-part" data-key={i === 3 ? 'true' : 'false'}>
-                    <b>{part.text}</b>
-                    {part.name !== part.text && <i>{part.name}</i>}
-                  </span>
-                </Fragment>
-              ))}
-              <span className="ss-ba-shape-op">=</span>
-              <span className="ss-ba-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-ba-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

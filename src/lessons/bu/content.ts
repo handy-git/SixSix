@@ -24,6 +24,7 @@ export const buContent = {
     doneSpeech: '不要哭鼻子！拼好啦！',
     words: [{ text: '不要' }, { text: '不对' }],
     shape: {
+      groups: [[0, 1, 2, 3]],
       tip: '一横一撇一竖，旁边点一点',
       parts: [{ text: '不', name: '不要的不' }],
     },

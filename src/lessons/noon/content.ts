@@ -24,6 +24,7 @@ export const noonContent = {
     doneSpeech: '中午吃午饭！拼好啦！',
     words: [{ text: '中午' }, { text: '午饭' }],
     shape: {
+      groups: [[0], [1, 2], [3]],
       tip: '上面一撇戴小帽，两横一竖站得牢',
       parts: [{ text: '午', name: '中午的午' }],
     },

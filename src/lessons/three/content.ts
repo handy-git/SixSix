@@ -24,6 +24,7 @@ export const threeContent = {
     doneSpeech: '三只小鸟飞！拼好啦！',
     words: [{ text: '三个' }, { text: '三天' }],
     shape: {
+      groups: [[0], [1], [2]],
       tip: '三横排整齐，上短下长',
       parts: [{ text: '三', name: '三横' }],
     },

@@ -24,6 +24,7 @@ export const whiteContent = {
     doneSpeech: '白白的云朵！拼好啦！',
     words: [{ text: '白云' }, { text: '白天' }],
     shape: {
+      groups: [[0], [1, 2, 3, 4]],
       tip: '一撇加方框，里面两横 = 白',
       parts: [{ text: '白', name: '撇和方框' }],
     },

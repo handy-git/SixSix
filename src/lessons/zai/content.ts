@@ -24,6 +24,7 @@ export const zaiContent = {
     doneSpeech: '小兔在草地上！拼好啦！',
     words: [{ text: '现在' }, { text: '在家' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4, 5]],
       tip: '上面横撇头，下面一个土字旁',
       parts: [
         { text: '一丿', name: '横撇头' },

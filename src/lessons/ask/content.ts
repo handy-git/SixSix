@@ -24,6 +24,7 @@ export const askContent = {
     doneSpeech: '你问我答！拼好啦！',
     words: [{ text: '问题' }, { text: '问好' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4, 5]],
       tip: '门 + 口 = 问',
       parts: [
         { text: '门', name: '门字框', radical: true },

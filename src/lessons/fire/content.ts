@@ -24,6 +24,7 @@ export const fireContent = {
     doneSpeech: '小火苗暖洋洋！拼好啦！',
     words: [{ text: '火车' }, { text: '火苗' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '一点加撇捺，张开像火苗',
       parts: [
         { text: '丶', name: '点', radical: true },

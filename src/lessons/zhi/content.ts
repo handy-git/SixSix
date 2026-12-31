@@ -24,6 +24,7 @@ export const zhiContent = {
     doneSpeech: '一只小鸟唱歌！拼好啦！',
     words: [{ text: '一只' }, { text: '三只' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4]],
       tip: '口 + 八 = 只',
       parts: [
         { text: '口', name: '口', radical: true },

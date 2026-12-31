@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Flower } from '../art/Flower'
 
@@ -101,19 +102,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：两个夕叠起来，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-many-shape-parts" aria-hidden>
-              <span className="ss-many-shape-part">
-                <b>夕</b>
-                <i>上面一个夕</i>
-              </span>
-              <span className="ss-many-shape-op">+</span>
-              <span className="ss-many-shape-part" data-key="true">
-                <b>夕</b>
-                <i>下面一个夕</i>
-              </span>
-              <span className="ss-many-shape-op">=</span>
-              <span className="ss-many-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-many-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

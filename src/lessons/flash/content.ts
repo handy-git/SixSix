@@ -24,6 +24,7 @@ export const flashContent = {
     doneSpeech: '闪电亮晶晶！拼好啦！',
     words: [{ text: '闪电' }, { text: '闪光' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4]],
       tip: '门字框里藏着一个人',
       parts: [
         { text: '门', name: '门字框', radical: true },

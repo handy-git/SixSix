@@ -24,6 +24,7 @@ export const compareContent = {
     doneSpeech: '我们比一比！拼好啦！',
     words: [{ text: '比较' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '两个「匕」并排 = 比',
       parts: [
         { text: '匕', name: '匕' },

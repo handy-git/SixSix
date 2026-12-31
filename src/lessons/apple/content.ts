@@ -24,6 +24,7 @@ export const appleContent = {
     doneSpeech: '苹果真好吃！拼好啦！',
     words: [{ text: '苹果' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4, 5, 6, 7]],
       tip: '草字头 + 平 = 苹',
       parts: [
         { text: '艹', name: '草字头', radical: true },

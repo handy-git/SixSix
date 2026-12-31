@@ -24,6 +24,7 @@ export const birdContent = {
     doneSpeech: '小鸟站枝头！拼好啦！',
     words: [{ text: '小鸟' }, { text: '飞鸟' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4]],
       tip: '圆圆的身体，长着一张小嘴',
       parts: [{ text: '鸟', name: '圆滚滚的小鸟' }],
     },

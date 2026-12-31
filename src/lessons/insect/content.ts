@@ -24,6 +24,7 @@ export const insectContent = {
     doneSpeech: '小虫爬呀爬！拼好啦！',
     words: [{ text: '小虫' }, { text: '虫子' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4, 5]],
       tip: '一条竖虫子，头上一点小触角',
       parts: [{ text: '虫', name: '小虫子' }],
     },

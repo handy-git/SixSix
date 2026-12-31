@@ -24,6 +24,7 @@ export const flyContent = {
     doneSpeech: '小鸟飞上天！拼好啦！',
     words: [{ text: '飞鸟' }, { text: '飞翔' }],
     shape: {
+      groups: [[0], [1], [2]],
       tip: '横斜钩像鸟身，撇和点像张开的翅膀',
       parts: [{ text: '飞', name: '展翅的小鸟' }],
     },

@@ -24,6 +24,7 @@ export const baContent = {
     doneSpeech: '松鼠大尾巴！拼好啦！',
     words: [{ text: '尾巴' }, { text: '大巴' }],
     shape: {
+      groups: [[0, 1, 2], [3]],
       tip: '横折 + 竖 + 横 + 竖弯钩',
       parts: [
         { text: '横折', name: '第一笔横折' },

@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Bottle } from '../art/Bottle'
 import { WaterDrop } from '../art/WaterDrop'
@@ -116,19 +117,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：两边水花，中间竖钩，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-water-shape-parts" aria-hidden>
-              <span className="ss-water-shape-part">
-                <b>水花</b>
-                <i>两边撇捺</i>
-              </span>
-              <span className="ss-water-shape-op">+</span>
-              <span className="ss-water-shape-part" data-key="true">
-                <b>竖钩</b>
-                <i>立在中间</i>
-              </span>
-              <span className="ss-water-shape-op">=</span>
-              <span className="ss-water-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} groups={[[0], [1], [2, 3]]} />
             <span className="ss-water-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

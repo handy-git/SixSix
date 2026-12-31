@@ -4,6 +4,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Bee } from '../art/Bee'
 
@@ -91,16 +92,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label={`看字形：${shape?.tip ?? '一点一横两条腿'}，点一下听题目`}
             onClick={replayTask}
           >
-            <span className="ss-six-shape-parts" aria-hidden>
-              <span className="ss-six-shape-glyph">
-                <i className="ss-six-shape-dot" />
-                <i className="ss-six-shape-heng" />
-                <i className="ss-six-shape-pie" />
-                <i className="ss-six-shape-diandian" />
-              </span>
-              <span className="ss-six-shape-op">=</span>
-              <span className="ss-six-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-six-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

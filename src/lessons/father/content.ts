@@ -24,6 +24,7 @@ export const fatherContent = {
     doneSpeech: '父亲爱宝宝！拼好啦！',
     words: [{ text: '父亲' }, { text: '父母' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '上宽下窄，一撇一捺像爸爸张开的手臂',
       parts: [{ text: '父', name: '张开手臂的爸爸' }],
     },

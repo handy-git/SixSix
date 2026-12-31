@@ -24,6 +24,7 @@ export const rainContent = {
     doneSpeech: '小雨滴答滴答！拼好啦！',
     words: [{ text: '雨伞' }, { text: '下雨' }],
     shape: {
+      groups: [[0, 1, 2, 3], [4, 5, 6, 7]],
       tip: '横折钩当屋顶，中间一竖当立柱，四个点是落下来的雨滴',
       parts: [
         { text: '冂', name: '横折钩屋顶' },

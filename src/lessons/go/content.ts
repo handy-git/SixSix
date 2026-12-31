@@ -24,6 +24,7 @@ export const goContent = {
     doneSpeech: '我去公园玩！拼好啦！',
     words: [{ text: '出去' }, { text: '回去' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4]],
       tip: '土 + 厶 = 去',
       parts: [
         { text: '土', name: '土' },

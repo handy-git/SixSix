@@ -24,6 +24,7 @@ export const oneContent = {
     doneSpeech: '一颗星亮晶晶！拼好啦！',
     words: [{ text: '一颗' }, { text: '一个' }],
     shape: {
+      groups: [[0]],
       tip: '长长的一横 = 一',
       parts: [{ text: '一', name: '长横' }],
     },

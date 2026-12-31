@@ -24,6 +24,7 @@ export const personContent = {
     doneSpeech: '一家人手拉手！拼好啦！',
     words: [{ text: '家人' }, { text: '大人' }],
     shape: {
+      groups: [[0], [1]],
       tip: '一撇一捺，撇捺张开像站着的小人',
       parts: [{ text: '人', name: '站着的小人' }],
     },

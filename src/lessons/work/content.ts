@@ -24,6 +24,7 @@ export const workContent = {
     doneSpeech: '工人在干活！拼好啦！',
     words: [{ text: '工人' }, { text: '工厂' }],
     shape: {
+      groups: [[0], [1], [2]],
       tip: '横 + 竖 + 横 = 工',
       parts: [
         { text: '一', name: '上横' },

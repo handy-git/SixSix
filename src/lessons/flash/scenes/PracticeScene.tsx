@@ -4,23 +4,10 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Lightning } from '../art/Lightning'
 
-/** 字形提示：门字框里一个小个人儿 */
-function ShapeCue() {
-  return (
-    <svg viewBox="0 0 120 120" aria-hidden className="ss-flash-shape-svg">
-      <g fill="none" stroke="#eda43c" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M 26 100 L 26 24 L 94 24 L 94 100" />
-      </g>
-      <g fill="none" stroke="#eda43c" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M 60 44 L 46 78" />
-        <path d="M 60 44 L 74 78" />
-      </g>
-    </svg>
-  )
-}
 
 /**
  * 练（闪字包）：三道闪电主题的题换着花样巩固「闪」字——
@@ -106,11 +93,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label={`看字形：${shape?.tip ?? '门里躲着一个人'}，点一下听题目`}
             onClick={replayTask}
           >
-            <span className="ss-flash-shape-parts" aria-hidden>
-              <ShapeCue />
-              <span className="ss-flash-shape-op">=</span>
-              <span className="ss-flash-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-flash-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

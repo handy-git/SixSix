@@ -24,6 +24,7 @@ export const skyContent = {
     doneSpeech: '蓝蓝的天空！拼好啦！',
     words: [{ text: '天空' }, { text: '蓝天' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '二 + 人 = 天',
       parts: [
         { text: '二', name: '两横' },

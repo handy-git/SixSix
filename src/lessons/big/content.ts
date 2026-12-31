@@ -24,6 +24,7 @@ export const bigContent = {
     doneSpeech: '大象鼻子长！拼好啦！',
     words: [{ text: '大象' }, { text: '大门' }],
     shape: {
+      groups: [[0], [1, 2]],
       tip: '一横在中间，撇捺张开像大象的大耳朵',
       parts: [{ text: '大', name: '张开的撇捺' }],
     },

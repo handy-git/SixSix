@@ -24,6 +24,7 @@ export const headContent = {
     doneSpeech: '小狐狸点点头！拼好啦！',
     words: [{ text: '头发' }, { text: '点头' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4]],
       tip: '两点 + 大 = 头',
       parts: [
         { text: '丷', name: '两点' },

@@ -5,6 +5,7 @@ import { Fox } from '@/art/Fox'
 import { ReplaySpeakerIcon } from '@/art/icons'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Umbrella } from '../art/Umbrella'
 
@@ -112,19 +113,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：撇捺伞盖，横竖伞杆，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-umbrella-shape-parts" aria-hidden>
-              <span className="ss-umbrella-shape-part">
-                <b>伞盖</b>
-                <i>撇捺</i>
-              </span>
-              <span className="ss-umbrella-shape-op">+</span>
-              <span className="ss-umbrella-shape-part" data-key="true">
-                <b>伞杆</b>
-                <i>横竖</i>
-              </span>
-              <span className="ss-umbrella-shape-op">=</span>
-              <span className="ss-umbrella-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-umbrella-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

@@ -6,6 +6,7 @@ import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import type { StageSceneProps } from '@/lessons/types'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import { Chest } from '../art/Chest'
 import { Star } from '../art/Treasures'
 
@@ -109,19 +110,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：横撇头加月字底，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-have-shape-parts" aria-hidden>
-              <span className="ss-have-shape-part">
-                <b>𠂇</b>
-                <i>横撇头</i>
-              </span>
-              <span className="ss-have-shape-op">+</span>
-              <span className="ss-have-shape-part" data-key="true">
-                <b>月</b>
-                <i>月字底</i>
-              </span>
-              <span className="ss-have-shape-op">=</span>
-              <span className="ss-have-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-have-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

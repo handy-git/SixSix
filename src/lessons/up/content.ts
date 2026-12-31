@@ -24,6 +24,7 @@ export const upContent = {
     doneSpeech: '火箭向上飞！拼好啦！',
     words: [{ text: '上面' }, { text: '上山' }],
     shape: {
+      groups: [[0], [1], [2]],
       tip: '中间一竖，上下两横，上短下长',
       parts: [{ text: '上', name: '一竖两横' }],
     },

@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { RainDrop } from '../art/RainDrop'
 import { Umbrella } from '../art/Umbrella'
@@ -116,19 +117,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：屋顶立柱，下面四点，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-rain-shape-parts" aria-hidden>
-              <span className="ss-rain-shape-part">
-                <b>屋顶</b>
-                <i>横折钩</i>
-              </span>
-              <span className="ss-rain-shape-op">+</span>
-              <span className="ss-rain-shape-part" data-key="true">
-                <b>四点</b>
-                <i>雨滴落下来</i>
-              </span>
-              <span className="ss-rain-shape-op">=</span>
-              <span className="ss-rain-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-rain-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

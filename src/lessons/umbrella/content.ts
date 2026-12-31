@@ -24,6 +24,7 @@ export const umbrellaContent = {
     doneSpeech: '小花伞真好看！拼好啦！',
     words: [{ text: '雨伞' }, { text: '小伞' }],
     shape: {
+      groups: [[0, 1], [2, 3], [4, 5]],
       tip: '撇捺当伞盖，点撇是伞骨，横竖是伞杆',
       parts: [
         { text: '人', name: '伞盖撇捺' },

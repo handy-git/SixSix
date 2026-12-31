@@ -24,6 +24,7 @@ export const fiveContent = {
     doneSpeech: '五只蝴蝶飞！拼好啦！',
     words: [{ text: '五个' }, { text: '五天' }],
     shape: {
+      groups: [[0, 1, 2], [3]],
       tip: '横折包着一竖，上下各有一横',
       parts: [{ text: '五', name: '独体字' }],
     },

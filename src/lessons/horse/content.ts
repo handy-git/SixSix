@@ -24,6 +24,7 @@ export const horseContent = {
     doneSpeech: '小马哒哒跑！拼好啦！',
     words: [{ text: '小马' }, { text: '木马' }],
     shape: {
+      groups: [[0, 1], [2]],
       tip: '三笔写成一匹小马',
       parts: [
         { text: '横折', name: '第一笔' },

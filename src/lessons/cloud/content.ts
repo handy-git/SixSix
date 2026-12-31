@@ -24,6 +24,7 @@ export const cloudContent = {
     doneSpeech: '天上白云飘！拼好啦！',
     words: [{ text: '白云' }, { text: '云朵' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '二 + 厶 = 云',
       parts: [
         { text: '二', name: '两横' },

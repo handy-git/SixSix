@@ -24,6 +24,7 @@ export const middleContent = {
     doneSpeech: '我站在正中间！拼好啦！',
     words: [{ text: '中间' }, { text: '中心' }],
     shape: {
+      groups: [[0, 1, 2], [3]],
       tip: '扁扁的门框，里面一横，一竖从中间穿过去',
       parts: [{ text: '中', name: '门框加一竖' }],
     },

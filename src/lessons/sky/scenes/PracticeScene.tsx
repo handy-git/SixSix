@@ -5,6 +5,7 @@ import { ReplaySpeakerIcon } from '@/art/icons'
 import type { PracticeState } from '@/engine'
 import { asStage, useStageValue } from '@/lesson/LessonRuntime'
 import { PracticeOptions } from '@/screens/stages/PracticeOptions'
+import { ShapeHint } from '@/screens/stages/ShapeHint'
 import type { StageSceneProps } from '@/lessons/types'
 import { Kite } from '../art/Kite'
 import { Sky } from '../art/Sky'
@@ -115,19 +116,7 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             aria-label="看字形：上面两横，下面是人字，点一下听题目"
             onClick={replayTask}
           >
-            <span className="ss-sky-shape-parts" aria-hidden>
-              <span className="ss-sky-shape-part">
-                <b>二</b>
-                <i>两横</i>
-              </span>
-              <span className="ss-sky-shape-op">+</span>
-              <span className="ss-sky-shape-part" data-key="true">
-                <b>人</b>
-                <i>人字</i>
-              </span>
-              <span className="ss-sky-shape-op">=</span>
-              <span className="ss-sky-shape-ask">?</span>
-            </span>
+            <ShapeHint lesson={lesson} />
             <span className="ss-sky-pic-tip" aria-hidden>
               <ReplaySpeakerIcon size={18} />
             </span>

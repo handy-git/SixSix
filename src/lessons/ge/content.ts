@@ -24,6 +24,7 @@ export const geContent = {
     doneSpeech: '一个红苹果！拼好啦！',
     words: [{ text: '一个' }, { text: '两个' }],
     shape: {
+      groups: [[0, 1], [2]],
       tip: '人字头 + 一竖 = 个',
       parts: [
         { text: '人', name: '人字头', radical: true },

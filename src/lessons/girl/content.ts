@@ -24,6 +24,7 @@ export const girlContent = {
     doneSpeech: '小女孩笑哈哈！拼好啦！',
     words: [{ text: '女孩' }, { text: '女儿' }],
     shape: {
+      groups: [[0, 1], [2]],
       tip: '撇点、撇、横，像一个站着的小女孩',
       parts: [{ text: '女', name: '站着的小女孩', radical: true }],
     },

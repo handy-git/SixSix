@@ -24,6 +24,7 @@ export const haveContent = {
     doneSpeech: '我有一双小手！拼好啦！',
     words: [{ text: '没有' }, { text: '有趣' }],
     shape: {
+      groups: [[0, 1], [2, 3, 4, 5]],
       tip: '横撇头 + 月字底 = 有',
       parts: [
         { text: '𠂇', name: '横撇头', radical: true },

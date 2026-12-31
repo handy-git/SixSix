@@ -24,6 +24,7 @@ export const riceContent = {
     doneSpeech: '白米饭香喷喷！拼好啦！',
     words: [{ text: '大米' }],
     shape: {
+      groups: [[0, 1], [2, 3], [4, 5]],
       tip: '丷 + 十 + 八 = 米',
       parts: [
         { text: '丷', name: '点撇小帽' },

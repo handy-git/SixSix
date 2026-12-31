@@ -24,6 +24,7 @@ export const windContent = {
     doneSpeech: '风吹风车转！拼好啦！',
     words: [{ text: '风车' }, { text: '大风' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '几字框 + 撇 + 点 = 风',
       parts: [
         { text: '几', name: '几字框', radical: true },

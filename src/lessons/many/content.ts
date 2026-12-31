@@ -24,6 +24,7 @@ export const manyContent = {
     doneSpeech: '花儿真多！拼好啦！',
     words: [{ text: '许多' }, { text: '多少' }],
     shape: {
+      groups: [[0, 1, 2], [3, 4, 5]],
       tip: '两个夕叠在一起，就是许多的多',
       parts: [{ text: '夕', name: '上面一个夕' }, { text: '夕', name: '下面一个夕' }],
     },

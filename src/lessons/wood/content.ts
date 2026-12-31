@@ -24,6 +24,7 @@ export const woodContent = {
     doneSpeech: '木头做小船！拼好啦！',
     words: [{ text: '木头' }, { text: '树木' }],
     shape: {
+      groups: [[0, 1], [2, 3]],
       tip: '一横一竖站中间，撇捺左右分开',
       parts: [
         { text: '十', name: '一横一竖' },
