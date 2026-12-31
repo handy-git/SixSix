@@ -1160,10 +1160,6 @@
     width: 14px;
     height: 14px;
   }
-
-  .ss-write-tab-label {
-    font-size: 14px;
-  }
 }
 
 @keyframes ss-step-pop {
@@ -1940,72 +1936,13 @@
   color: #3a2818;
 }
 
-.ss-write-tab-label {
-  display: inline-flex;
-  align-items: center;
-  min-height: calc(30 * var(--k));
-  padding: calc(4 * var(--k)) calc(8 * var(--k));
-  border-radius: 999px;
-  background: #fff1d2;
-  color: #7c5631;
-  font-size: clamp(14px, calc(19 * var(--k)), 19px);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* 写：顶部小字牌提示「艹 + 平」，和部首色对应 */
-.ss-write-shape {
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(2px, calc(4 * var(--k)), 4px);
-  padding: 2px clamp(6px, calc(10 * var(--k)), 10px);
-  border: 2px solid #ead4b2;
-  border-radius: 999px;
-  background: #fff6e4;
-  line-height: 1;
-}
-
-.ss-write-shape b {
-  font-family: var(--font-kai);
-  font-size: clamp(18px, calc(26 * var(--k)), 26px);
-  font-weight: 700;
-  color: #4a3423;
-}
-
-.ss-write-shape b[data-radical='true'] {
-  color: #c9781a;
-}
-
-.ss-write-shape-op {
-  font-style: normal;
-  font-size: clamp(16px, calc(20 * var(--k)), 20px);
-  font-weight: 700;
-  color: #a58a68;
-}
-
-.ss-write-meter {
-  display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--k));
-  min-width: calc(112 * var(--k));
-  padding-left: calc(12 * var(--k));
-  border-left: calc(2 * var(--k)) solid #ead9bd;
-}
-
-.ss-write-count {
-  color: #7c5631;
-  font-family: var(--font-body);
-  font-size: calc(22 * var(--k));
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-}
-
 .ss-write-dots {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
   gap: calc(4 * var(--k));
-  width: calc(92 * var(--k));
+  width: calc(118 * var(--k));
 }
 
 .ss-write-dots i {
@@ -2022,15 +1959,6 @@
   background: radial-gradient(circle at 35% 30%, #8e6d4d, #4a3120 72%);
   box-shadow: 0 0 calc(5 * var(--k)) rgba(255, 200, 80, 0.55);
   animation: ss-ink-dot-pop 420ms var(--ss-ease-pop) both;
-}
-
-/* 当前这一笔的名字（例如「第 3 笔 · 竖」） */
-.ss-write-stroke-name {
-  color: #a06a2c;
-  font-family: var(--font-title);
-  font-size: max(16px, calc(18 * var(--k)));
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .ss-write-card {
@@ -3639,7 +3567,6 @@
 /* 设计基准的正文下限，避免 667×375 时 --k 把儿童提示压到 11–12px。 */
 .ss-bubble p,
 .ss-map-page-label,
-.ss-write-count,
 .ss-write-hint,
 .ss-modal-tip,
 .ss-report-title,
@@ -3653,10 +3580,6 @@
 .ss-bubble p {
   font-size: max(18px, calc(30 * var(--k)));
   color: var(--ss-ink-900);
-}
-
-.ss-write-count {
-  font-size: max(16px, calc(22 * var(--k)));
 }
 
 .ss-map-page-label {

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { narrator, sfx } from '@/audio'
 import { Fox } from '@/art/Fox'
 import { ReplaySpeakerIcon, StarIcon } from '@/art/icons'
@@ -17,8 +17,6 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
   const mistakes = useStageValue(writeStage, (s) => s.mistakes)
   const [shakeTick, setShakeTick] = useState(0)
   const prevMistakes = useRef(0)
-  const shape = lesson.content.learn.shape
-  const word = lesson.content.learn.words[0]?.text ?? lesson.content.char
   const strokeNames = lesson.content.write.strokeNames ?? []
   const currentStrokeName = strokeNames[Math.min(strokeIndex, Math.max(0, strokeCount - 1))]
 
@@ -43,38 +41,11 @@ export function WriteScene({ stage, lesson, driver }: StageSceneProps) {
             <ReplaySpeakerIcon size={22} />
           </button>
           <span className="ss-write-tab-char">{lesson.content.char}</span>
-          <span className="ss-write-tab-label">{word}的{lesson.content.char}</span>
-          <span className="ss-write-meter">
-            <span className="ss-write-count">
-              {Math.min(completed, strokeCount)}/{strokeCount} 笔
-            </span>
-            <span className="ss-write-dots" aria-hidden>
-              {Array.from({ length: strokeCount }, (_, i) => (
-                <i key={i} data-done={i < completed ? 'true' : 'false'} />
-              ))}
-            </span>
-            {!done && currentStrokeName && (
-              <span className="ss-write-stroke-name">
-                第 {Math.min(strokeIndex + 1, strokeCount)} 笔 · {currentStrokeName}
-              </span>
-            )}
+          <span className="ss-write-dots" aria-hidden>
+            {Array.from({ length: strokeCount }, (_, i) => (
+              <i key={i} data-done={i < completed ? 'true' : 'false'} />
+            ))}
           </span>
-          {shape && (
-            <span className="ss-write-shape" role="img" aria-label={`字形：${shape.tip}`}>
-              {shape.parts.map((part, i) => (
-                <Fragment key={`${part.text}-${i}`}>
-                  {i > 0 && (
-                    <i className="ss-write-shape-op" aria-hidden>
-                      +
-                    </i>
-                  )}
-                  <b data-radical={part.radical ? 'true' : 'false'} aria-hidden>
-                    {part.text}
-                  </b>
-                </Fragment>
-              ))}
-            </span>
-          )}
         </div>
         <div
           className="ss-write-card"
