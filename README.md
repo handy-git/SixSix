@@ -2,22 +2,7 @@
 
 给 3–6 岁孩子的横屏识字小游戏。跟着小狐狸，一课认识一个字，约 3–5 分钟。
 
-## 一键部署
-
-点击下方按钮，即可将六六识字一键部署到 EdgeOne Makers（腾讯云），国际站与中国站任选其一：
-
-<div align="center">
-
-| EdgeOne Makers · 国际站 | EdgeOne Makers · 中国站 |
-| :---: | :---: |
-| [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://edgeone.ai/pages/new?project-name=six-six&repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20run%20build&root-directory=.%2F&output-directory=dist&integrations=postgres) | [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://console.cloud.tencent.com/edgeone/makers/new?project-name=six-six&repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20run%20build&root-directory=.%2F&output-directory=dist&integrations=postgres) |
-
-</div>
-
-部署配置：框架预设 **Vite**，根目录 `./`，输出目录 `dist`，编译命令 `pnpm run build`，安装命令 `pnpm install`（一键部署链接已自动填好）。
-
-> [!IMPORTANT]
-> 部署链接已声明 `postgres` 集成，平台会绑定托管 PostgreSQL 并自动执行 `db/migrations/` 下的建表脚本；云同步接口的 `SIX_URL`、`SIX_SECRET_KEY` 由数据库集成自动注入。未绑定数据库时游戏仍可正常玩，学习进度只保存在本机。
+在线体验：[six.handyplus.cn](https://six.handyplus.cn)
 
 ## 开始玩
 
@@ -39,6 +24,21 @@
 
 全部完成获得 1–3 颗星，点「继续学习」回地图。
 
+## 一键部署
+
+点击下方按钮，即可将六六识字一键部署到 EdgeOne Makers（腾讯云），国际站与中国站任选其一：
+
+<div align="center">
+
+| EdgeOne Makers · 国际站 | EdgeOne Makers · 中国站 |
+| :---: | :---: |
+| [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://edgeone.ai/pages/new?project-name=six-six&repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20run%20build&root-directory=.%2F&output-directory=dist&integrations=postgres) | [![使用 EdgeOne Makers 部署](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://console.cloud.tencent.com/edgeone/makers/new?project-name=six-six&repository-url=https%3A%2F%2Fgithub.com%2Fhandy-git%2FSixSix&install-command=pnpm%20install&build-command=pnpm%20run%20build&root-directory=.%2F&output-directory=dist&integrations=postgres) |
+
+</div>
+
+> [!IMPORTANT]
+> 部署链接已声明 `postgres` 集成，平台会绑定托管 PostgreSQL 并自动执行 `db/migrations/` 下的建表脚本；云同步接口的 `SIX_URL`、`SIX_SECRET_KEY` 由数据库集成自动注入。未绑定数据库时游戏仍可正常玩，学习进度只保存在本机。
+
 ## 设置与进度
 
 - 左下角「设置」：账号登录与学习进度云同步、声音开关、管理员跳关、重置进度。
@@ -53,6 +53,10 @@
 - 写字没反应：从红点开始沿灰色笔顺拖动。
 - 页面卡住：刷新并确认 `pnpm dev` 仍在运行。
 - 想重来：到「设置」重置记录。
+
+## 支持项目
+
+如果六六识字对你有帮助，欢迎到 [GitHub](https://github.com/handy-git/SixSix) 点一个 Star，也欢迎在 Issue 里反馈问题和建议，帮助项目持续改进。
 
 ## 社区支持
 
