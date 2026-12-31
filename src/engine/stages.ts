@@ -478,6 +478,14 @@ export class PracticeStage extends StateHolder<PracticeState> implements Stage<P
   }
 
   dispatch(action: StageAction, now: number): StageEffect[] {
+    if (action.type === 'practiceSelect') {
+      const next = action.round
+      if (!Number.isInteger(next) || next < 0 || next >= this.state.totalRounds) return []
+      if (next === this.state.round && this.state.phase !== 'done') return []
+      this.correctSpeechDone = false
+      this.set(this.buildRound(next))
+      return [this.prompt()]
+    }
     if (action.type === 'speechEnd') {
       if (this.state.phase === 'correct') this.correctSpeechDone = true
       return []

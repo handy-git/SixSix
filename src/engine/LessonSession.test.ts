@@ -437,6 +437,34 @@ describe('LessonSession', () => {
     expect(stageState<PracticeState>(practice).phase).toBe('done')
   })
 
+  it('练环节：点击进度可以直接切到任意一题', () => {
+    const session = new LessonSession(makeLesson(), { random: () => 0.5 })
+    const practiceAt = reachPractice(session)
+    const practice = session.getSnapshot().stage
+    const tasks = lessonJson.practice.tasks
+
+    expect(session.dispatch({ type: 'practiceSelect', round: 2 }, practiceAt + 1)).toEqual([
+      { kind: 'say', text: tasks[2]!.speech },
+    ])
+    expect(stageState<PracticeState>(practice)).toMatchObject({ round: 2, phase: 'asking', wrongIndex: null })
+    expect(stageState<PracticeState>(practice).options).toContain('苹')
+
+    expect(session.dispatch({ type: 'practiceSelect', round: 0 }, practiceAt + 2)).toEqual([
+      { kind: 'say', text: tasks[0]!.speech },
+    ])
+    expect(stageState<PracticeState>(practice)).toMatchObject({ round: 0, phase: 'asking' })
+    expect(session.dispatch({ type: 'practiceSelect', round: 0 }, practiceAt + 3)).toEqual([])
+    expect(session.dispatch({ type: 'practiceSelect', round: 99 }, practiceAt + 4)).toEqual([])
+    expect(session.dispatch({ type: 'practiceSelect', round: -1 }, practiceAt + 5)).toEqual([])
+
+    // 切题后答对可以正常推进
+    const state = stageState<PracticeState>(practice)
+    session.dispatch({ type: 'choose', index: state.options.indexOf('苹') }, practiceAt + 6)
+    session.dispatch({ type: 'speechEnd' }, practiceAt + 7)
+    expect(session.update(practiceAt + 7 + TIMING.chooseRoundMs)).toEqual([{ kind: 'say', text: tasks[1]!.speech }])
+    expect(stageState<PracticeState>(practice).round).toBe(1)
+  })
+
   it('认、说环节完成后靠自动推进进入下一步', () => {
     const session = new LessonSession(makeLesson())
     const learnAt = reachLearn(session, 0)

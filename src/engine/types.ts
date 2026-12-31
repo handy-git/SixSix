@@ -11,6 +11,7 @@ export type StageAction =
   | { type: 'writerStrokeDone'; remaining: number }
   | { type: 'hint' }
   | { type: 'choose'; index: number }
+  | { type: 'practiceSelect'; round: number }
   | { type: 'speakStart' }
   | { type: 'speakSelect'; level: number }
   | { type: 'speakResult'; matched: boolean; transcript?: string }

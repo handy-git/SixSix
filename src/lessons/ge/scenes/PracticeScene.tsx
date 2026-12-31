@@ -43,9 +43,21 @@ export function PracticeScene({ stage, lesson, driver }: StageSceneProps) {
             第 {Math.min(round + 1, totalRounds)} 题
           </span>
           {Array.from({ length: totalRounds }, (_, i) => (
-            <span key={i} className="ss-practice-slot" data-filled={i < completed ? 'true' : 'false'}>
+            <button
+              type="button"
+              key={i}
+              className="ss-practice-slot"
+              data-filled={i < completed ? 'true' : 'false'}
+              data-current={i === round && phase !== 'done' ? 'true' : 'false'}
+              aria-pressed={i === round}
+              aria-label={`第 ${i + 1} 题${i === round && phase !== 'done' ? '，当前' : i < completed ? '，已完成' : ''}`}
+              onClick={() => {
+                sfx.unlock()
+                driver.dispatch({ type: 'practiceSelect', round: i })
+              }}
+            >
               <Fruit detailed={false} />
-            </span>
+            </button>
           ))}
         </div>
 
